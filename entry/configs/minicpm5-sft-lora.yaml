@@ -1,0 +1,50 @@
+# Entry ft-hf, Entry 1 candidate (D37): openbmb/MiniCPM5-1B, LoRA SFT on guard rows (Halo 1.3.0, one H100).
+# Launch (inside the Halo image): python scripts/training/sft.py entry/configs/minicpm5-sft-lora.yaml [--key=value ...]
+# Rows: {"messages": [system, user, assistant]}; the system turn is guard/prompt/system-v2.txt (D88).
+# Settings: experiment 013 (MiniCPM5 LoRA targets, D32 flags) and the LFM3 template next to this file.
+model_name_or_path: openbmb/MiniCPM5-1B
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+
+dataset:
+- /mnt/halo/data/train.jsonl
+conversation_field: messages
+test_size: 0.02
+# The chat template renders the last assistant turn as "<|im_start|>assistant\n<answer><|im_end|>" (no think block
+# unless the message has reasoning content), so the loss covers the answer only. Serve with the template's default
+# generation prompt ("<|im_start|>assistant\n", `enable_thinking` unset): `enable_thinking: false` would add
+# "<think>\n\n</think>\n\n" to the prompt, which training never shows.
+train_on_completions_only: true
+assistant_message_template: "<|im_start|>assistant\n"
+eos_token: "<|im_end|>"      # id 130073; the tokenizer default is "</s>", which is also the pad token
+packing: false
+max_length: 4096        # longer rows are dropped, not cut; the log counts them
+
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 2
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 20
+bf16: true
+# D32: keep activations (checkpointing off). Compile is off here: DPO failed with it on for this model in 013, and SFT with
+# compile is untested; the launcher of experiment 023 sets it per run.
+gradient_checkpointing: false
+torch_compile: false
+
+eval_strategy: steps
+eval_steps: 100
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+output_dir: /mnt/halo/checkpoints/entry-ft-hf-minicpm5-sft-lora
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
