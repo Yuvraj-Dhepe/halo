@@ -55,4 +55,4 @@ Needs 1 GPU (`H100`). Runtime in minutes will be recorded after the Slice 8 clea
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- TODO(owner): @Yuvraj-Dhepe, YYYY-MM-DD -->
+- Rules read and accepted by: @Yuvraj-Dhepe, 2026-12-08
