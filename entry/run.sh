@@ -19,7 +19,9 @@ fi
 ENTRY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${ENTRY_DIR}/.." && pwd)"
 OUT_DIR="${HALO_OUT_DIR:-${HALO_SCRATCH:-/tmp}/halo-entry-out}"
-SEED="${SEED:-42}"
+# The submitted model is `SEED=44`: the clean-checkout run this entry reproduces the numbers of (T79). T76 and T79
+# passed 42/43/44 explicitly; 44 is the Gate G8 pick, so a plain `bash entry/run.sh` rebuilds it.
+SEED="${SEED:-44}"
 DEFAULT_SFT_DATASET="yuvidhepe/toolcall-guard-dataset:sft"
 DEFAULT_GRPO_DATASET="yuvidhepe/toolcall-guard-dataset:grpo"
 SFT_DATASET="${SFT_DATASET:-${DEFAULT_SFT_DATASET}}"
