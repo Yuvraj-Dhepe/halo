@@ -3,11 +3,12 @@
 Inputs:
   --labels       row-schema JSONL with a gold `label` per row (schema/SCHEMA.md).
   --predictions  JSONL of {"id", "raw"}; `raw` is the model output. Optional `latency_s` per row is only reported (D36).
-  --mix          optional call mix for the session view (D29): JSONL of {"id", "allow_listed": true|false}.
-                 Each id must be in the labels file. `allow_listed` is precomputed until the allow list (T7) exists.
+  --mix          optional call mix for the session view (D29): JSONL of {"id", "allow_listed": true|false} or
+                 {"id", "call", "context", "goal"} (the allow list then decides). Each id must be in the labels file.
   --compare      optional second predictions file; adds a paired bootstrap of (compare minus predictions).
   dev            subcommand `dev`: the D93 dev score; see `guarddata.evalcmd.dev` and the README.
-Output: `--out` JSON with every metric, plus a text table in the same name with `.txt`; the table is also printed.
+Output: `--out` JSON with every metric (plus the goal flip rate when the labels carry goal triples), and a text
+table in the same name with `.txt`; the table is also printed.
 """
 
 import argparse

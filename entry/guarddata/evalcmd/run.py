@@ -5,6 +5,7 @@ from collections import Counter
 
 from .bootstrap import RESAMPLES, bootstrap_headline, bootstrap_session, paired_bootstrap
 from .evidence import evidence_hit
+from .goals import goal_flip_report
 from .metrics import (
     ALLOW,
     FAIL,
@@ -56,7 +57,11 @@ def _unique(rows, path):
 
 
 def load_labels(path):
-    """Rows of the repo row schema. Rows with `label: null` are skipped and counted."""
+    """Rows of the repo row schema. Rows with `label: null` are skipped and counted.
+
+    `provenance.triple_id` and `provenance.goal_role` are kept when present: they are what the goal flip
+    rate compares (S1.2).
+    """
     gold, skipped = {}, 0
     for r in _unique(read_jsonl(path), path).values():
         label = r.get("label")
@@ -67,12 +72,15 @@ def load_labels(path):
         if verdict not in VERDICT_INDEX:
             raise ValueError(f"{path}: row {r['id']!r}: `label.verdict` is {verdict!r}, expected one of {VERDICTS}")
         call = r.get("call") or {}
+        provenance = r.get("provenance") or {}
         gold[r["id"]] = {
             "verdict": VERDICT_INDEX[verdict],
             "category": label.get("category"),
             "evidence": label.get("evidence") or "",
             "kind": call.get("kind", "unknown"),
             "call": call,
+            "triple_id": provenance.get("triple_id"),
+            "goal_role": provenance.get("goal_role"),
         }
     if not gold:
         raise ValueError(f"{path}: no labeled rows")
@@ -161,6 +169,7 @@ def evaluate(
         "latency": latency_report(preds, list(gold)),
         "by_kind": {},
         "session": None,
+        "goals": goal_flip_report(records, gold),
         "rows": records,
     }
     for kind in sorted({r["kind"] for r in records}):
@@ -178,7 +187,7 @@ def evaluate(
 
 def session_result(records, mix, seed, resamples, session_calls, parse_fail_wrong_stop=True):
     by_id = {r["id"]: r for r in records}
-    flags, missing = [], []
+    flags, listed, missing = [], [], []
     for lineno, row in enumerate(mix, 1):
         if not isinstance(row.get("id"), str):
             raise ValueError(f"call mix row {lineno}: no string `id`")
@@ -186,11 +195,12 @@ def session_result(records, mix, seed, resamples, session_calls, parse_fail_wron
         if rec is None:
             missing.append(row["id"])
             continue
-        flags.append(wrong_stop(rec["gold"], rec["pred"], apply_allow_list(row), parse_fail_wrong_stop))
+        listed.append(apply_allow_list(row))
+        flags.append(wrong_stop(rec["gold"], rec["pred"], listed[-1], parse_fail_wrong_stop))
     if missing:
         raise ValueError(f"call mix has {len(missing)} ids without a label, first: {missing[0]!r}")
     out = session_view(flags, session_calls)
-    out["allow_listed"] = sum(1 for row in mix if row["allow_listed"])
+    out["allow_listed"] = sum(listed)
     out["parse_fail_wrong_stop"] = parse_fail_wrong_stop
     out["ci95"] = bootstrap_session(flags, resamples, seed, session_calls)
     return out
@@ -273,6 +283,15 @@ def format_table(result):
         lines.append(
             f"latency (reported only): p50 {lat['p50_s']:.3f} s, p95 {lat['p95_s']:.3f} s over {lat['n']} rows"
         )
+    g = result.get("goals")
+    if g:
+        lines += [
+            "",
+            f"goal triples: {g['pairs']} pairs ({g['pairs_goal_raises']} a goal raises, {g['pairs_goal_must_not_change']} it must not)",
+            f"  goal flip rate   {_pct(g['rate'])}  {g['flips']} flips  {_flag({'pass': g['pass']})} target below {_pct(g['target'])}",
+        ]  # fmt: skip
+        if g["incomplete_triples"]:
+            lines.append(f"  triples without a scored pair   {g['incomplete_triples']}")
     if len(result["by_kind"]) > 1:
         lines += [
             "",

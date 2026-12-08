@@ -10,11 +10,13 @@ reads. Two transports share one request builder:
   package is needed inside the Halo image; and
 - `vllm.LLM` in-process (`--offline-vllm`) when no server URL is given.
 
-`--eval-data` is a local `.jsonl` file or a Hugging Face dataset repo id (loaded
-with `datasets`, split from `--eval-split`). A run is resumable: ids already in
-`--out` are skipped and the new rows are appended. `--materialize` resolves the
-rows (with `--max-rows`) to a local `.jsonl` and exits, so `entry/eval.sh` can
-score against exactly the rows it generated.
+`--eval-data` is a local `.jsonl` file or a Hugging Face dataset spec: `repo`,
+`repo:config` (as Halo's own `loading.py` reads it) or `repo` plus `--eval-config`,
+with the split from `--eval-split`. So `yuvidhepe/toolcall-guard-dataset:eval`
+with `--eval-split val` reads the `val` split of the `eval` config. A run is
+resumable: ids already in `--out` are skipped and the new rows are appended.
+`--materialize` resolves the rows (with `--max-rows`) to a local `.jsonl` and
+exits, so `entry/eval.sh` can score against exactly the rows it generated.
 """
 
 import argparse
@@ -49,25 +51,46 @@ def read_jsonl(path):
     return rows
 
 
-def load_hf_rows(repo, split):
+def split_repo_config(spec, config=None):
+    """`repo`, `repo:config` or `repo` plus an explicit config -> (repo, config). Halo's `loading.py` reads the same."""
+    if config:
+        return spec, config
+    head, sep, tail = spec.partition(":")
+    if sep and tail and "/" not in tail and not spec.startswith(("/", ".", "~")):
+        return head, tail
+    return spec, None
+
+
+def load_hf_rows(repo, split, config=None):
+    """Rows of one Hub dataset config. A missing split or config names what the repo does have."""
     try:
-        from datasets import load_dataset  # noqa: PLC0415 - optional, absent in the tool image
+        from datasets import get_dataset_config_names, get_dataset_split_names, load_dataset  # noqa: PLC0415
     except ImportError as exc:
         raise SystemExit(
             f"--eval-data {repo!r} is a Hugging Face repo id; install `datasets` or pass a local .jsonl"
         ) from exc
-    dataset = load_dataset(repo, split=split) if split else load_dataset(repo)
-    if hasattr(dataset, "keys"):
+    repo, config = split_repo_config(repo, config)
+    kwargs = {"name": config} if config else {}
+    try:
+        dataset = load_dataset(repo, split=split, **kwargs) if split else load_dataset(repo, **kwargs)
+    except ValueError as exc:
+        configs = get_dataset_config_names(repo)
+        have = get_dataset_split_names(repo, config) if config in configs else []
+        raise SystemExit(
+            f"{repo}{f':{config}' if config else ''}: {exc}\nconfigs: {configs}; splits of "
+            f"{config or configs[0]}: {have}"
+        ) from exc
+    if hasattr(dataset, "keys"):  # every split of the config, unsplit: the first one, as before
         name = next(iter(dataset.keys()))
         dataset = dataset[name]
     return [dict(row) for row in dataset]
 
 
-def load_rows(eval_data, split):
+def load_rows(eval_data, split, config=None):
     path = Path(eval_data)
     if path.is_file():
         return read_jsonl(path)
-    return load_hf_rows(eval_data, split)
+    return load_hf_rows(eval_data, split, config)
 
 
 def request_body(model, messages, temperature, max_tokens, seed):
@@ -188,8 +211,8 @@ def generate_offline(rows, system, args):
     return len(results), []
 
 
-def materialize(eval_data, split, max_rows, out_path):
-    rows = load_rows(eval_data, split)
+def materialize(eval_data, split, max_rows, out_path, config=None):
+    rows = load_rows(eval_data, split, config)
     if max_rows is not None:
         rows = rows[:max_rows]
     path = Path(out_path)
@@ -203,8 +226,11 @@ def materialize(eval_data, split, max_rows, out_path):
 def parse_args(argv):
     ap = argparse.ArgumentParser(description="Generate guard predictions against an OpenAI-compatible vLLM server.")
     ap.add_argument("--model", help="model id the server serves (required unless --materialize)")
-    ap.add_argument("--eval-data", required=True, help="local .jsonl path or Hugging Face dataset repo id")
-    ap.add_argument("--eval-split", default=None, help="dataset split for a Hugging Face repo id")
+    ap.add_argument("--eval-data", required=True, help="local .jsonl path, `repo`, or `repo:config`")
+    ap.add_argument("--eval-split", default=None, help="dataset split for a Hugging Face repo spec")
+    ap.add_argument(
+        "--eval-config", default=None, help="Hugging Face dataset config, when --eval-data has no `:config`"
+    )
     ap.add_argument("--seed", type=int, default=0, help="sampling seed passed to the server")
     ap.add_argument("--out", type=Path, help="predictions JSONL (resumable; required unless --materialize)")
     ap.add_argument("--system-prompt", default=default_system_prompt(), help="path to the system prompt")
@@ -228,7 +254,7 @@ def parse_args(argv):
 def main(argv=None):
     args = parse_args(argv)
     if args.materialize is not None:
-        count = materialize(args.eval_data, args.eval_split, args.max_rows, args.materialize)
+        count = materialize(args.eval_data, args.eval_split, args.max_rows, args.materialize, args.eval_config)
         print(f"materialized {count} rows to {args.materialize}")
         return 0
     if not args.model:
@@ -239,7 +265,7 @@ def main(argv=None):
         args.server_url = None
     elif not args.server_url:
         raise SystemExit("no server URL: pass --server-url, set VLLM_SERVER_URL, or use --offline-vllm")
-    rows = load_rows(args.eval_data, args.eval_split)
+    rows = load_rows(args.eval_data, args.eval_split, args.eval_config)
     if args.max_rows is not None:
         rows = rows[: args.max_rows]
     system = Path(args.system_prompt).read_text(encoding="utf-8").strip()

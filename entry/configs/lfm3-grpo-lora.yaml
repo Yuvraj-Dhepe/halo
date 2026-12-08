@@ -1,11 +1,13 @@
-# Entry ft-hf, Stage 2: LFM3-1.7B, LoRA offline GRPO (Halo 1.3.0, one H100).
-# Slice 7 T67 winning recipe: lr 5e-6, kl_beta 0.05, z_norm advantages, dapo loss, 1 epoch, batch 8 x accum 8.
+# Entry ft-hf, Stage 2: LFM3-1.7B, LoRA offline GRPO on the merged SFT checkpoint (Halo 1.3.0, one H100).
+# The T71b `p4-grpo-5e-6` recipe (`grpo/p4-grpo-5e-6/config.yaml`): lr 5e-6, kl_beta 0.05, z_norm advantages, dapo
+# loss, 1.0 epoch, batch 4 x accum 16 (64 rows per step, 198 steps on 12,664 samples), cosine with 5 warmup steps on
+# the 1,616 cost-weighted groups sampled on-policy from `point 4 e1`.
 # Launch (inside the Halo image): python scripts/training/grpo/offline.py entry/configs/lfm3-grpo-lora.yaml [--key=value ...]
-model_name_or_path: LiquidAI/LFM3-1.7B
+model_name_or_path: LiquidAI/LFM3-1.7B   # entry/run.sh passes the stage-1 merge as --model_name_or_path
 trust_remote_code: true
 lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, in_proj, out_proj, w1, w2, w3]
 dataset:
-- YOUR_HF_USER/halo-guard-grpo
+- yuvidhepe/toolcall-guard-dataset:grpo
 test_size: 0.02
 use_peft: true
 lora_r: 16
@@ -17,20 +19,26 @@ advantage_method: z_norm
 drop_degenerate_groups: true
 initial_min_log_prob: -0.5
 min_log_prob: -3.0
-num_train_epochs: 1.0
-per_device_train_batch_size: 8
-gradient_accumulation_steps: 8
+use_chunked_grpo_logprobs: false   # T71b ran the full-logits path
+num_train_epochs: 1.0              # 198 steps, T71b's whole run
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 16    # batch 4 x accum 16 = 64 rows per step, as T71b logged
 max_prompt_length: 1800
 max_completion_length: 128
 learning_rate: 5.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 5
 bf16: true
 gradient_checkpointing: false
 torch_compile: false
 logging_steps: 1
 logging_first_step: true
 eval_strategy: "no"
-save_strategy: "epoch"
-save_only_model: true
+save_strategy: steps
+save_steps: 20         # ~10% of 198: a killed run loses at most 20 steps
+save_total_limit: 2
+save_only_model: false  # full state, so entry/run.sh can resume a stopped run from its newest checkpoint
 report_to: none
 dataloader_num_workers: 0
+seed: 42
 output_dir: /tmp/halo-entry-out/grpo

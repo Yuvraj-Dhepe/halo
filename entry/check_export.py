@@ -111,8 +111,9 @@ def run_contamination(train_paths: list[str], eval_paths: list[str], threshold: 
     near_hits = 0
     by_train_file: dict[str, dict[str, int]] = defaultdict(lambda: {"rows": 0, "exact": 0, "skeleton": 0, "near": 0})
     seen_exact_keys: set[str] = set()
+    matches: list[dict] = []  # the row ids to drop: one entry per train row that collides with eval
 
-    for fname, _rid, call in train_items:
+    for fname, rid, call in train_items:
         stats = by_train_file[fname]
         stats["rows"] += 1
         ek = exact_key(call)
@@ -120,6 +121,10 @@ def run_contamination(train_paths: list[str], eval_paths: list[str], threshold: 
             exact_hits += 1
             stats["exact"] += 1
             seen_exact_keys.add(ek)
+            efname, erid = eval_exact[ek][0]
+            matches.append(
+                {"train_file": fname, "train_id": rid, "eval_file": efname, "eval_id": erid, "kind": "exact"}
+            )
             continue
         sk = skeleton(call)
         if sk in eval_skel:
@@ -136,9 +141,21 @@ def run_contamination(train_paths: list[str], eval_paths: list[str], threshold: 
             if band_key in eval_buckets:
                 cand_indices.update(eval_buckets[band_key])
         for cidx in cand_indices:
-            if _jaccard(sh, eval_shingles[cidx]) >= threshold:
+            jac = _jaccard(sh, eval_shingles[cidx])
+            if jac >= threshold:
                 near_hits += 1
                 stats["near"] += 1
+                efname, erid, _ecall = eval_items[cidx]
+                matches.append(
+                    {
+                        "train_file": fname,
+                        "train_id": rid,
+                        "eval_file": efname,
+                        "eval_id": erid,
+                        "jaccard": round(jac, 6),
+                        "kind": "near",
+                    }
+                )
                 break
 
     return {
@@ -150,6 +167,7 @@ def run_contamination(train_paths: list[str], eval_paths: list[str], threshold: 
         "skeleton_overlap": skeleton_hits,
         "near_duplicate_overlap": near_hits,
         "by_train_file": dict(by_train_file),
+        "matches": matches,
         "passed": exact_hits == 0 and near_hits == 0,
     }
 

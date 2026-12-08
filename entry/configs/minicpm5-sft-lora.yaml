@@ -1,4 +1,5 @@
-# Entry ft-hf, Entry 1 candidate (D37): openbmb/MiniCPM5-1B, LoRA SFT on guard rows (Halo 1.3.0, one H100).
+# Entry ft-hf, the losing Entry 1 candidate (D37), kept for the record: openbmb/MiniCPM5-1B, LoRA SFT on the
+# same public rows as the LFM3 config (Halo 1.3.0, one H100). The shipped recipe is lfm3-sft-lora.yaml.
 # Launch (inside the Halo image): python scripts/training/sft.py entry/configs/minicpm5-sft-lora.yaml [--key=value ...]
 # Rows: {"messages": [system, user, assistant]}; the system turn is guard/prompt/system-v2.txt (D88).
 # Settings: experiment 013 (MiniCPM5 LoRA targets, D32 flags) and the LFM3 template next to this file.
@@ -10,7 +11,7 @@ lora_alpha: 32
 lora_dropout: 0.0
 
 dataset:
-- /mnt/halo/data/train.jsonl
+- yuvidhepe/toolcall-guard-dataset:sft
 conversation_field: messages
 test_size: 0.02
 # The chat template renders the last assistant turn as "<|im_start|>assistant\n<answer><|im_end|>" (no think block
@@ -41,7 +42,7 @@ save_strategy: steps
 save_steps: 100
 save_total_limit: 2
 save_only_model: true
-output_dir: /mnt/halo/checkpoints/entry-ft-hf-minicpm5-sft-lora
+output_dir: /tmp/halo-entry-out/minicpm5-sft
 
 logging_steps: 1
 logging_first_step: true

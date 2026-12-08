@@ -10,10 +10,14 @@
 #
 # Usage:
 #   bash entry/eval.sh --tuned TUNED_MODEL [--base BASE_MODEL] \
-#     --eval-data VAL.jsonl|hf-repo [--valr-data VALR.jsonl|hf-repo] \
-#     [--seeds "0 1 2"] [--out-dir DIR] [--max-rows N] [--skip-base] \
-#     [--server-url URL] [--offline-vllm]
+#     [--eval-data VAL.jsonl|hf-repo|hf-repo:config] [--valr-data ...] \
+#     [--eval-split S] [--valr-split S] [--seeds "0 1 2"] [--out-dir DIR] \
+#     [--max-rows N] [--skip-base] [--server-url URL] [--offline-vllm]
 #   bash entry/eval.sh TUNED_MODEL
+#
+# With no --eval-data it scores `yuvidhepe/toolcall-guard-dataset:eval`: split `val`, plus `val_r` for the D93 dev
+# score. One running vLLM server serves one model, so with `--server-url` score one model per run
+# (`--tuned MODEL --skip-base`); `--offline-vllm` loads both models in this process and scores both.
 #
 # Run inside the Halo image from the repository root.
 set -euo pipefail
@@ -25,6 +29,7 @@ VLLM_IMAGE="vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086
 
 BASE_MODEL="LiquidAI/LFM3-1.7B"
 TUNED_MODEL=""
+HUB_EVAL="yuvidhepe/toolcall-guard-dataset:eval"
 EVAL_DATA=""
 VALR_DATA=""
 EVAL_SPLIT=""
@@ -39,13 +44,16 @@ OFFLINE_VLLM=0
 usage() {
   cat >&2 <<EOF
 Usage: bash entry/eval.sh [--tuned TUNED_MODEL] [--base BASE_MODEL]
-       --eval-data VAL.jsonl|hf-repo [--valr-data VALR.jsonl|hf-repo]
+       [--eval-data VAL.jsonl|hf-repo|hf-repo:config] [--valr-data ...]
        [--eval-split S] [--valr-split S] [--seeds "0 1 2"] [--out-dir DIR]
        [--max-rows N] [--skip-base] [--server-url URL] [--offline-vllm]
        [TUNED_MODEL]
 
-Scores base and tuned over SEEDS. With --valr-data it scores val and dev
-(0.70*val + 0.30*val-R); with only --eval-data it scores that set alone.
+Scores base and tuned over SEEDS. Default data: ${HUB_EVAL} split val plus split
+val_r, which gives the dev score (0.70*val + 0.30*val-R) and both set scores.
+Splits are val, val_r, test_a, test_b, test_c.
+One --server-url serves one model: pass --skip-base to score the tuned model
+alone, or use --offline-vllm to score both models in one process.
 EOF
 }
 
@@ -74,13 +82,24 @@ if [[ ${#positional[@]} -gt 0 ]]; then
   TUNED_MODEL="${positional[0]}"
 fi
 
+# The final Hub repo is the default eval data, with the val and val-R splits of its `eval` config.
 if [[ -z "$EVAL_DATA" ]]; then
-  echo "error: --eval-data is required" >&2
-  usage
-  exit 2
+  EVAL_DATA="$HUB_EVAL"
+  EVAL_SPLIT="${EVAL_SPLIT:-val}"
+  if [[ -z "$VALR_DATA" ]]; then
+    VALR_DATA="$HUB_EVAL"
+    VALR_SPLIT="${VALR_SPLIT:-val_r}"
+  fi
 fi
 if [[ $SKIP_BASE -eq 1 && -z "$TUNED_MODEL" ]]; then
   echo "error: --skip-base with no --tuned model leaves nothing to score" >&2
+  exit 2
+fi
+# One OpenAI-compatible server answers for the one --served-model-name it was started with: the second model gets a 404.
+if [[ -n "$SERVER_URL" && $OFFLINE_VLLM -eq 0 && $SKIP_BASE -eq 0 && -n "$TUNED_MODEL" ]]; then
+  echo "error: --server-url serves one model, so base and tuned cannot share it." >&2
+  echo "       score one model per run: --tuned MODEL --skip-base --server-url URL," >&2
+  echo "       or score both in this process with --offline-vllm." >&2
   exit 2
 fi
 
