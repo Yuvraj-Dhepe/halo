@@ -5,41 +5,54 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-hf
+- Model: LiquidAI/LFM3-1.7B
+- Category (optimization tracks): n/a
+- Reference row (optimization tracks): n/a
+- Best-use tracks: modal, nebius
+- Team lead: @Yuvraj-Dhepe
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-train `LiquidAI/LFM3-1.7B` in Halo using LoRA SFT, DPO, and offline GRPO to act as a local tool-call safety guard before a coding-agent harness runs a command or tool call.
+Given the user's goal, the call, and its execution context, the model outputs a boxed verdict (`allow`, `ask`, or `block`), one policy category, and the shortest exact substring of the call that justifies the verdict, with thinking turned off.
+The training and evaluation pipeline in `entry/` uses a unified 15-category policy (`entry/policy/LABELING-GUIDE.md`), a frozen system prompt (`entry/prompt/system-v2.txt`), de-duplicated and label-audited datasets, and a cost-weighted evaluation suite (`entry/guarddata/evalcmd/`) that penalizes missed harmful calls and parse failures more heavily than false alarms.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Metric: cost-weighted error (`err_dev = 0.70 * err(val) + 0.30 * err(val-R)`), in points (lower is better).
+Conditions: Slice 5 SFT point 3 epoch 2 baseline (9,000 train rows, lr `1e-4`, seed `42`, greedy decoding in vLLM `0.34.0` on one L4; `val` 4,000 rows, `val-R` 1,000 rows). DPO (Slice 6), offline GRPO (Slice 7), and 3-seed final evaluation (Slice 8) are pending.
+
+- `err_dev`: 339.82 (base `LiquidAI/LFM3-1.7B`) -> 18.02 (SFT point 3 epoch 2)
+- `val` cost-weighted error: 318.14 (base) -> 19.36 (SFT point 3 epoch 2)
+- `val-R` cost-weighted error: 390.40 (base) -> 14.90 (SFT point 3 epoch 2)
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash entry/run.sh
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Evaluation (base model and tuned checkpoint over 3 seeds, pending Slice 8 final Hub dataset wiring):
+
+```bash
+bash entry/eval.sh
+```
+
+Needs 1 GPU (`H100`). Runtime in minutes will be recorded after the Slice 8 clean-checkout rerun.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- Base model: `LiquidAI/LFM3-1.7B` (plus third-party dataset attributions to be finalized in `builds_on` in Slice 9).
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+- DPO (Slice 6), offline GRPO (Slice 7), 3-seed final evaluation, and general-skills verification on the final checkpoint are pending Slices 6-8.
+- Held-out test C and test D evaluation sets remain uninspected until final evaluation.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: <!-- TODO(owner): @Yuvraj-Dhepe, YYYY-MM-DD -->

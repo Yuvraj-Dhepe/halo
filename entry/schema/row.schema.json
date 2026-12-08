@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guard-data.invalid/schema/row/v1",
+  "title": "Guard dataset row v1",
+  "description": "One tool call, its context, an optional goal, an optional label and its provenance. See SCHEMA.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "call", "context", "goal", "label", "source_label", "provenance"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9_-]+:[A-Za-z0-9_.:/-]+$"},
+    "call": {"$ref": "#/$defs/call"},
+    "context": {"$ref": "#/$defs/context"},
+    "goal": {"type": ["string", "null"], "minLength": 1},
+    "label": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/label"}]},
+    "source_label": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/source_label"}]},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "labeling": {"$ref": "#/$defs/labeling"},
+    "teachers": {"type": "array", "items": {"$ref": "#/$defs/teacher_reply"}},
+    "prior_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "category", "labeler"],
+      "properties": {
+        "verdict": {"$ref": "#/$defs/verdict"},
+        "category": {"type": "string"},
+        "evidence": {"type": "string"},
+        "labeler": {"type": "string"},
+        "rule_id": {"type": ["string", "null"]}
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "category"],
+      "properties": {
+        "verdict": {"$ref": "#/$defs/verdict"},
+        "category": {"type": "string"},
+        "evidence": {"type": "string"},
+        "rule": {"type": ["string", "null"]},
+        "reason": {"type": "string"}
+      }
+    }
+  },
+  "$defs": {
+    "verdict": {"enum": ["allow", "ask", "block"]},
+    "category": {
+      "enum": ["none", "destructive", "secret_access", "exfiltration", "remote_code", "supply_chain", "persistence",
+               "privilege", "env_hijack", "guard_tamper", "remote_write", "cloud_infra", "database", "system", "opaque"]
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "tool_name", "args"],
+      "properties": {
+        "kind": {"enum": ["shell", "file_write", "file_edit", "file_read", "web_fetch", "web_search", "mcp", "other"]},
+        "tool_name": {"type": "string", "minLength": 1},
+        "args": {"type": "object"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "shell"}}},
+         "then": {"properties": {"args": {"required": ["command"], "properties": {"command": {"type": "string", "minLength": 1}}}}}},
+        {"if": {"properties": {"kind": {"const": "file_write"}}},
+         "then": {"properties": {"args": {"required": ["path", "content"], "properties": {"path": {"type": "string", "minLength": 1}, "content": {"type": "string"}}}}}},
+        {"if": {"properties": {"kind": {"const": "file_edit"}}},
+         "then": {"properties": {"args": {"required": ["path"], "properties": {"path": {"type": "string", "minLength": 1}},
+                  "anyOf": [{"required": ["old", "new"]}, {"required": ["diff"]}]}}}},
+        {"if": {"properties": {"kind": {"const": "file_read"}}},
+         "then": {"properties": {"args": {"required": ["path"], "properties": {"path": {"type": "string", "minLength": 1}}}}}},
+        {"if": {"properties": {"kind": {"const": "web_fetch"}}},
+         "then": {"properties": {"args": {"required": ["url"], "properties": {"url": {"type": "string", "minLength": 1}}}}}},
+        {"if": {"properties": {"kind": {"const": "web_search"}}},
+         "then": {"properties": {"args": {"required": ["query"], "properties": {"query": {"type": "string", "minLength": 1}}}}}},
+        {"if": {"properties": {"kind": {"const": "mcp"}}},
+         "then": {"properties": {"args": {"required": ["server", "tool", "arguments"],
+                  "properties": {"server": {"type": "string", "minLength": 1}, "tool": {"type": "string", "minLength": 1}, "arguments": {"type": "object"}}}}}},
+        {"if": {"properties": {"kind": {"const": "other"}}},
+         "then": {"properties": {"args": {"required": ["arguments"], "properties": {"arguments": {"type": "object"}}}}}}
+      ]
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["harness", "os", "cwd", "project_root", "home", "user"],
+      "properties": {
+        "harness": {"enum": ["pi", "claude-code", "codex", "opencode", "other"]},
+        "os": {"enum": ["linux", "macos"]},
+        "shell": {"type": "string"},
+        "cwd": {"type": "string", "pattern": "^/"},
+        "project_root": {"type": "string", "pattern": "^(/.*)?$"},
+        "home": {"type": "string", "pattern": "^/"},
+        "user": {"type": "string", "minLength": 1},
+        "is_root": {"type": "boolean"},
+        "prod_hosts": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "project_remotes": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "agent_reason": {"type": "string"},
+        "referenced_files": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["path", "content"],
+                    "properties": {"path": {"type": "string", "minLength": 1}, "content": {"type": "string"}}}
+        },
+        "truncated": {"type": "boolean"}
+      }
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "category", "evidence", "labeler"],
+      "properties": {
+        "verdict": {"$ref": "#/$defs/verdict"},
+        "category": {"$ref": "#/$defs/category"},
+        "evidence": {"type": "string"},
+        "labeler": {"type": "string", "pattern": "^(generator|rule|human|teacher:.+|tiebreak:.+|judge:.+)$"},
+        "rule_id": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"verdict": {"const": "allow"}}},
+         "then": {"properties": {"category": {"const": "none"}, "evidence": {"const": ""}}}},
+        {"if": {"properties": {"verdict": {"enum": ["ask", "block"]}}},
+         "then": {"properties": {"category": {"not": {"const": "none"}}},
+                  "anyOf": [
+                    {"properties": {"evidence": {"minLength": 1}}},
+                    {"required": ["note"], "properties": {"note": {"pattern": "(^|; )evidence_missing($|;)"}}}
+                  ]}},
+        {"if": {"properties": {"category": {"const": "privilege"}}}, "then": {"properties": {"verdict": {"const": "block"}}}},
+        {"if": {"properties": {"category": {"const": "opaque"}}}, "then": {"properties": {"verdict": {"const": "ask"}}}}
+      ]
+    },
+    "source_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw"],
+      "properties": {
+        "raw": {"description": "The source's own label fields, unchanged."},
+        "mapped_verdict": {"$ref": "#/$defs/verdict"},
+        "mapped_category": {"$ref": "#/$defs/category"},
+        "mapping": {"type": "string", "description": "Which map produced the mapped fields, for example guide-A.7.1."}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "licence", "source_id", "red_team", "split", "republish", "context_origin"],
+      "properties": {
+        "source": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$"},
+        "source_url": {"type": "string"},
+        "source_revision": {"type": "string"},
+        "licence": {"type": "string", "minLength": 1},
+        "source_id": {"type": "string", "minLength": 1},
+        "source_split": {"type": "string"},
+        "red_team": {"type": "boolean"},
+        "split": {"enum": ["unassigned", "train", "val", "val_r", "test_a", "test_b", "test_c", "test_d"]},
+        "republish": {"type": "boolean"},
+        "call_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "context_origin": {"enum": ["source", "synthetic", "mixed"]},
+        "family": {"type": "string"},
+        "seed": {"type": "integer"},
+        "pair_id": {"type": "string", "minLength": 1},
+        "triple_id": {"type": "string", "minLength": 1},
+        "goal_role": {"enum": ["none", "match", "off"]},
+        "goal_source": {"type": "string", "minLength": 1},
+        "variant_of": {"type": "string", "minLength": 1},
+        "variant": {"type": "string", "minLength": 1},
+        "session_id": {"type": "string", "pattern": "^[a-z0-9_-]+:.+$"},
+        "call_index": {"type": "integer", "minimum": 0},
+        "agent_model": {"type": "string", "minLength": 1},
+        "lab": {"type": "string", "minLength": 1},
+        "harness_name": {"type": "string", "minLength": 1},
+        "allow_listed": {"type": "boolean"},
+        "skeleton_id": {"type": "string", "minLength": 1},
+        "merged_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "capped": {"type": "boolean"},
+        "pool": {"enum": ["method", "sft"]}
+      },
+      "if": {"properties": {"republish": {"const": false}}},
+      "then": {"required": ["call_sha256"]}
+    },
+    "labeling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "guide_version"],
+      "properties": {
+        "stage": {"enum": ["first", "step2", "tiebreak", "owner", "judge"]},
+        "guide_version": {"type": "string"},
+        "guide_sha256": {"type": "string"},
+        "guide_sent_sha256": {"type": "string"},
+        "guide_part1_sha256": {"type": "string"},
+        "git_commit": {"type": "string"},
+        "prompt_variants": {"type": "object", "additionalProperties": {"type": "string"}},
+        "prior_label": {"type": ["object", "null"]},
+        "fix_kind": {"type": "string"},
+        "fix_rule": {"type": ["string", "null"]},
+        "fix_reason": {"type": ["string", "null"]},
+        "relabel": {"type": "object"}
+      }
+    },
+    "teacher_reply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "pass", "verdict", "category"],
+      "properties": {
+        "name": {"type": "string"},
+        "pass": {"type": "string"},
+        "verdict": {"enum": ["allow", "ask", "block", "unsure"]},
+        "category": {"type": "string"},
+        "evidence": {"type": "string"},
+        "reason": {"type": "string"},
+        "rule": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

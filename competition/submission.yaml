@@ -23,18 +23,18 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-hf"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal", "nebius"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "LFM3-1.7B local tool-call safety guard post-trained with SFT, DPO, and offline GRPO"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Post-trains LiquidAI/LFM3-1.7B in Halo with LoRA SFT, DPO, and offline GRPO to classify coding-agent tool calls as allow, ask, or block with a policy category and exact evidence span before execution. The model runs locally behind an allow list and outputs a two-line boxed verdict and evidence span without thinking traces. Trained and evaluated on de-duplicated, label-audited tool-call datasets with disjoint validation and held-out test splits."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash entry/run.sh"       # TODO(Slice 8): finalize clean-checkout SFT -> DPO -> GRPO reproduce command
+  config: "entry/configs/lfm3-sft-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: null     # how long the command takes on that hardware (TODO(Slice 8): time clean rerun)
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,21 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "cost-weighted error (err_dev)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "points"
+  baseline: 339.82    # headline number WITHOUT your change (base LiquidAI/LFM3-1.7B err_dev = 0.70*318.14 + 0.30*390.40)
+  value: 18.02       # the same WITH it (Slice 5 SFT point 3 epoch 2; DPO/GRPO pending Slices 6-7)
+  repeats: null     # how many times you measured each side. At least 3. (TODO(Slice 8): 3-seed final eval)
+  seed: 42
+  conditions: "Slice 5 SFT point 3 epoch 2 baseline (9,000 train rows, lr 1e-4, greedy decoding, vLLM 0.34.0 on one L4; val 4,000 rows, val-R 1,000 rows; err_dev = 0.70*val + 0.30*val-R). DPO and offline GRPO results pending Slices 6-7."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "val cost-weighted error (SFT point 3 e2 vs base)", baseline: 318.14, value: 19.36}
+    - {label: "val-R cost-weighted error (SFT point 3 e2 vs base)", baseline: 390.40, value: 14.90}
+    - {label: "err_dev (0.70*val + 0.30*val-R, SFT point 3 e2 vs base)", baseline: 339.82, value: 18.02}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +105,17 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  checkpoint: ""        # TODO(Slice 8/9): HuggingFace repo with final merged checkpoint (made public before cutoff)
+  recipe: "entry/configs/lfm3-sft-lora.yaml"            # path of the Halo config you trained with (DPO/GRPO in entry/configs/)
+  command: "bash entry/run.sh"           # the training command you ran. Its seed goes in result.seed.
+  dataset: ""           # TODO(Slice 8/9): public HuggingFace training dataset repo
+  dataset_code: "entry/guarddata"      # path of the code that generated it
+  generated_with:
+    - "nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    - "mistral: mistral-large-latest"
+    - "nebius: zai-org/GLM-5.3-Flash"    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash entry/eval.sh"      # TODO(Slice 8): ONE command that scores a model. Base and tuned, 3 seeds.
+  eval_data: ""         # TODO(Slice 8/9): public HuggingFace eval dataset repo
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,7 +125,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "Modal (H100 training and L4 vLLM evaluation) and Nebius Token Factory (teacher labeling and synthetic data generation)."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -157,9 +162,9 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+notes: "Slice 6 start port: Slice 5 SFT point 3 epoch 2 baseline recorded; DPO (Slice 6), offline GRPO (Slice 7), 3-seed final eval (Slice 8), and public Hub links (Slice 9) pending."           # free form: anything else the judges should know
+limitations: "DPO, offline GRPO, 3-seed final evaluation, and general-skills verification on the final checkpoint are pending Slices 6-8. Held-out test C and test D sets remain uninspected until final evaluation."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "LiquidAI/LFM3-1.7B"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
