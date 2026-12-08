@@ -1,0 +1,6 @@
+gradio>=5.0,<6.0
+transformers>=4.49,<5.0
+torch>=2.5,<3.0
+accelerate>=1.0,<2.0
+# gradio 5.23.0 imports `requests` from its CLI module but does not declare it, so `import gradio` fails without it.
+requests>=2.31,<3.0
