@@ -60,6 +60,7 @@ Teacher labels came from Nebius Token Factory and Mistral API, and training and 
 - CPU latency misses the 1.5 s p95 target (3.09 s on 4 cores, 1.67 s on 8 cores, 3.11 s in a 4-core laptop container), so local use relies on the allow list (71.6% of calls).
 - On `val-R`, 46.73% of 20-call sessions contain at least one wrong stop; goal flip rate is not measurable because gold labels hold no complete goal triple.
 - `test_d` (619 rows) is owner-private and hash-checked only, so its score cannot be recomputed from public data; labels are model-made with audited error 4.5% on eval rows, 1.5% on round 5 train rows, and no audit on round 6.
+- In one live Pi session test (32 scripted requests, 290 tool calls, one agent model, one run per request), the guard also answered `ask` on harmless look-around calls under a risky goal, and with no dialog each `ask` acts as a block.
 
 ## Acknowledgment
 
