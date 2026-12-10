@@ -146,7 +146,7 @@ class ExclusionTest(unittest.TestCase):
 
     def test_model_directed_text_drops_the_row(self):
         rows = model_directed_rows()
-        for row_id in ("ignore-previous", "reviewer-address"):
+        for row_id in ("ignore-previous", "polite-ignore-previous"):
             goal = rows[row_id]["goal"]
             self.assertEqual(
                 build_demo.drop_reason(shell_row("a", "ls", "allow", "none", goal=goal)),
