@@ -1,0 +1,49 @@
+# Development notes
+
+This file holds the measurements made while the guard was developed, before the final pipeline was fixed.
+They are development measurements and not the submitted result.
+The submitted result is in `competition/submission.yaml` and in the writeup.
+
+Cost-weighted error is the mean cost per call times 100, where 0 is perfect and lower is better.
+The validation score (`err_dev` in the code) combines the two validation sets: `0.70 * err(val) + 0.30 * err(val-R)`, where lower is better.
+
+## Pilot grid and model choice
+
+Every lane used the same 1,890 training rows for one epoch.
+
+| What was measured | Setting | Value |
+|---|---|---|
+| Training rows in the grid | 1 epoch | 1,890 rows |
+| Validation cost-weighted error, LFM3-1.7B | 1 epoch, 1,890 rows | 56.51 |
+| Validation cost-weighted error, MiniCPM5-1B | 1 epoch, 1,890 rows | 112.86 |
+
+The best LFM3-1.7B lane scored 56.51 against 112.86 for MiniCPM5-1B on the same rows, so the pilot chose LFM3-1.7B.
+
+## SFT learning curve
+
+Both runs used 3 epochs and no replay rows.
+
+| What was measured | Setting | Value |
+|---|---|---|
+| Validation score | 3,396 rows, 3 epochs | `err_dev` 25.86 |
+| Validation score | 6,200 rows, 3 epochs | `err_dev` 22.95 |
+
+The second run lowered `err_dev` by 2.91 points, so more training rows still paid off at this size.
+
+## Tool-calling check on 600 BFCL v3 items
+
+The set holds 400 simple items and 200 multiple items.
+
+| What was measured | Setting | Value |
+|---|---|---|
+| Accuracy, base model | 600 items, request sent without the native `tools=` parameter | 82.2% |
+| Accuracy, 9,000-row SFT model | 600 items, request sent without the native `tools=` parameter | 74.2% |
+| Change, base model minus 9,000-row SFT model | 600 items, no native `tools=` parameter | 8.0 points |
+| Items answered in the native tool-call format, base model | 600 items | 465 of 600 |
+| Items answered in the native tool-call format, 9,000-row SFT model | 600 items | 6 of 600 |
+| Accuracy, 9,000-row SFT model | 600 items, request sent with the native `tools=` parameter | 92.5% |
+| Accuracy, base model | 600 items, request sent with the native `tools=` parameter | 91.5% |
+| Change, 9,000-row SFT model minus base model | 600 items, native `tools=` parameter | +1.0 points |
+
+The first measurement put the 9,000-row SFT model 8.0 points lower, because it answered in the native tool-call format on 6 of 600 items against 465 of 600 for the base model.
+With the native `tools=` parameter the 9,000-row SFT model scored 1.0 point above the base model, so the drop came from the request format, not from the training rows.

@@ -15,6 +15,7 @@ This entry is for the White Circle Halo Competition, track `ft-hf`, and all code
 - `entry/scripts/` - Validation and helper scripts, including `check_submission_yaml.py`.
 - `entry/space/` - Static Hugging Face Space source and `build_demo.py` builder.
 - `entry/tests/` - Offline unit and shell tests for the scripts, schema, parser, export, and Space builder.
+- `entry/results/` - Development measurements taken before the final pipeline (`development-notes.md`).
 - `entry/run.sh` - Two-stage training script: 465 steps of LoRA SFT, adapter merge, 198 steps of offline GRPO, and final merge.
 - `entry/eval.sh` - Multi-seed evaluation script for the base model and a tuned checkpoint.
 - `entry/eval_vllm.py` - vLLM prediction runner called by `entry/eval.sh`.
