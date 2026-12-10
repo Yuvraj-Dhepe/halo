@@ -420,7 +420,8 @@ Run [`entry/eval.sh`](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/eval.
 bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1
 ```
 
-It scores `val` and `val_r` of the Hub dataset over the seeds `"0 1 2"` and writes `summary.json` (expected `err_dev` 13.61).
+It scores `val` and `val_r` of the Hub dataset over the seeds `"0 1 2"` and writes `summary.json`.
+The reported `err_dev` of 13.61 comes from the offline mode of the same script; when I rehearsed this exact server command from a clean checkout on one L4, it gave 13.51 (passes 13.45, 13.52, 13.56), inside the interval of the reported score.
 `VLLM_SERVER_URL` can replace `--server-url`, and `--seeds` sets other seeds.
 
 To score the base model, start the server with `LiquidAI/LFM3-1.7B` in both `--model` and `--served-model-name`, then run the same eval command with `--model LiquidAI/LFM3-1.7B` (expected `err_dev` 341.83).
@@ -530,14 +531,14 @@ Spend below comes from the project ledger on 2026-12-10 using upper-bound hourly
 
 | Platform | What ran there and why | Public code or artifact | Usage and ledger spend |
 |---|---|---|---|
-| [Modal](https://modal.com) (competition workspace) | On-demand H100, L4, and CPU jobs: SFT curve, DPO, GRPO, 3 clean-checkout seeds, vLLM eval, general skills, GGUF check, encoder training, hook replay | [`entry/run.sh`](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/run.sh), [`entry/eval.sh`](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/eval.sh) | 145 settled runs; 48.47 USD of 90.00 USD |
+| [Modal](https://modal.com) (competition workspace) | On-demand H100, L4, and CPU jobs: SFT curve, DPO, GRPO, 3 clean-checkout seeds, vLLM eval, general skills, GGUF check, encoder training, hook replay, live session test, eval command rehearsal | [`entry/run.sh`](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/run.sh), [`entry/eval.sh`](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/eval.sh) | 161 settled runs; 49.30 USD of 90.00 USD |
 | Modal (personal workspace) | Early smokes, pilot grid, compile check, baselines, and first SFT curve point | Same entry scripts | 71 settled runs; 25.00 USD of 30.00 USD |
-| [Nebius Token Factory](https://nebius.com) | Fast batch labelling for Teacher 1 (DeepSeek V4.1 Flash), pass-3 tiebreak (GLM-5.3-Flash), and teacher-swap checks of 7 candidate models | Documented on [dataset card](https://huggingface.co/datasets/yuvidhepe/toolcall-guard-dataset) | 93 settled runs; 32.44 USD of 145.00 USD |
+| [Nebius Token Factory](https://nebius.com) | Fast batch labelling for Teacher 1 (DeepSeek V4.1 Flash), pass-3 tiebreak (GLM-5.3-Flash), teacher-swap checks of 7 candidate models, and the agent model of the live session test | Documented on [dataset card](https://huggingface.co/datasets/yuvidhepe/toolcall-guard-dataset) | 100 settled runs; 32.54 USD of 145.00 USD |
 | [Mistral API](https://mistral.ai) | Independent second teacher (Mistral Large) so disagreements trigger pass-2 review | Documented on [dataset card](https://huggingface.co/datasets/yuvidhepe/toolcall-guard-dataset) | 51 settled runs; 17.02 USD of 100.00 USD ledger (49.28 USD list price; 32.26 USD covered by Mistral Pro allowance) |
 | [White Circle](https://whitecircle.com) | Hosted reference policy check on Tests A to D (not used as an RL reward) | 15 mapped inline policies | 3,515 calls, one pass; 8.81 USD of 20.00 USD |
 | [Hugging Face Hub and Spaces](https://huggingface.co) | Public model, dataset, static writeup Space, and private backups | [Model](https://huggingface.co/yuvidhepe/lfm3-1.7b-toolcall-guard), [dataset](https://huggingface.co/datasets/yuvidhepe/toolcall-guard-dataset) | 0.00 USD (3.53 GB + 1,048.7 MiB GGUF; 114.7 MiB dataset) |
 
-Total ledger spend is 131.74 USD (Modal total 73.47 USD); OpenRouter and HF Jobs were not used.
+Total ledger spend is 132.67 USD (Modal total 74.30 USD); OpenRouter and HF Jobs were not used.
 
 ## What I learned
 

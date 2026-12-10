@@ -73,6 +73,7 @@ bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http:
 No `datasets` package is needed: each split is read from the JSONL file the Hub stores, and `EVAL_HUB_LOADER=jsonl` forces that path.
 With no `--eval-data`, `entry/eval.sh` scores `val` (4,000 rows) and `val_r` (1,000 rows) from `yuvidhepe/toolcall-guard-dataset:eval`.
 Each run writes `summary.json` under the tag `model` (`OUT_DIR/model/seed-N`).
+A rehearsal of this command from a clean checkout on one L4 gave `err_dev` 13.51 (passes 13.45, 13.52, 13.56); the reported 13.61 comes from offline mode.
 
 Offline mode loads the weights in its own process, so it runs inside the pinned vLLM image only:
 

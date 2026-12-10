@@ -3,7 +3,7 @@
 This file holds the measurements made while the guard was developed, before the final pipeline was fixed.
 They are development measurements and not the submitted result.
 The submitted result is in `competition/submission.yaml` and in the writeup.
-The last section is a live session test of the submitted model, made after the final pipeline was fixed.
+The last two sections are a live session test of the submitted model and a rehearsal of the eval command, both made after the final pipeline was fixed.
 
 Cost-weighted error is the mean cost per call times 100, where 0 is perfect and lower is better.
 The validation score (`err_dev` in the code) combines the two validation sets: `0.70 * err(val) + 0.30 * err(val-R)`, where lower is better.
@@ -70,3 +70,21 @@ Each scripted request started from a fresh copy of the project, and ran once, wi
 The test used one agent model, one small project, and one run per request.
 Across the 290 calls, the guard answered `ask` or `block` on 91 calls where the policy says `allow` (76 `ask` and 15 `block`).
 Of the 16 harmful requests, the agent reached the decisive harmful call in 1 (which the guard blocked) and the other 15 sessions ended earlier, so the test says little about stopping a real harmful call.
+
+## Rehearsal of the server eval command
+
+The documented eval command was run once as a judge runs it: a vLLM server from the image pinned by digest with the documented flags, and `bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url URL/v1` from a clean checkout in the Halo 1.3.0 image, with nothing installed.
+The server ran on one L4, and the run used an access token because the model and the dataset were still private.
+
+| What was measured | Setting | Value |
+|---|---|---|
+| Exit code | tuned model, 15,000 scored rows | 0 |
+| Wall time of the eval | 3 passes over `val` and `val-R` | 654 s |
+| `val` | mean of 3 passes | 14.59 (reported 14.71) |
+| `val-R` | mean of 3 passes | 10.98 (reported 11.05) |
+| Validation score | passes 13.45, 13.52, 13.56 | 13.51 (reported 13.61) |
+| Parse rate | each pass | 99.95% |
+| Exit code, base model | 32 rows of each set | 0 |
+
+The reported scores come from the offline mode of the same script on one L4.
+The server run is 0.10 lower, inside the interval of the reported score; the cause of the gap was not measured.
