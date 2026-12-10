@@ -81,6 +81,7 @@ No standalone CLI binary is packaged in `entry/guardcli/`; the quantized `Q4_K_M
 ## Build the static Space
 
 `entry/space/build_demo.py` builds `index.html`, `data/inspector.json`, and `data/explorer.json` from the public evaluation rows, prediction files, and `entry/space/writeup.md`.
+`entry/space/charts.py` draws the six charts of `entry/space/data/charts.json`, each in a wide and a narrow layout, and the build writes `assets/charts/<id>.svg` for the Markdown.
 It needs the Python standard library plus `entry/guarddata/evalcmd/`, which it imports for the answer parser, the cost table and the metrics, so the page scores a row the way the scorer does.
 Its own folder goes on `sys.path`, so it runs from any working directory.
 

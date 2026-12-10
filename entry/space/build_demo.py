@@ -3,14 +3,14 @@
 The Space has no backend, no model and no sign-in. Three pages share `assets/space.css`:
 `index.html` (the writeup), `inspector.html` (a fixed sample of scored rows) and `explorer.html`
 (confusion matrices and the cost table). This script writes `index.html`, `data/inspector.json`,
-`data/explorer.json` and the script form of each data file (`assets/inspector-data.js`,
-`assets/explorer-data.js`); the other files are edited by hand.
+`data/explorer.json`, the script form of each data file (`assets/inspector-data.js`,
+`assets/explorer-data.js`) and the charts of `data/charts.json`; the other files are edited by hand.
 
     python entry/space/build_demo.py
     python entry/space/build_demo.py --eval-dir <dir> --pred-dir <dir> --out <dir>
 
-This script and the Python standard library are all it needs, so the tool image `guard-data:1` runs it with no
-install step.
+This script, `charts.py` beside it and the Python standard library are all it needs, so the tool
+image `guard-data:1` runs it with no install step.
 
 Where the numbers come from, none invented here:
 - the answer parser, the cost table, the confusion matrix and the metric formulas are the scorer's own, imported
@@ -40,9 +40,11 @@ HERE = Path(__file__).resolve().parent
 MAIN = HERE.parents[3]
 # The scorer's package, one level up: `entry/guarddata/evalcmd/`. The Space ships its JSON, not this package.
 ENTRY = HERE.parent
-if str(ENTRY) not in sys.path:
-    sys.path.insert(0, str(ENTRY))
+for folder in (ENTRY, HERE):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
 
+import charts  # noqa: E402
 from guarddata.evalcmd.metrics import (  # noqa: E402
     COST,
     FAIL,
@@ -436,6 +438,9 @@ _FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})[ \t]*([^`\s]*)[^`]*$")
 _TABLE_DELIM = re.compile(r"^[ \t]*\|?[ \t]*:?-{1,}:?[ \t]*(\|[ \t]*:?-{1,}:?[ \t]*)*\|?[ \t]*$")
 _LIST_ITEM = re.compile(r"^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+(.*)$")
 _HR = re.compile(r"^[ \t]*([-*_])([ \t]*\1){2,}[ \t]*$")
+# A chart is two paragraphs: its picture alone, a blank line, then the caption alone.
+_CHART_IMAGE = re.compile(r"^!\[([^\]]*)\]\(assets/charts/([a-z0-9-]+)\.svg\)$")
+_CHART_CAPTION = re.compile(r"^\*Figure (\d+)\. (.+)\*$")
 
 
 def escape(text):
@@ -557,6 +562,19 @@ def render_list(items):
     return "".join(out)
 
 
+def chart_figure(image, lines, index):
+    """The figure of one chart: the image line, a blank line, the caption line."""
+    chart = charts.spec(image.group(2))
+    if index + 2 >= len(lines) or lines[index + 1].strip():
+        raise SystemExit(f"chart {chart['id']!r}: the image needs a blank line and then the caption")
+    caption = _CHART_CAPTION.match(lines[index + 2])
+    if not caption:
+        raise SystemExit(f"chart {chart['id']!r}: the caption line must read '*Figure N. text*'")
+    if int(caption.group(1)) != chart["figure"]:
+        raise SystemExit(f"chart {chart['id']!r}: caption says figure {caption.group(1)}, data says {chart['figure']}")
+    return charts.figure_html(chart, image.group(1), caption.group(2))
+
+
 def markdown_to_html(text):
     """GitHub-flavoured Markdown of the features the writeup uses, as plain HTML."""
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -593,6 +611,11 @@ def markdown_to_html(text):
         if _HR.match(line):
             out.append("<hr>")
             index += 1
+            continue
+        image = _CHART_IMAGE.match(line)
+        if image:
+            out.append(chart_figure(image, lines, index))
+            index += 3
             continue
         if line.lstrip().startswith(">"):
             quote = []
@@ -722,12 +745,14 @@ def build(eval_dir, pred_dir, out_dir, writeup_path):
     explorer = explorer_payload(Path(eval_dir), Path(pred_dir))
     inspector_forms = write_data_forms(out_dir, "inspector", inspector)
     explorer_forms = write_data_forms(out_dir, "explorer", explorer)
+    chart_files = charts.write_files(out_dir)
     sizes = {
         "index.html": build_index(Path(writeup_path), out_dir / "index.html"),
         "data/inspector.json": inspector_forms["json"],
         "assets/inspector-data.js": inspector_forms["js"],
         "data/explorer.json": explorer_forms["json"],
         "assets/explorer-data.js": explorer_forms["js"],
+        **chart_files,
     }
     return {
         "written": sizes,

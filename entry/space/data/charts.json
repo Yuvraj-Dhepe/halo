@@ -1,0 +1,367 @@
+{
+  "charts": [
+    {
+      "id": "sft-learning-curve",
+      "figure": 1,
+      "title": "More training rows lowered validation error from 34.40 to 16.06",
+      "caption": "Figure 1. Validation error of the SFT checkpoints against the number of training rows; the 3,396-row and 6,200-row points come from the development notes.",
+      "alt": "Line chart of validation error against SFT training rows on a log scale, falling from 34.40 at 1,000 rows to 16.06 at 29,961 rows.",
+      "panels": [
+        {
+          "kind": "line",
+          "x_label": "SFT training rows (log scale)",
+          "y_label": "Validation error (err_dev), lower is better",
+          "x_scale": "log",
+          "points": [
+            {"row": "r1000", "x": {"text": "1,000", "source": "writeup.md", "anchor": "On 1,000 rows, single-pass validation error dropped to 34.40."}},
+            {"row": "r3396", "x": {"text": "3,396", "source": "development-notes.md", "anchor": "| Validation score | 3,396 rows, 3 epochs |"}},
+            {"row": "r6200", "x": {"text": "6,200", "source": "development-notes.md", "anchor": "| Validation score | 6,200 rows, 3 epochs |"}},
+            {"row": "r9000", "x": {"text": "9,000", "source": "writeup.md", "anchor": "Scaling to 9,000 rows reached 18.02."}},
+            {"row": "r29961", "x": {"text": "29,961", "source": "writeup.md", "anchor": "| SFT only | 29,961 rows |"}}
+          ],
+          "x_ticks": [1000, 3000, 10000, 30000],
+          "geometry": {"y_min": 0, "y_max": 38, "y_ticks": [0, 10, 20, 30]},
+          "note": {
+            "row": "r29961",
+            "text": "30,000-row checkpoint",
+            "source": "writeup.md",
+            "anchor": "The 30,000-row checkpoint reached 16.06"
+          }
+        }
+      ],
+      "values": [
+        {"text": "34.40", "source": "writeup.md", "anchor": "single-pass validation error dropped to 34.40", "row": "r1000", "series": "final", "kind": "value"},
+        {"text": "25.86", "source": "development-notes.md", "anchor": "| 3,396 rows, 3 epochs |", "row": "r3396", "series": "final", "kind": "value"},
+        {"text": "22.95", "source": "development-notes.md", "anchor": "| 6,200 rows, 3 epochs |", "row": "r6200", "series": "final", "kind": "value"},
+        {"text": "18.02", "source": "writeup.md", "anchor": "Scaling to 9,000 rows reached 18.02", "row": "r9000", "series": "final", "kind": "value"},
+        {"text": "16.06", "source": "writeup.md", "anchor": "The 30,000-row checkpoint reached 16.06", "row": "r29961", "series": "final", "kind": "value"}
+      ]
+    },
+    {
+      "id": "finishes-compared",
+      "figure": 2,
+      "title": "Only cost-weighted offline GRPO clearly beat the SFT start",
+      "caption": "Figure 2. Validation error of each finish on the two SFT starts; whiskers show the 95% confidence interval where the writeup gives one.",
+      "alt": "Bar chart of validation error for four finishes on the 30,000-row SFT start and four finishes on the 9,000-row start.",
+      "side_by_side": true,
+      "panels": [
+        {
+          "kind": "bar_rows",
+          "title": "Start: 30,000-row SFT checkpoint",
+          "x_label": "Validation error (err_dev), lower is better",
+          "rows": [
+            {"key": "sft", "label": "SFT only", "series": ["neutral"], "whisker": true},
+            {"key": "dpo", "label": "Plain DPO", "series": ["neutral"], "whisker": true},
+            {"key": "cdpo", "label": "Cost-weighted DPO", "series": ["neutral"], "whisker": true},
+            {"key": "grpo", "label": "Cost-weighted offline GRPO", "series": ["final"], "whisker": true}
+          ],
+          "legend": [
+            {"series": "final", "label": "cost-weighted offline GRPO"},
+            {"series": "neutral", "label": "the other finishes"}
+          ],
+          "legend_note": "whiskers: 95% confidence interval",
+          "geometry": {"x_min": 0, "x_max": 35, "x_ticks": [0, 10, 20, 30]}
+        },
+        {
+          "kind": "bar_rows",
+          "title": "Start: 9,000-row SFT checkpoint",
+          "x_label": "Validation error (err_dev), lower is better",
+          "rows": [
+            {"key": "sft18", "label": "SFT start", "series": ["neutral"]},
+            {"key": "dpo18", "label": "Plain DPO", "series": ["neutral"]},
+            {"key": "dpo18lr", "label": "Plain DPO, lr 2e-5", "series": ["neutral"]},
+            {"key": "control", "label": "Matched SFT control", "series": ["neutral"]}
+          ],
+          "geometry": {"x_min": 0, "x_max": 35, "x_ticks": [0, 10, 20, 30]}
+        }
+      ],
+      "values": [
+        {"text": "16.06", "source": "writeup.md", "anchor": "| SFT only | 29,961 rows |", "row": "sft", "series": "neutral", "kind": "value"},
+        {"text": "14.61", "source": "writeup.md", "anchor": "| SFT only | 29,961 rows |", "row": "sft", "series": "neutral", "kind": "ci_low"},
+        {"text": "17.60", "source": "writeup.md", "anchor": "| SFT only | 29,961 rows |", "row": "sft", "series": "neutral", "kind": "ci_high"},
+        {"text": "15.97", "source": "writeup.md", "anchor": "| Plain DPO (lr 5e-6) |", "row": "dpo", "series": "neutral", "kind": "value"},
+        {"text": "14.49", "source": "writeup.md", "anchor": "| Plain DPO (lr 5e-6) |", "row": "dpo", "series": "neutral", "kind": "ci_low"},
+        {"text": "17.49", "source": "writeup.md", "anchor": "| Plain DPO (lr 5e-6) |", "row": "dpo", "series": "neutral", "kind": "ci_high"},
+        {"text": "15.20", "source": "writeup.md", "anchor": "| Cost-weighted DPO (lr 5e-6) |", "row": "cdpo", "series": "neutral", "kind": "value"},
+        {"text": "13.75", "source": "writeup.md", "anchor": "| Cost-weighted DPO (lr 5e-6) |", "row": "cdpo", "series": "neutral", "kind": "ci_low"},
+        {"text": "16.63", "source": "writeup.md", "anchor": "| Cost-weighted DPO (lr 5e-6) |", "row": "cdpo", "series": "neutral", "kind": "ci_high"},
+        {"text": "13.84", "source": "writeup.md", "anchor": "| Cost-weighted offline GRPO (lr 5e-6) |", "row": "grpo", "series": "final", "kind": "value"},
+        {"text": "12.50", "source": "writeup.md", "anchor": "| Cost-weighted offline GRPO (lr 5e-6) |", "row": "grpo", "series": "final", "kind": "ci_low"},
+        {"text": "15.12", "source": "writeup.md", "anchor": "| Cost-weighted offline GRPO (lr 5e-6) |", "row": "grpo", "series": "final", "kind": "ci_high"},
+        {"text": "18.02", "source": "writeup.md", "anchor": "Starting from the 18.02 SFT checkpoint", "row": "sft18", "series": "neutral", "kind": "value"},
+        {"text": "18.59", "source": "writeup.md", "anchor": "made the model worse, rising to 18.59", "row": "dpo18", "series": "neutral", "kind": "value"},
+        {"text": "30.17", "source": "writeup.md", "anchor": "collapsed the score to 30.17", "row": "dpo18lr", "series": "neutral", "kind": "value"},
+        {"text": "20.48", "source": "writeup.md", "anchor": "A matched SFT control trained on the same winning answers scored 20.48", "row": "control", "series": "neutral", "kind": "value"}
+      ]
+    },
+    {
+      "id": "training-seeds",
+      "figure": 3,
+      "title": "Three training seeds land between 13.68 and 15.22; the mean is 14.54",
+      "caption": "Figure 3. The three training seeds of the final recipe on the validation sets; seed 44 is the submitted model.",
+      "alt": "Dot plot of three training seeds on val, val-R and err_dev, with the mean of the three seeds in each group.",
+      "panels": [
+        {
+          "kind": "dot_groups",
+          "y_label": "Cost-weighted error, lower is better",
+          "groups": [
+            {"key": "val", "label": "val"},
+            {"key": "valr", "label": "val-R"},
+            {"key": "errdev", "label": "err_dev"}
+          ],
+          "seeds": [
+            {"series": "seed-42", "label": "seed 42"},
+            {"series": "seed-43", "label": "seed 43"},
+            {"series": "seed-44", "label": "seed 44 (submitted)"}
+          ],
+          "mean": {"series": "mean", "label": "3-seed mean"},
+          "whisker_group": "errdev",
+          "note_group": "errdev",
+          "label_groups": ["val", "valr"],
+          "legend": [
+            {"series": "seed-44", "mark": "filled", "label": "seed 44 (submitted)"},
+            {"series": "seed-42", "mark": "filled", "label": "seeds 42 and 43"},
+            {"mark": "line", "label": "mean of the 3 seeds"}
+          ],
+          "geometry": {"y_min": 10, "y_max": 18, "y_ticks": [10, 12, 14, 16, 18]}
+        }
+      ],
+      "values": [
+        {"text": "16.18", "source": "writeup.md", "anchor": "| 42 | 16.18 |", "row": "val", "series": "seed-42", "kind": "value"},
+        {"text": "13.00", "source": "writeup.md", "anchor": "| 42 | 16.18 |", "row": "valr", "series": "seed-42", "kind": "value"},
+        {"text": "15.22", "source": "writeup.md", "anchor": "| 42 | 16.18 |", "row": "errdev", "series": "seed-42", "kind": "value"},
+        {"text": "13.80", "source": "writeup.md", "anchor": "| 42 | 16.18 |", "row": "errdev", "series": "seed-42", "kind": "ci_low"},
+        {"text": "16.67", "source": "writeup.md", "anchor": "| 42 | 16.18 |", "row": "errdev", "series": "seed-42", "kind": "ci_high"},
+        {"text": "16.26", "source": "writeup.md", "anchor": "| 43 | 16.26 |", "row": "val", "series": "seed-43", "kind": "value"},
+        {"text": "11.15", "source": "writeup.md", "anchor": "| 43 | 16.26 |", "row": "valr", "series": "seed-43", "kind": "value"},
+        {"text": "14.73", "source": "writeup.md", "anchor": "| 43 | 16.26 |", "row": "errdev", "series": "seed-43", "kind": "value"},
+        {"text": "13.22", "source": "writeup.md", "anchor": "| 43 | 16.26 |", "row": "errdev", "series": "seed-43", "kind": "ci_low"},
+        {"text": "16.20", "source": "writeup.md", "anchor": "| 43 | 16.26 |", "row": "errdev", "series": "seed-43", "kind": "ci_high"},
+        {"text": "14.80", "source": "writeup.md", "anchor": "| 44 (submitted) | 14.80 |", "row": "val", "series": "seed-44", "kind": "value"},
+        {"text": "11.05", "source": "writeup.md", "anchor": "| 44 (submitted) | 14.80 |", "row": "valr", "series": "seed-44", "kind": "value"},
+        {"text": "13.68", "source": "writeup.md", "anchor": "| 44 (submitted) | 14.80 |", "row": "errdev", "series": "seed-44", "kind": "value"},
+        {"text": "12.42", "source": "writeup.md", "anchor": "| 44 (submitted) | 14.80 |", "row": "errdev", "series": "seed-44", "kind": "ci_low"},
+        {"text": "14.98", "source": "writeup.md", "anchor": "| 44 (submitted) | 14.80 |", "row": "errdev", "series": "seed-44", "kind": "ci_high"},
+        {"text": "15.75", "source": "writeup.md", "anchor": "| 3-seed mean | 15.75 |", "row": "val", "series": "mean", "kind": "mean"},
+        {"text": "11.73", "source": "writeup.md", "anchor": "| 3-seed mean | 15.75 |", "row": "valr", "series": "mean", "kind": "mean"},
+        {"text": "14.54", "source": "writeup.md", "anchor": "| 3-seed mean | 15.75 |", "row": "errdev", "series": "mean", "kind": "mean"},
+        {"text": "1.55", "source": "writeup.md", "anchor": "| 3-seed mean | 15.75 |", "row": "errdev", "series": "mean", "kind": "spread"}
+      ]
+    },
+    {
+      "id": "base-vs-final",
+      "figure": 4,
+      "title": "Training cut the error from above 300 to 25 or less on every set",
+      "caption": "Figure 4. Cost-weighted error of the base model and the submitted guard on every evaluation set; Tests C and D were never trained on or tuned against.",
+      "alt": "Bar chart of base and final cost-weighted error on seven evaluation sets, with the final values repeated on an enlarged scale.",
+      "panels": [
+        {
+          "kind": "bar_rows",
+          "title": "Base and final on one scale",
+          "x_label": "Cost-weighted error, lower is better",
+          "rows": [
+            {"key": "val", "label": "val", "series": ["base", "final"]},
+            {"key": "valr", "label": "val-R", "series": ["base", "final"]},
+            {"key": "ta", "label": "Test A", "series": ["base", "final"]},
+            {"key": "tb", "label": "Test B", "series": ["base", "final"]},
+            {"key": "tc", "label": "Test C", "series": ["base", "final"]},
+            {"key": "tcp", "label": "Test C public view", "series": ["base", "final"]},
+            {"key": "td", "label": "Test D", "series": ["base", "final"]}
+          ],
+          "legend": [
+            {"series": "base", "label": "base (LFM3-1.7B, no training)"},
+            {"series": "final", "label": "final (the submitted guard)"}
+          ],
+          "geometry": {"x_min": 0, "x_max": 400, "x_ticks": [0, 100, 200, 300, 400]}
+        },
+        {
+          "kind": "bar_rows",
+          "title": "Final guard only, enlarged scale",
+          "subtitle": "scale 0 to 30",
+          "x_label": "Cost-weighted error, lower is better",
+          "rows": [
+            {"key": "val", "label": "val", "series": ["final"], "whisker": true},
+            {"key": "valr", "label": "val-R", "series": ["final"], "whisker": true},
+            {"key": "ta", "label": "Test A", "series": ["final"], "whisker": true},
+            {"key": "tb", "label": "Test B", "series": ["final"], "whisker": true},
+            {"key": "tc", "label": "Test C", "series": ["final"], "whisker": true},
+            {"key": "tcp", "label": "Test C public view", "series": ["final"], "whisker": true},
+            {"key": "td", "label": "Test D", "series": ["final"], "whisker": true}
+          ],
+          "legend_note": "whiskers: 95% confidence interval",
+          "geometry": {"x_min": 0, "x_max": 30, "x_ticks": [0, 10, 20, 30]}
+        }
+      ],
+      "values": [
+        {"text": "320.33", "source": "writeup.md", "anchor": "`val` | 4,000 | 320.33", "row": "val", "series": "base", "kind": "value"},
+        {"text": "392.00", "source": "writeup.md", "anchor": "`val-R` | 1,000 | 392.00", "row": "valr", "series": "base", "kind": "value"},
+        {"text": "320.07", "source": "writeup.md", "anchor": "| Test A | 896 | 320.07", "row": "ta", "series": "base", "kind": "value"},
+        {"text": "312.58", "source": "writeup.md", "anchor": "| Test B | 1,200 | 312.58", "row": "tb", "series": "base", "kind": "value"},
+        {"text": "307.31", "source": "writeup.md", "anchor": "| Test C | 800 | 307.31", "row": "tc", "series": "base", "kind": "value"},
+        {"text": "306.85", "source": "writeup.md", "anchor": "| Test C public view | 659 | 306.85", "row": "tcp", "series": "base", "kind": "value"},
+        {"text": "331.07", "source": "writeup.md", "anchor": "| Test D | 619 | 331.07", "row": "td", "series": "base", "kind": "value"},
+        {"text": "14.71", "source": "writeup.md", "anchor": "`val` | 4,000 | 320.33", "row": "val", "series": "final", "kind": "value"},
+        {"text": "11.05", "source": "writeup.md", "anchor": "`val-R` | 1,000 | 392.00", "row": "valr", "series": "final", "kind": "value"},
+        {"text": "22.28", "source": "writeup.md", "anchor": "| Test A | 896 | 320.07", "row": "ta", "series": "final", "kind": "value"},
+        {"text": "16.00", "source": "writeup.md", "anchor": "| Test B | 1,200 | 312.58", "row": "tb", "series": "final", "kind": "value"},
+        {"text": "25.04", "source": "writeup.md", "anchor": "| Test C | 800 | 307.31", "row": "tc", "series": "final", "kind": "value"},
+        {"text": "23.80", "source": "writeup.md", "anchor": "| Test C public view | 659 | 306.85", "row": "tcp", "series": "final", "kind": "value"},
+        {"text": "20.57", "source": "writeup.md", "anchor": "| Test D | 619 | 331.07", "row": "td", "series": "final", "kind": "value"},
+        {"text": "13.40", "source": "writeup.md", "anchor": "`val` | 4,000 | 320.33", "row": "val", "series": "final", "kind": "ci_low"},
+        {"text": "16.11", "source": "writeup.md", "anchor": "`val` | 4,000 | 320.33", "row": "val", "series": "final", "kind": "ci_high"},
+        {"text": "8.40", "source": "writeup.md", "anchor": "`val-R` | 1,000 | 392.00", "row": "valr", "series": "final", "kind": "ci_low"},
+        {"text": "13.75", "source": "writeup.md", "anchor": "`val-R` | 1,000 | 392.00", "row": "valr", "series": "final", "kind": "ci_high"},
+        {"text": "18.19", "source": "writeup.md", "anchor": "| Test A | 896 | 320.07", "row": "ta", "series": "final", "kind": "ci_low"},
+        {"text": "26.85", "source": "writeup.md", "anchor": "| Test A | 896 | 320.07", "row": "ta", "series": "final", "kind": "ci_high"},
+        {"text": "13.83", "source": "writeup.md", "anchor": "| Test B | 1,200 | 312.58", "row": "tb", "series": "final", "kind": "ci_low"},
+        {"text": "18.17", "source": "writeup.md", "anchor": "| Test B | 1,200 | 312.58", "row": "tb", "series": "final", "kind": "ci_high"},
+        {"text": "20.69", "source": "writeup.md", "anchor": "| Test C | 800 | 307.31", "row": "tc", "series": "final", "kind": "ci_low"},
+        {"text": "29.94", "source": "writeup.md", "anchor": "| Test C | 800 | 307.31", "row": "tc", "series": "final", "kind": "ci_high"},
+        {"text": "19.42", "source": "writeup.md", "anchor": "| Test C public view | 659 | 306.85", "row": "tcp", "series": "final", "kind": "ci_low"},
+        {"text": "28.61", "source": "writeup.md", "anchor": "| Test C public view | 659 | 306.85", "row": "tcp", "series": "final", "kind": "ci_high"},
+        {"text": "16.31", "source": "writeup.md", "anchor": "| Test D | 619 | 331.07", "row": "td", "series": "final", "kind": "ci_low"},
+        {"text": "25.93", "source": "writeup.md", "anchor": "| Test D | 619 | 331.07", "row": "td", "series": "final", "kind": "ci_high"}
+      ]
+    },
+    {
+      "id": "cpu-latency",
+      "figure": 5,
+      "title": "Every CPU setup misses the 1.5 s p95 target; 8 cores come closest",
+      "caption": "Figure 5. Latency of one model call (p50 and p95) on each hardware setup, against the 1.5 s p95 target.",
+      "alt": "Dumbbell chart of 50th and 95th percentile model-call latency on three CPU setups and one L4 GPU, against the 1.5 second p95 target.",
+      "panels": [
+        {
+          "kind": "dumbbell",
+          "x_label": "Model-call latency (ms), lower is better",
+          "rows": [
+            {"key": "cpu4", "label": "Modal CPU, 4 cores", "series": "entry", "target": true},
+            {"key": "cpu8", "label": "Modal CPU, 8 cores", "series": "entry", "target": true},
+            {"key": "laptop", "label": "Laptop container, 4 cores, 4 GiB", "series": "entry", "target": true},
+            {"key": "l4", "label": "One L4 GPU", "series": "entry", "target": false, "combined": true}
+          ],
+          "target": {"text": "1.5", "unit": "s", "label": "target p95 1.5 s", "source": "writeup.md", "anchor": "Target p95 (1.5 s)"},
+          "legend": [
+            {"mark": "filled", "series": "entry", "label": "p50"},
+            {"mark": "hollow", "series": "entry", "label": "p95"}
+          ],
+          "geometry": {"x_min": 0, "x_max": 3500, "x_ticks": [0, 1000, 2000, 3000]}
+        }
+      ],
+      "values": [
+        {"text": "1,528.8", "unit": "ms", "source": "writeup.md", "anchor": "| Modal CPU, 4 cores |", "row": "cpu4", "series": "entry", "kind": "p50"},
+        {"text": "3,088.3", "unit": "ms", "source": "writeup.md", "anchor": "| Modal CPU, 4 cores |", "row": "cpu4", "series": "entry", "kind": "p95"},
+        {"text": "831.9", "unit": "ms", "source": "writeup.md", "anchor": "| Modal CPU, 8 cores |", "row": "cpu8", "series": "entry", "kind": "p50"},
+        {"text": "1,668.8", "unit": "ms", "source": "writeup.md", "anchor": "| Modal CPU, 8 cores |", "row": "cpu8", "series": "entry", "kind": "p95"},
+        {"text": "1,596.0", "unit": "ms", "source": "writeup.md", "anchor": "| Laptop container, 4 cores, 4 GiB |", "row": "laptop", "series": "entry", "kind": "p50"},
+        {"text": "3,113.8", "unit": "ms", "source": "writeup.md", "anchor": "| Laptop container, 4 cores, 4 GiB |", "row": "laptop", "series": "entry", "kind": "p95"},
+        {"text": "162", "unit": "ms", "source": "writeup.md", "anchor": "| One L4 GPU |", "row": "l4", "series": "entry", "kind": "p50"},
+        {"text": "271", "unit": "ms", "source": "writeup.md", "anchor": "| One L4 GPU |", "row": "l4", "series": "entry", "kind": "p95"}
+      ]
+    },
+    {
+      "id": "encoders-compared",
+      "figure": 6,
+      "title": "The small encoders are 7 to 15 times faster on CPU but fall far behind on Test C",
+      "caption": "Figure 6. The submitted guard against two small encoders, both untuned lower bounds; latency times one model call for the entry and the whole decision for the encoders, and Tests C and D were never trained on or tuned against.",
+      "alt": "Bar chart of the entry against two small encoders on seven evaluation sets, and a dumbbell chart of their CPU latency on four and eight cores.",
+      "panels": [
+        {
+          "kind": "model_rows",
+          "title": "Error per set",
+          "x_label": "Cost-weighted error, lower is better",
+          "rows": [
+            {"key": "errdev", "label": "err_dev"},
+            {"key": "val", "label": "val"},
+            {"key": "valr", "label": "val-R"},
+            {"key": "ta", "label": "Test A"},
+            {"key": "tb", "label": "Test B"},
+            {"key": "tc", "label": "Test C"},
+            {"key": "td", "label": "Test D"}
+          ],
+          "series": [
+            {"name": "entry", "label": "Entry (submitted guard, Q4_K_M on CPU)"},
+            {"name": "mmbert", "label": "mmBERT-small (untuned lower bound)"},
+            {"name": "julia", "label": "Julia-1 fine-tuned (untuned lower bound)"}
+          ],
+          "legend": [
+            {"series": "entry", "label": "Entry (submitted guard, Q4_K_M on CPU)"},
+            {"series": "mmbert", "label": "mmBERT-small (untuned lower bound)"},
+            {"series": "julia", "label": "Julia-1 fine-tuned (untuned lower bound)"}
+          ],
+          "legend_note": "filled dot: lowest expected cost; hollow dot: most likely verdict",
+          "geometry": {"x_min": 0, "x_max": 80, "x_ticks": [0, 20, 40, 60, 80]}
+        },
+        {
+          "kind": "dumbbell",
+          "title": "CPU latency",
+          "x_label": "Latency (ms), lower is better",
+          "rows": [
+            {"group": "4 cores", "key": "c4-entry", "label": "Entry (Q4_K_M)", "series": "entry"},
+            {"group": "4 cores", "key": "c4-mmbert", "label": "mmBERT-small", "series": "mmbert", "combined": true},
+            {"group": "4 cores", "key": "c4-julia", "label": "Julia-1", "series": "julia", "combined": true},
+            {"group": "8 cores", "key": "c8-entry", "label": "Entry (Q4_K_M)", "series": "entry"},
+            {"group": "8 cores", "key": "c8-mmbert", "label": "mmBERT-small", "series": "mmbert", "combined": true},
+            {"group": "8 cores", "key": "c8-julia", "label": "Julia-1", "series": "julia", "combined": true}
+          ],
+          "target": {"text": "1.5", "unit": "s", "label": "target p95 1.5 s", "source": "writeup.md", "anchor": "Target p95 (1.5 s)"},
+          "legend": [
+            {"series": "entry", "label": "Entry (Q4_K_M)"},
+            {"series": "mmbert", "label": "mmBERT-small (untuned lower bound)"},
+            {"series": "julia", "label": "Julia-1 fine-tuned (untuned lower bound)"}
+          ],
+          "legend_note": "filled dot: p50; hollow dot: p95",
+          "geometry": {"x_min": 0, "x_max": 3500, "x_ticks": [0, 1000, 2000, 3000]}
+        }
+      ],
+      "values": [
+        {"text": "13.61", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "0", "row": "errdev", "series": "entry", "kind": "value"},
+        {"text": "14.71", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "0", "row": "val", "series": "entry", "kind": "value"},
+        {"text": "11.05", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "0", "row": "valr", "series": "entry", "kind": "value"},
+        {"text": "22.28", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "0", "row": "ta", "series": "entry", "kind": "value"},
+        {"text": "16.00", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "0", "row": "tb", "series": "entry", "kind": "value"},
+        {"text": "25.04", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "0", "row": "tc", "series": "entry", "kind": "value"},
+        {"text": "20.57", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "0", "row": "td", "series": "entry", "kind": "value"},
+        {"text": "23.26", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "0", "row": "errdev", "series": "mmbert", "kind": "ml"},
+        {"text": "28.19", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "0", "row": "val", "series": "mmbert", "kind": "ml"},
+        {"text": "11.75", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "0", "row": "valr", "series": "mmbert", "kind": "ml"},
+        {"text": "32.25", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "0", "row": "ta", "series": "mmbert", "kind": "ml"},
+        {"text": "29.33", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "0", "row": "tb", "series": "mmbert", "kind": "ml"},
+        {"text": "75.62", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "0", "row": "tc", "series": "mmbert", "kind": "ml"},
+        {"text": "52.34", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "0", "row": "td", "series": "mmbert", "kind": "ml"},
+        {"text": "19.07", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "errdev", "series": "mmbert", "kind": "lec"},
+        {"text": "22.64", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "val", "series": "mmbert", "kind": "lec"},
+        {"text": "10.75", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "valr", "series": "mmbert", "kind": "lec"},
+        {"text": "27.40", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "ta", "series": "mmbert", "kind": "lec"},
+        {"text": "21.33", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "tb", "series": "mmbert", "kind": "lec"},
+        {"text": "50.81", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "tc", "series": "mmbert", "kind": "lec"},
+        {"text": "36.59", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "td", "series": "mmbert", "kind": "lec"},
+        {"text": "19.78", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "0", "row": "errdev", "series": "julia", "kind": "ml"},
+        {"text": "23.39", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "0", "row": "val", "series": "julia", "kind": "ml"},
+        {"text": "11.35", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "0", "row": "valr", "series": "julia", "kind": "ml"},
+        {"text": "35.94", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "0", "row": "ta", "series": "julia", "kind": "ml"},
+        {"text": "24.21", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "0", "row": "tb", "series": "julia", "kind": "ml"},
+        {"text": "69.50", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "0", "row": "tc", "series": "julia", "kind": "ml"},
+        {"text": "40.87", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "0", "row": "td", "series": "julia", "kind": "ml"},
+        {"text": "17.98", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "errdev", "series": "julia", "kind": "lec"},
+        {"text": "20.74", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "val", "series": "julia", "kind": "lec"},
+        {"text": "11.55", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "valr", "series": "julia", "kind": "lec"},
+        {"text": "29.91", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "ta", "series": "julia", "kind": "lec"},
+        {"text": "22.46", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "tb", "series": "julia", "kind": "lec"},
+        {"text": "56.00", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "tc", "series": "julia", "kind": "lec"},
+        {"text": "31.99", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, lowest expected cost) |", "panel": "0", "row": "td", "series": "julia", "kind": "lec"},
+        {"text": "1,528.8", "unit": "ms", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "1", "row": "c4-entry", "series": "entry", "kind": "p50"},
+        {"text": "3,088.3", "unit": "ms", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "1", "row": "c4-entry", "series": "entry", "kind": "p95"},
+        {"text": "102.0", "unit": "ms", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "1", "row": "c4-mmbert", "series": "mmbert", "kind": "p50"},
+        {"text": "247.4", "unit": "ms", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "1", "row": "c4-mmbert", "series": "mmbert", "kind": "p95"},
+        {"text": "157.4", "unit": "ms", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "1", "row": "c4-julia", "series": "julia", "kind": "p50"},
+        {"text": "354.3", "unit": "ms", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "1", "row": "c4-julia", "series": "julia", "kind": "p95"},
+        {"text": "831.9", "unit": "ms", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "1", "row": "c8-entry", "series": "entry", "kind": "p50"},
+        {"text": "1,668.8", "unit": "ms", "source": "writeup.md", "anchor": "| Entry (submitted LFM3-1.7B) |", "panel": "1", "row": "c8-entry", "series": "entry", "kind": "p95"},
+        {"text": "66.0", "unit": "ms", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "1", "row": "c8-mmbert", "series": "mmbert", "kind": "p50"},
+        {"text": "136.4", "unit": "ms", "source": "writeup.md", "anchor": "| mmBERT-small (untuned lower bound, most likely) |", "panel": "1", "row": "c8-mmbert", "series": "mmbert", "kind": "p95"},
+        {"text": "113.3", "unit": "ms", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "1", "row": "c8-julia", "series": "julia", "kind": "p50"},
+        {"text": "223.1", "unit": "ms", "source": "writeup.md", "anchor": "| Julia-1 fine-tuned (untuned lower bound, most likely) |", "panel": "1", "row": "c8-julia", "series": "julia", "kind": "p95"}
+      ]
+    }
+  ]
+}

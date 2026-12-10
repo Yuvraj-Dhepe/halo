@@ -13,6 +13,10 @@
   --block: #93201c;
   --mark: #ffe9a8;
   --mark-fg: #2a2100;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-neutral: #767676;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -31,6 +35,10 @@
     --block: #f0908b;
     --mark: #4a3c05;
     --mark-fg: #ffe9a8;
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-neutral: #8a8a86;
   }
 }
 
@@ -253,6 +261,117 @@ th.num {
 
 .writeup {
   max-width: 42rem;
+}
+
+/* Charts. One data file, two layouts per chart, no script: the wide drawing is scaled to the
+   column, and a narrow screen gets the 360 px drawing instead, so text keeps its size. */
+
+.chart {
+  margin: 1.5rem 0;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-svg text {
+  font-family: var(--sans);
+}
+
+.chart-narrow {
+  display: none;
+}
+
+.chart figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.chart-svg .chart-bg,
+.chart-svg .chart-surface {
+  fill: var(--bg);
+}
+
+.chart-svg .chart-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.chart-svg .chart-ink {
+  stroke: var(--fg);
+  fill: none;
+}
+
+.chart-svg .chart-c1 {
+  fill: var(--chart-1);
+}
+
+.chart-svg .chart-c2 {
+  fill: var(--chart-2);
+}
+
+.chart-svg .chart-c3 {
+  fill: var(--chart-3);
+}
+
+.chart-svg .chart-cn {
+  fill: var(--chart-neutral);
+}
+
+.chart-svg .chart-l1 {
+  stroke: var(--chart-1);
+}
+
+.chart-svg .chart-l2 {
+  stroke: var(--chart-2);
+}
+
+.chart-svg .chart-l3 {
+  stroke: var(--chart-3);
+}
+
+.chart-svg .chart-ln {
+  stroke: var(--chart-neutral);
+}
+
+.chart-svg text.chart-title {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--fg);
+}
+
+.chart-svg text.chart-value {
+  font-size: 12px;
+  fill: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-svg text.chart-legend {
+  font-size: 12px;
+  fill: var(--fg);
+}
+
+.chart-svg text.chart-sub {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.chart-svg text.chart-note {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+@media (max-width: 40rem) {
+  .chart-wide {
+    display: none;
+  }
+
+  .chart-narrow {
+    display: block;
+  }
 }
 
 /* Controls, shared by the two data pages */

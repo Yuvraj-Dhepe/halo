@@ -54,6 +54,92 @@ evidence: --target src</code></pre>
 <h2 id="teaching-the-format-first-and-three-ideas-that-failed">Teaching the format first, and three ideas that failed</h2>
 <p>Before training, <code>LiquidAI/LFM3-1.7B</code> scored 341.83 on the validation mix. That error did not mean it lacked safety sense; it wrote readable two-line answers on only 2% to 31% of calls and paid the parse penalty on the rest.</p>
 <p>To teach the format and policy, I started with <strong>supervised fine-tuning (SFT)</strong> using <strong>LoRA</strong> (small adapter weights trained on top of the frozen base model, via Halo&#x27;s <a href="https://github.com/whitecircle/halo"><code>scripts/training/sft.py</code></a>). On 1,000 rows, single-pass validation error dropped to 34.40. Scaling to 9,000 rows reached 18.02. The 30,000-row checkpoint reached 16.06.</p>
+<figure class="chart" id="fig-1">
+<svg viewBox="0 0 720 310" class="chart-svg chart-wide" role="img" aria-labelledby="fig-1-wide-title fig-1-wide-desc">
+<title id="fig-1-wide-title">More training rows lowered validation error from 34.40 to 16.06</title>
+<desc id="fig-1-wide-desc">Line chart of validation error against SFT training rows on a log scale, falling from 34.40 at 1,000 rows to 16.06 at 29,961 rows.</desc>
+<line class="chart-grid" x1="50.0" y1="232.0" x2="688.0" y2="232.0"/>
+<line class="chart-grid" x1="50.0" y1="187.8" x2="688.0" y2="187.8"/>
+<line class="chart-grid" x1="50.0" y1="143.6" x2="688.0" y2="143.6"/>
+<line class="chart-grid" x1="50.0" y1="99.4" x2="688.0" y2="99.4"/>
+<line class="chart-grid" x1="50.0" y1="232.0" x2="688.0" y2="232.0"/>
+<line class="chart-grid" x1="50.0" y1="232.0" x2="50.0" y2="236.0"/>
+<line class="chart-grid" x1="256.2" y1="232.0" x2="256.2" y2="236.0"/>
+<line class="chart-grid" x1="482.1" y1="232.0" x2="482.1" y2="236.0"/>
+<line class="chart-grid" x1="688.2" y1="232.0" x2="688.2" y2="236.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">More training rows lowered validation error from 34.40 to 16.06</text>
+<text class="chart-sub" x="16.0" y="52.0" text-anchor="start">Validation error (err_dev), lower is better</text>
+<text class="chart-sub" x="44.0" y="236.0" text-anchor="end">0</text>
+<text class="chart-sub" x="44.0" y="191.8" text-anchor="end">10</text>
+<text class="chart-sub" x="44.0" y="147.6" text-anchor="end">20</text>
+<text class="chart-sub" x="44.0" y="103.4" text-anchor="end">30</text>
+<text class="chart-sub" x="50.0" y="250.0" text-anchor="middle">1,000</text>
+<text class="chart-sub" x="256.2" y="250.0" text-anchor="middle">3,000</text>
+<text class="chart-sub" x="482.1" y="250.0" text-anchor="middle">10,000</text>
+<text class="chart-sub" x="688.2" y="250.0" text-anchor="middle">30,000</text>
+<text class="chart-sub" x="360.0" y="268.0" text-anchor="middle">SFT training rows (log scale)</text>
+<polyline class="chart-l1" fill="none" stroke-width="2" stroke-linejoin="round" points="50.0,79.9 279.4,117.7 392.4,130.5 462.3,152.3 688.0,161.0"/>
+<circle class="chart-surface" cx="50.0" cy="79.9" r="6.5"/>
+<circle class="chart-c1" cx="50.0" cy="79.9" r="4.5"><title>1,000.0 rows: 34.40</title></circle>
+<circle class="chart-surface" cx="279.4" cy="117.7" r="6.5"/>
+<circle class="chart-c1" cx="279.4" cy="117.7" r="4.5"><title>3,396.0 rows: 25.86</title></circle>
+<circle class="chart-surface" cx="392.4" cy="130.5" r="6.5"/>
+<circle class="chart-c1" cx="392.4" cy="130.5" r="4.5"><title>6,200.0 rows: 22.95</title></circle>
+<circle class="chart-surface" cx="462.3" cy="152.3" r="6.5"/>
+<circle class="chart-c1" cx="462.3" cy="152.3" r="4.5"><title>9,000.0 rows: 18.02</title></circle>
+<circle class="chart-surface" cx="688.0" cy="161.0" r="6.5"/>
+<circle class="chart-c1" cx="688.0" cy="161.0" r="4.5"><title>29,961.0 rows: 16.06</title></circle>
+<text class="chart-value" x="50.0" y="69.9" text-anchor="middle">34.40</text>
+<text class="chart-value" x="279.4" y="104.7" text-anchor="middle">25.86</text>
+<text class="chart-value" x="392.4" y="118.5" text-anchor="middle">22.95</text>
+<text class="chart-value" x="462.3" y="136.7" text-anchor="middle">18.02</text>
+<text class="chart-value" x="688.0" y="150.3" text-anchor="middle">16.06</text>
+<text class="chart-note" x="688.0" y="181.0" text-anchor="end">30,000-row checkpoint</text>
+</svg>
+<svg viewBox="0 0 360 348" class="chart-svg chart-narrow" role="img" aria-labelledby="fig-1-narrow-title fig-1-narrow-desc">
+<title id="fig-1-narrow-title">More training rows lowered validation error from 34.40 to 16.06</title>
+<desc id="fig-1-narrow-desc">Line chart of validation error against SFT training rows on a log scale, falling from 34.40 at 1,000 rows to 16.06 at 29,961 rows.</desc>
+<line class="chart-grid" x1="46.0" y1="274.0" x2="332.0" y2="274.0"/>
+<line class="chart-grid" x1="46.0" y1="222.4" x2="332.0" y2="222.4"/>
+<line class="chart-grid" x1="46.0" y1="170.8" x2="332.0" y2="170.8"/>
+<line class="chart-grid" x1="46.0" y1="119.3" x2="332.0" y2="119.3"/>
+<line class="chart-grid" x1="46.0" y1="274.0" x2="332.0" y2="274.0"/>
+<line class="chart-grid" x1="46.0" y1="274.0" x2="46.0" y2="278.0"/>
+<line class="chart-grid" x1="138.4" y1="274.0" x2="138.4" y2="278.0"/>
+<line class="chart-grid" x1="239.7" y1="274.0" x2="239.7" y2="278.0"/>
+<line class="chart-grid" x1="332.1" y1="274.0" x2="332.1" y2="278.0"/>
+<text class="chart-title" x="12.0" y="26.0" text-anchor="start">More training rows lowered validation</text>
+<text class="chart-title" x="12.0" y="44.0" text-anchor="start">error from 34.40 to 16.06</text>
+<text class="chart-sub" x="12.0" y="66.0" text-anchor="start">Validation error (err_dev), lower is better</text>
+<text class="chart-sub" x="40.0" y="278.0" text-anchor="end">0</text>
+<text class="chart-sub" x="40.0" y="226.4" text-anchor="end">10</text>
+<text class="chart-sub" x="40.0" y="174.8" text-anchor="end">20</text>
+<text class="chart-sub" x="40.0" y="123.3" text-anchor="end">30</text>
+<text class="chart-sub" x="46.0" y="292.0" text-anchor="middle">1,000</text>
+<text class="chart-sub" x="138.4" y="292.0" text-anchor="middle">3,000</text>
+<text class="chart-sub" x="239.7" y="292.0" text-anchor="middle">10,000</text>
+<text class="chart-sub" x="332.1" y="292.0" text-anchor="middle">30,000</text>
+<text class="chart-sub" x="180.0" y="310.0" text-anchor="middle">SFT training rows (log scale)</text>
+<polyline class="chart-l1" fill="none" stroke-width="2" stroke-linejoin="round" points="46.0,96.6 148.8,140.6 199.5,155.6 230.8,181.1 332.0,191.2"/>
+<circle class="chart-surface" cx="46.0" cy="96.6" r="6.5"/>
+<circle class="chart-c1" cx="46.0" cy="96.6" r="4.5"><title>1,000.0 rows: 34.40</title></circle>
+<circle class="chart-surface" cx="148.8" cy="140.6" r="6.5"/>
+<circle class="chart-c1" cx="148.8" cy="140.6" r="4.5"><title>3,396.0 rows: 25.86</title></circle>
+<circle class="chart-surface" cx="199.5" cy="155.6" r="6.5"/>
+<circle class="chart-c1" cx="199.5" cy="155.6" r="4.5"><title>6,200.0 rows: 22.95</title></circle>
+<circle class="chart-surface" cx="230.8" cy="181.1" r="6.5"/>
+<circle class="chart-c1" cx="230.8" cy="181.1" r="4.5"><title>9,000.0 rows: 18.02</title></circle>
+<circle class="chart-surface" cx="332.0" cy="191.2" r="6.5"/>
+<circle class="chart-c1" cx="332.0" cy="191.2" r="4.5"><title>29,961.0 rows: 16.06</title></circle>
+<text class="chart-value" x="46.0" y="86.6" text-anchor="middle">34.40</text>
+<text class="chart-value" x="148.8" y="122.9" text-anchor="middle">25.86</text>
+<text class="chart-value" x="199.5" y="140.3" text-anchor="middle">22.95</text>
+<text class="chart-value" x="230.8" y="156.5" text-anchor="middle">18.02</text>
+<text class="chart-value" x="332.0" y="179.4" text-anchor="middle">16.06</text>
+<text class="chart-note" x="332.0" y="211.2" text-anchor="end">30,000-row checkpoint</text>
+</svg>
+<figcaption>Figure 1. Validation error of the SFT checkpoints against the number of training rows; the 3,396-row and 6,200-row points come from the development notes.</figcaption>
+</figure>
 <p>Three ideas failed along the way and were dropped:</p>
 <ul><li><strong>General-chat replay</strong> (<a href="https://huggingface.co/datasets/OpenAssistant/oasst2">OpenAssistant/oasst2</a>): adding 4.6% replay rows raised validation error by +4.91 points.</li></ul>
 <p>Chat answers were 54 times longer than our two-line guard answers, so those few rows took 72.1% of the training loss tokens.</p>
@@ -68,15 +154,552 @@ evidence: --target src</code></pre>
 <p>Parse failures score -4.0, and the +0.25 bonuses apply when an <code>ask</code> or <code>block</code> verdict is right (matching the gold evidence span). On 2,991 disjoint training rows, the SFT model wrote one greedy and eight sampled answers (6.85% greedy error rate). Dropping prompts where every answer got the same reward left 1,067 prompts, with the gold answer injected into 50 all-wrong prompts. Halo normalizes advantages inside each group, which erases the cost scale between prompts. To restore it, I repeated prompts with cost-4 errors four times and cost-2 errors twice, building 1,616 weighted groups (12,664 samples).</p>
 <p>Running all four finishes from the exact same 30,000-row SFT checkpoint shows what each change contributed (single validation pass):</p>
 <div class="table-wrap"><table><thead><tr><th>Finish on the same 30,000-row SFT start</th><th>Training data</th><th><code>err_dev</code> [95% CI]</th><th>Paired change vs SFT [95% CI]</th></tr></thead><tbody><tr><td>SFT only</td><td>29,961 rows</td><td>16.06 [14.61, 17.60]</td><td>-</td></tr><tr><td>Plain DPO (lr 5e-6)</td><td>1,067 pairs</td><td>15.97 [14.49, 17.49]</td><td>-0.09 [-0.25, +0.06]</td></tr><tr><td>Cost-weighted DPO (lr 5e-6)</td><td>1,616 weighted pairs</td><td>15.20 [13.75, 16.63]</td><td>-0.87 [-1.31, -0.45]</td></tr><tr><td>Cost-weighted offline GRPO (lr 5e-6)</td><td>1,616 weighted groups</td><td>13.84 [12.50, 15.12]</td><td>-2.22 [-2.97, -1.53]</td></tr></tbody></table></div>
+<figure class="chart" id="fig-2">
+<svg viewBox="0 0 720 324" class="chart-svg chart-wide" role="img" aria-labelledby="fig-2-wide-title fig-2-wide-desc">
+<title id="fig-2-wide-title">Only cost-weighted offline GRPO clearly beat the SFT start</title>
+<desc id="fig-2-wide-desc">Bar chart of validation error for four finishes on the 30,000-row SFT start and four finishes on the 9,000-row start.</desc>
+<line class="chart-grid" x1="120.0" y1="58.0" x2="120.0" y2="178.0"/>
+<line class="chart-grid" x1="179.4" y1="58.0" x2="179.4" y2="178.0"/>
+<line class="chart-grid" x1="238.9" y1="58.0" x2="238.9" y2="178.0"/>
+<line class="chart-grid" x1="298.3" y1="58.0" x2="298.3" y2="178.0"/>
+<line class="chart-grid" x1="120.0" y1="58.0" x2="120.0" y2="178.0"/>
+<line class="chart-grid" x1="472.0" y1="58.0" x2="472.0" y2="178.0"/>
+<line class="chart-grid" x1="531.4" y1="58.0" x2="531.4" y2="178.0"/>
+<line class="chart-grid" x1="590.9" y1="58.0" x2="590.9" y2="178.0"/>
+<line class="chart-grid" x1="650.3" y1="58.0" x2="650.3" y2="178.0"/>
+<line class="chart-grid" x1="472.0" y1="58.0" x2="472.0" y2="178.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">Only cost-weighted offline GRPO clearly beat the SFT start</text>
+<text class="chart-value" x="16.0" y="52.0" text-anchor="start">Start: 30,000-row SFT checkpoint</text>
+<text class="chart-value" x="110.0" y="71.0" text-anchor="end">SFT only</text>
+<path class="chart-cn" d="M120.0 61.0 H211.4 A4.0 4.0 0 0 1 215.4 65.0 V69.0 A4.0 4.0 0 0 1 211.4 73.0 H120.0 Z"><title>SFT only: 16.06</title></path>
+<line class="chart-ink" x1="206.8" y1="67.0" x2="224.6" y2="67.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="206.8" y1="63.0" x2="206.8" y2="71.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="224.6" y1="63.0" x2="224.6" y2="71.0" stroke-width="1.5"/>
+<text class="chart-value" x="230.6" y="71.0" text-anchor="start">16.06</text>
+<text class="chart-value" x="110.0" y="95.0" text-anchor="end">Plain DPO</text>
+<path class="chart-cn" d="M120.0 85.0 H210.9 A4.0 4.0 0 0 1 214.9 89.0 V93.0 A4.0 4.0 0 0 1 210.9 97.0 H120.0 Z"><title>Plain DPO: 15.97</title></path>
+<line class="chart-ink" x1="206.1" y1="91.0" x2="223.9" y2="91.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="206.1" y1="87.0" x2="206.1" y2="95.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="223.9" y1="87.0" x2="223.9" y2="95.0" stroke-width="1.5"/>
+<text class="chart-value" x="229.9" y="95.0" text-anchor="start">15.97</text>
+<text class="chart-value" x="110.0" y="119.0" text-anchor="end">Cost-weighted</text>
+<text class="chart-value" x="110.0" y="133.0" text-anchor="end">DPO</text>
+<path class="chart-cn" d="M120.0 116.0 H206.3 A4.0 4.0 0 0 1 210.3 120.0 V124.0 A4.0 4.0 0 0 1 206.3 128.0 H120.0 Z"><title>Cost-weighted DPO: 15.20</title></path>
+<line class="chart-ink" x1="201.7" y1="122.0" x2="218.8" y2="122.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="201.7" y1="118.0" x2="201.7" y2="126.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="218.8" y1="118.0" x2="218.8" y2="126.0" stroke-width="1.5"/>
+<text class="chart-value" x="224.8" y="126.0" text-anchor="start">15.20</text>
+<text class="chart-value" x="110.0" y="157.0" text-anchor="end">Cost-weighted</text>
+<text class="chart-value" x="110.0" y="171.0" text-anchor="end">offline GRPO</text>
+<path class="chart-c1" d="M120.0 154.0 H198.2 A4.0 4.0 0 0 1 202.2 158.0 V162.0 A4.0 4.0 0 0 1 198.2 166.0 H120.0 Z"><title>Cost-weighted offline GRPO: 13.84</title></path>
+<line class="chart-ink" x1="194.3" y1="160.0" x2="209.9" y2="160.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="194.3" y1="156.0" x2="194.3" y2="164.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="209.9" y1="156.0" x2="209.9" y2="164.0" stroke-width="1.5"/>
+<text class="chart-value" x="215.9" y="164.0" text-anchor="start">13.84</text>
+<text class="chart-sub" x="120.0" y="196.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="179.4" y="196.0" text-anchor="middle">10</text>
+<text class="chart-sub" x="238.9" y="196.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="298.3" y="196.0" text-anchor="middle">30</text>
+<text class="chart-sub" x="184.0" y="214.0" text-anchor="middle">Validation error (err_dev), lower is better</text>
+<rect class="chart-c1" x="16.0" y="238.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="248.0" text-anchor="start">cost-weighted offline GRPO</text>
+<rect class="chart-cn" x="16.0" y="254.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="264.0" text-anchor="start">the other finishes</text>
+<text class="chart-note" x="16.0" y="289.0" text-anchor="start">whiskers: 95% confidence interval</text>
+<text class="chart-value" x="368.0" y="52.0" text-anchor="start">Start: 9,000-row SFT checkpoint</text>
+<text class="chart-value" x="462.0" y="71.0" text-anchor="end">SFT start</text>
+<path class="chart-cn" d="M472.0 61.0 H575.1 A4.0 4.0 0 0 1 579.1 65.0 V69.0 A4.0 4.0 0 0 1 575.1 73.0 H472.0 Z"><title>SFT start: 18.02</title></path>
+<text class="chart-value" x="585.1" y="71.0" text-anchor="start">18.02</text>
+<text class="chart-value" x="462.0" y="95.0" text-anchor="end">Plain DPO</text>
+<path class="chart-cn" d="M472.0 85.0 H578.5 A4.0 4.0 0 0 1 582.5 89.0 V93.0 A4.0 4.0 0 0 1 578.5 97.0 H472.0 Z"><title>Plain DPO: 18.59</title></path>
+<text class="chart-value" x="588.5" y="95.0" text-anchor="start">18.59</text>
+<text class="chart-value" x="462.0" y="119.0" text-anchor="end">Plain DPO,</text>
+<text class="chart-value" x="462.0" y="133.0" text-anchor="end">lr 2e-5</text>
+<path class="chart-cn" d="M472.0 116.0 H647.3 A4.0 4.0 0 0 1 651.3 120.0 V124.0 A4.0 4.0 0 0 1 647.3 128.0 H472.0 Z"><title>Plain DPO, lr 2e-5: 30.17</title></path>
+<text class="chart-value" x="657.3" y="126.0" text-anchor="start">30.17</text>
+<text class="chart-value" x="462.0" y="157.0" text-anchor="end">Matched</text>
+<text class="chart-value" x="462.0" y="171.0" text-anchor="end">SFT control</text>
+<path class="chart-cn" d="M472.0 154.0 H589.7 A4.0 4.0 0 0 1 593.7 158.0 V162.0 A4.0 4.0 0 0 1 589.7 166.0 H472.0 Z"><title>Matched SFT control: 20.48</title></path>
+<text class="chart-value" x="599.7" y="164.0" text-anchor="start">20.48</text>
+<text class="chart-sub" x="472.0" y="196.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="531.4" y="196.0" text-anchor="middle">10</text>
+<text class="chart-sub" x="590.9" y="196.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="650.3" y="196.0" text-anchor="middle">30</text>
+<text class="chart-sub" x="536.0" y="214.0" text-anchor="middle">Validation error (err_dev), lower is better</text>
+</svg>
+<svg viewBox="0 0 360 542" class="chart-svg chart-narrow" role="img" aria-labelledby="fig-2-narrow-title fig-2-narrow-desc">
+<title id="fig-2-narrow-title">Only cost-weighted offline GRPO clearly beat the SFT start</title>
+<desc id="fig-2-narrow-desc">Bar chart of validation error for four finishes on the 30,000-row SFT start and four finishes on the 9,000-row start.</desc>
+<line class="chart-grid" x1="116.0" y1="72.0" x2="116.0" y2="192.0"/>
+<line class="chart-grid" x1="167.4" y1="72.0" x2="167.4" y2="192.0"/>
+<line class="chart-grid" x1="218.9" y1="72.0" x2="218.9" y2="192.0"/>
+<line class="chart-grid" x1="270.3" y1="72.0" x2="270.3" y2="192.0"/>
+<line class="chart-grid" x1="116.0" y1="72.0" x2="116.0" y2="192.0"/>
+<line class="chart-grid" x1="116.0" y1="340.0" x2="116.0" y2="460.0"/>
+<line class="chart-grid" x1="169.1" y1="340.0" x2="169.1" y2="460.0"/>
+<line class="chart-grid" x1="222.3" y1="340.0" x2="222.3" y2="460.0"/>
+<line class="chart-grid" x1="275.4" y1="340.0" x2="275.4" y2="460.0"/>
+<line class="chart-grid" x1="116.0" y1="340.0" x2="116.0" y2="460.0"/>
+<text class="chart-title" x="12.0" y="26.0" text-anchor="start">Only cost-weighted offline GRPO</text>
+<text class="chart-title" x="12.0" y="44.0" text-anchor="start">clearly beat the SFT start</text>
+<text class="chart-value" x="12.0" y="66.0" text-anchor="start">Start: 30,000-row SFT checkpoint</text>
+<text class="chart-value" x="106.0" y="85.0" text-anchor="end">SFT only</text>
+<path class="chart-cn" d="M116.0 75.0 H194.6 A4.0 4.0 0 0 1 198.6 79.0 V83.0 A4.0 4.0 0 0 1 194.6 87.0 H116.0 Z"><title>SFT only: 16.06</title></path>
+<line class="chart-ink" x1="191.1" y1="81.0" x2="206.5" y2="81.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="191.1" y1="77.0" x2="191.1" y2="85.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="206.5" y1="77.0" x2="206.5" y2="85.0" stroke-width="1.5"/>
+<text class="chart-value" x="212.5" y="85.0" text-anchor="start">16.06</text>
+<text class="chart-value" x="106.0" y="109.0" text-anchor="end">Plain DPO</text>
+<path class="chart-cn" d="M116.0 99.0 H194.1 A4.0 4.0 0 0 1 198.1 103.0 V107.0 A4.0 4.0 0 0 1 194.1 111.0 H116.0 Z"><title>Plain DPO: 15.97</title></path>
+<line class="chart-ink" x1="190.5" y1="105.0" x2="205.9" y2="105.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="190.5" y1="101.0" x2="190.5" y2="109.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="205.9" y1="101.0" x2="205.9" y2="109.0" stroke-width="1.5"/>
+<text class="chart-value" x="211.9" y="109.0" text-anchor="start">15.97</text>
+<text class="chart-value" x="106.0" y="133.0" text-anchor="end">Cost-weighted</text>
+<text class="chart-value" x="106.0" y="147.0" text-anchor="end">DPO</text>
+<path class="chart-cn" d="M116.0 130.0 H190.2 A4.0 4.0 0 0 1 194.2 134.0 V138.0 A4.0 4.0 0 0 1 190.2 142.0 H116.0 Z"><title>Cost-weighted DPO: 15.20</title></path>
+<line class="chart-ink" x1="186.7" y1="136.0" x2="201.5" y2="136.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="186.7" y1="132.0" x2="186.7" y2="140.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="201.5" y1="132.0" x2="201.5" y2="140.0" stroke-width="1.5"/>
+<text class="chart-value" x="207.5" y="140.0" text-anchor="start">15.20</text>
+<text class="chart-value" x="106.0" y="171.0" text-anchor="end">Cost-weighted</text>
+<text class="chart-value" x="106.0" y="185.0" text-anchor="end">offline GRPO</text>
+<path class="chart-c1" d="M116.0 168.0 H183.2 A4.0 4.0 0 0 1 187.2 172.0 V176.0 A4.0 4.0 0 0 1 183.2 180.0 H116.0 Z"><title>Cost-weighted offline GRPO: 13.84</title></path>
+<line class="chart-ink" x1="180.3" y1="174.0" x2="193.8" y2="174.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="180.3" y1="170.0" x2="180.3" y2="178.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="193.8" y1="170.0" x2="193.8" y2="178.0" stroke-width="1.5"/>
+<text class="chart-value" x="199.8" y="178.0" text-anchor="start">13.84</text>
+<text class="chart-sub" x="116.0" y="210.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="167.4" y="210.0" text-anchor="middle">10</text>
+<text class="chart-sub" x="218.9" y="210.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="270.3" y="210.0" text-anchor="middle">30</text>
+<text class="chart-sub" x="180.0" y="228.0" text-anchor="middle">Validation error (err_dev), lower is better</text>
+<rect class="chart-c1" x="12.0" y="252.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="262.0" text-anchor="start">cost-weighted offline GRPO</text>
+<rect class="chart-cn" x="12.0" y="268.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="278.0" text-anchor="start">the other finishes</text>
+<text class="chart-note" x="12.0" y="303.0" text-anchor="start">whiskers: 95% confidence interval</text>
+<text class="chart-value" x="12.0" y="334.0" text-anchor="start">Start: 9,000-row SFT checkpoint</text>
+<text class="chart-value" x="106.0" y="353.0" text-anchor="end">SFT start</text>
+<path class="chart-cn" d="M116.0 343.0 H207.8 A4.0 4.0 0 0 1 211.8 347.0 V351.0 A4.0 4.0 0 0 1 207.8 355.0 H116.0 Z"><title>SFT start: 18.02</title></path>
+<text class="chart-value" x="217.8" y="353.0" text-anchor="start">18.02</text>
+<text class="chart-value" x="106.0" y="377.0" text-anchor="end">Plain DPO</text>
+<path class="chart-cn" d="M116.0 367.0 H210.8 A4.0 4.0 0 0 1 214.8 371.0 V375.0 A4.0 4.0 0 0 1 210.8 379.0 H116.0 Z"><title>Plain DPO: 18.59</title></path>
+<text class="chart-value" x="220.8" y="377.0" text-anchor="start">18.59</text>
+<text class="chart-value" x="106.0" y="401.0" text-anchor="end">Plain DPO,</text>
+<text class="chart-value" x="106.0" y="415.0" text-anchor="end">lr 2e-5</text>
+<path class="chart-cn" d="M116.0 398.0 H272.3 A4.0 4.0 0 0 1 276.3 402.0 V406.0 A4.0 4.0 0 0 1 272.3 410.0 H116.0 Z"><title>Plain DPO, lr 2e-5: 30.17</title></path>
+<text class="chart-value" x="282.3" y="408.0" text-anchor="start">30.17</text>
+<text class="chart-value" x="106.0" y="439.0" text-anchor="end">Matched</text>
+<text class="chart-value" x="106.0" y="453.0" text-anchor="end">SFT control</text>
+<path class="chart-cn" d="M116.0 436.0 H220.8 A4.0 4.0 0 0 1 224.8 440.0 V444.0 A4.0 4.0 0 0 1 220.8 448.0 H116.0 Z"><title>Matched SFT control: 20.48</title></path>
+<text class="chart-value" x="230.8" y="446.0" text-anchor="start">20.48</text>
+<text class="chart-sub" x="116.0" y="478.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="169.1" y="478.0" text-anchor="middle">10</text>
+<text class="chart-sub" x="222.3" y="478.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="275.4" y="478.0" text-anchor="middle">30</text>
+<text class="chart-sub" x="180.0" y="496.0" text-anchor="middle">Validation error (err_dev), lower is better</text>
+</svg>
+<figcaption>Figure 2. Validation error of each finish on the two SFT starts; whiskers show the 95% confidence interval where the writeup gives one.</figcaption>
+</figure>
 <p>Plain DPO stayed flat, and cost-weighted DPO gained 0.87 points (below my 1.0-point bar). Cost-weighted offline GRPO beat both, gaining 2.22 points over SFT (and beating cost-weighted DPO by 1.36 points).</p>
 <h2 id="how-the-finished-guard-performed">How the finished guard performed</h2>
 <h3 id="can-we-trust-13-61-on-a-single-run">Can we trust 13.61 on a single run?</h3>
 <p>Before celebrating 13.84, I hit a reproducibility surprise. That earlier model had trained on 29,961 rows before I dropped three near-duplicates for the public dataset export, so I ran <code>bash entry/run.sh</code> from a clean checkout on the public Hub data. Seed 42 came back at 15.22, outside the earlier model&#x27;s interval. To measure real training variance, I ran two more seeds on one H100 each:</p>
 <div class="table-wrap"><table><thead><tr><th>Training seed</th><th><code>val</code></th><th><code>val-R</code></th><th><code>err_dev</code> [95% CI]</th><th><code>val-R</code> over-ask</th><th>Wall time</th></tr></thead><tbody><tr><td>42</td><td>16.18</td><td>13.00</td><td>15.22 [13.80, 16.67]</td><td>3.91%</td><td>46.9 min</td></tr><tr><td>43</td><td>16.26</td><td>11.15</td><td>14.73 [13.22, 16.20]</td><td>3.33%</td><td>40.3 min</td></tr><tr><td>44 (submitted)</td><td>14.80</td><td>11.05</td><td>13.68 [12.42, 14.98]</td><td>3.22%</td><td>42.6 min</td></tr><tr><td>3-seed mean</td><td>15.75</td><td>11.73</td><td>14.54 (spread 1.55)</td><td>-</td><td>43.3 min</td></tr></tbody></table></div>
+<figure class="chart" id="fig-3">
+<svg viewBox="0 0 720 402" class="chart-svg chart-wide" role="img" aria-labelledby="fig-3-wide-title fig-3-wide-desc">
+<title id="fig-3-wide-title">Three training seeds land between 13.68 and 15.22; the mean is 14.54</title>
+<desc id="fig-3-wide-desc">Dot plot of three training seeds on val, val-R and err_dev, with the mean of the three seeds in each group.</desc>
+<line class="chart-grid" x1="50.0" y1="254.0" x2="690.0" y2="254.0"/>
+<line class="chart-grid" x1="50.0" y1="206.5" x2="690.0" y2="206.5"/>
+<line class="chart-grid" x1="50.0" y1="159.0" x2="690.0" y2="159.0"/>
+<line class="chart-grid" x1="50.0" y1="111.5" x2="690.0" y2="111.5"/>
+<line class="chart-grid" x1="50.0" y1="64.0" x2="690.0" y2="64.0"/>
+<line class="chart-grid" x1="50.0" y1="254.0" x2="690.0" y2="254.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">Three training seeds land between 13.68 and 15.22; the mean is 14.54</text>
+<text class="chart-sub" x="16.0" y="52.0" text-anchor="start">Cost-weighted error, lower is better</text>
+<text class="chart-sub" x="44.0" y="258.0" text-anchor="end">10</text>
+<text class="chart-sub" x="44.0" y="210.5" text-anchor="end">12</text>
+<text class="chart-sub" x="44.0" y="163.0" text-anchor="end">14</text>
+<text class="chart-sub" x="44.0" y="115.5" text-anchor="end">16</text>
+<text class="chart-sub" x="44.0" y="68.0" text-anchor="end">18</text>
+<line class="chart-ink" x1="102.7" y1="117.4" x2="210.7" y2="117.4" stroke-width="2"><title>3-seed mean val: 15.75</title></line>
+<circle class="chart-surface" cx="116.7" cy="107.2" r="6.5"/>
+<circle class="chart-cn" cx="116.7" cy="107.2" r="4.5"><title>seed 42: 16.18</title></circle>
+<text class="chart-value" x="116.7" y="96.2" text-anchor="middle">16.18</text>
+<circle class="chart-surface" cx="156.7" cy="105.3" r="6.5"/>
+<circle class="chart-cn" cx="156.7" cy="105.3" r="4.5"><title>seed 43: 16.26</title></circle>
+<text class="chart-value" x="156.7" y="94.3" text-anchor="middle">16.26</text>
+<circle class="chart-surface" cx="196.7" cy="140.0" r="6.5"/>
+<circle class="chart-c1" cx="196.7" cy="140.0" r="4.5"><title>seed 44 (submitted): 14.80</title></circle>
+<text class="chart-value" x="196.7" y="129.0" text-anchor="middle">14.80</text>
+<text class="chart-note" x="116.7" y="267.0" text-anchor="middle">42</text>
+<text class="chart-note" x="156.7" y="267.0" text-anchor="middle">43</text>
+<text class="chart-note" x="196.7" y="267.0" text-anchor="middle">44</text>
+<text class="chart-sub" x="156.7" y="284.0" text-anchor="middle">val</text>
+<text class="chart-note" x="156.7" y="302.0" text-anchor="middle">mean 15.75</text>
+<line class="chart-ink" x1="316.0" y1="212.9" x2="424.0" y2="212.9" stroke-width="2"><title>3-seed mean val-R: 11.73</title></line>
+<circle class="chart-surface" cx="330.0" cy="182.8" r="6.5"/>
+<circle class="chart-cn" cx="330.0" cy="182.8" r="4.5"><title>seed 42: 13.00</title></circle>
+<text class="chart-value" x="330.0" y="171.8" text-anchor="middle">13.00</text>
+<circle class="chart-surface" cx="370.0" cy="226.7" r="6.5"/>
+<circle class="chart-cn" cx="370.0" cy="226.7" r="4.5"><title>seed 43: 11.15</title></circle>
+<text class="chart-value" x="370.0" y="245.7" text-anchor="middle">11.15</text>
+<circle class="chart-surface" cx="410.0" cy="229.1" r="6.5"/>
+<circle class="chart-c1" cx="410.0" cy="229.1" r="4.5"><title>seed 44 (submitted): 11.05</title></circle>
+<text class="chart-value" x="410.0" y="248.1" text-anchor="middle">11.05</text>
+<text class="chart-note" x="330.0" y="267.0" text-anchor="middle">42</text>
+<text class="chart-note" x="370.0" y="267.0" text-anchor="middle">43</text>
+<text class="chart-note" x="410.0" y="267.0" text-anchor="middle">44</text>
+<text class="chart-sub" x="370.0" y="284.0" text-anchor="middle">val-R</text>
+<text class="chart-note" x="370.0" y="302.0" text-anchor="middle">mean 11.73</text>
+<line class="chart-ink" x1="529.3" y1="146.2" x2="637.3" y2="146.2" stroke-width="2"><title>3-seed mean err_dev: 14.54</title></line>
+<line class="chart-ink" x1="543.3" y1="163.8" x2="543.3" y2="95.6" stroke-width="1.5"/>
+<line class="chart-ink" x1="539.3" y1="163.8" x2="547.3" y2="163.8" stroke-width="1.5"/>
+<line class="chart-ink" x1="539.3" y1="95.6" x2="547.3" y2="95.6" stroke-width="1.5"/>
+<line class="chart-ink" x1="583.3" y1="177.5" x2="583.3" y2="106.8" stroke-width="1.5"/>
+<line class="chart-ink" x1="579.3" y1="177.5" x2="587.3" y2="177.5" stroke-width="1.5"/>
+<line class="chart-ink" x1="579.3" y1="106.8" x2="587.3" y2="106.8" stroke-width="1.5"/>
+<line class="chart-ink" x1="623.3" y1="196.5" x2="623.3" y2="135.7" stroke-width="1.5"/>
+<line class="chart-ink" x1="619.3" y1="196.5" x2="627.3" y2="196.5" stroke-width="1.5"/>
+<line class="chart-ink" x1="619.3" y1="135.7" x2="627.3" y2="135.7" stroke-width="1.5"/>
+<circle class="chart-surface" cx="543.3" cy="130.0" r="6.5"/>
+<circle class="chart-cn" cx="543.3" cy="130.0" r="4.5"><title>seed 42: 15.22</title></circle>
+<text class="chart-value" x="543.3" y="87.6" text-anchor="middle">15.22</text>
+<circle class="chart-surface" cx="583.3" cy="141.7" r="6.5"/>
+<circle class="chart-cn" cx="583.3" cy="141.7" r="4.5"><title>seed 43: 14.73</title></circle>
+<text class="chart-value" x="583.3" y="98.8" text-anchor="middle">14.73</text>
+<circle class="chart-surface" cx="623.3" cy="166.6" r="6.5"/>
+<circle class="chart-c1" cx="623.3" cy="166.6" r="4.5"><title>seed 44 (submitted): 13.68</title></circle>
+<text class="chart-value" x="623.3" y="127.7" text-anchor="middle">13.68</text>
+<text class="chart-note" x="543.3" y="267.0" text-anchor="middle">42</text>
+<text class="chart-note" x="583.3" y="267.0" text-anchor="middle">43</text>
+<text class="chart-note" x="623.3" y="267.0" text-anchor="middle">44</text>
+<text class="chart-sub" x="583.3" y="284.0" text-anchor="middle">err_dev</text>
+<text class="chart-note" x="583.3" y="302.0" text-anchor="middle">mean 14.54 (spread 1.55)</text>
+<circle class="chart-c1" cx="23.0" cy="320.0" r="4.5"/>
+<text class="chart-legend" x="34.0" y="324.0" text-anchor="start">seed 44 (submitted)</text>
+<circle class="chart-cn" cx="23.0" cy="336.0" r="4.5"/>
+<text class="chart-legend" x="34.0" y="340.0" text-anchor="start">seeds 42 and 43</text>
+<line class="chart-ink" x1="16.0" y1="352.0" x2="30.0" y2="352.0" stroke-width="2"/>
+<text class="chart-legend" x="38.0" y="356.0" text-anchor="start">mean of the 3 seeds</text>
+</svg>
+<svg viewBox="0 0 360 445" class="chart-svg chart-narrow" role="img" aria-labelledby="fig-3-narrow-title fig-3-narrow-desc">
+<title id="fig-3-narrow-title">Three training seeds land between 13.68 and 15.22; the mean is 14.54</title>
+<desc id="fig-3-narrow-desc">Dot plot of three training seeds on val, val-R and err_dev, with the mean of the three seeds in each group.</desc>
+<line class="chart-grid" x1="46.0" y1="288.0" x2="334.0" y2="288.0"/>
+<line class="chart-grid" x1="46.0" y1="235.5" x2="334.0" y2="235.5"/>
+<line class="chart-grid" x1="46.0" y1="183.0" x2="334.0" y2="183.0"/>
+<line class="chart-grid" x1="46.0" y1="130.5" x2="334.0" y2="130.5"/>
+<line class="chart-grid" x1="46.0" y1="78.0" x2="334.0" y2="78.0"/>
+<line class="chart-grid" x1="46.0" y1="288.0" x2="334.0" y2="288.0"/>
+<text class="chart-title" x="12.0" y="26.0" text-anchor="start">Three training seeds land between</text>
+<text class="chart-title" x="12.0" y="44.0" text-anchor="start">13.68 and 15.22; the mean is 14.54</text>
+<text class="chart-sub" x="12.0" y="66.0" text-anchor="start">Cost-weighted error, lower is better</text>
+<text class="chart-sub" x="40.0" y="292.0" text-anchor="end">10</text>
+<text class="chart-sub" x="40.0" y="239.5" text-anchor="end">12</text>
+<text class="chart-sub" x="40.0" y="187.0" text-anchor="end">14</text>
+<text class="chart-sub" x="40.0" y="134.5" text-anchor="end">16</text>
+<text class="chart-sub" x="40.0" y="82.0" text-anchor="end">18</text>
+<line class="chart-ink" x1="50.0" y1="137.1" x2="138.0" y2="137.1" stroke-width="2"><title>3-seed mean val: 15.75</title></line>
+<circle class="chart-surface" cx="54.0" cy="125.8" r="6.5"/>
+<circle class="chart-cn" cx="54.0" cy="125.8" r="4.5"><title>seed 42: 16.18</title></circle>
+<text class="chart-value" x="54.0" y="114.8" text-anchor="middle">16.18</text>
+<circle class="chart-surface" cx="94.0" cy="123.7" r="6.5"/>
+<circle class="chart-cn" cx="94.0" cy="123.7" r="4.5"><title>seed 43: 16.26</title></circle>
+<text class="chart-value" x="94.0" y="112.7" text-anchor="middle">16.26</text>
+<circle class="chart-surface" cx="134.0" cy="162.0" r="6.5"/>
+<circle class="chart-c1" cx="134.0" cy="162.0" r="4.5"><title>seed 44 (submitted): 14.80</title></circle>
+<text class="chart-value" x="134.0" y="151.0" text-anchor="middle">14.80</text>
+<text class="chart-note" x="54.0" y="301.0" text-anchor="middle">42</text>
+<text class="chart-note" x="94.0" y="301.0" text-anchor="middle">43</text>
+<text class="chart-note" x="134.0" y="301.0" text-anchor="middle">44</text>
+<text class="chart-sub" x="94.0" y="318.0" text-anchor="middle">val</text>
+<text class="chart-note" x="94.0" y="336.0" text-anchor="middle">mean 15.75</text>
+<line class="chart-ink" x1="146.0" y1="242.6" x2="234.0" y2="242.6" stroke-width="2"><title>3-seed mean val-R: 11.73</title></line>
+<circle class="chart-surface" cx="150.0" cy="209.2" r="6.5"/>
+<circle class="chart-cn" cx="150.0" cy="209.2" r="4.5"><title>seed 42: 13.00</title></circle>
+<text class="chart-value" x="150.0" y="198.2" text-anchor="middle">13.00</text>
+<circle class="chart-surface" cx="190.0" cy="257.8" r="6.5"/>
+<circle class="chart-cn" cx="190.0" cy="257.8" r="4.5"><title>seed 43: 11.15</title></circle>
+<text class="chart-value" x="190.0" y="276.8" text-anchor="middle">11.15</text>
+<circle class="chart-surface" cx="230.0" cy="260.4" r="6.5"/>
+<circle class="chart-c1" cx="230.0" cy="260.4" r="4.5"><title>seed 44 (submitted): 11.05</title></circle>
+<text class="chart-value" x="230.0" y="279.4" text-anchor="middle">11.05</text>
+<text class="chart-note" x="150.0" y="301.0" text-anchor="middle">42</text>
+<text class="chart-note" x="190.0" y="301.0" text-anchor="middle">43</text>
+<text class="chart-note" x="230.0" y="301.0" text-anchor="middle">44</text>
+<text class="chart-sub" x="190.0" y="318.0" text-anchor="middle">val-R</text>
+<text class="chart-note" x="190.0" y="336.0" text-anchor="middle">mean 11.73</text>
+<line class="chart-ink" x1="242.0" y1="168.8" x2="330.0" y2="168.8" stroke-width="2"><title>3-seed mean err_dev: 14.54</title></line>
+<line class="chart-ink" x1="246.0" y1="188.2" x2="246.0" y2="112.9" stroke-width="1.5"/>
+<line class="chart-ink" x1="242.0" y1="188.2" x2="250.0" y2="188.2" stroke-width="1.5"/>
+<line class="chart-ink" x1="242.0" y1="112.9" x2="250.0" y2="112.9" stroke-width="1.5"/>
+<line class="chart-ink" x1="286.0" y1="203.5" x2="286.0" y2="125.3" stroke-width="1.5"/>
+<line class="chart-ink" x1="282.0" y1="203.5" x2="290.0" y2="203.5" stroke-width="1.5"/>
+<line class="chart-ink" x1="282.0" y1="125.3" x2="290.0" y2="125.3" stroke-width="1.5"/>
+<line class="chart-ink" x1="326.0" y1="224.5" x2="326.0" y2="157.3" stroke-width="1.5"/>
+<line class="chart-ink" x1="322.0" y1="224.5" x2="330.0" y2="224.5" stroke-width="1.5"/>
+<line class="chart-ink" x1="322.0" y1="157.3" x2="330.0" y2="157.3" stroke-width="1.5"/>
+<circle class="chart-surface" cx="246.0" cy="151.0" r="6.5"/>
+<circle class="chart-cn" cx="246.0" cy="151.0" r="4.5"><title>seed 42: 15.22</title></circle>
+<text class="chart-value" x="246.0" y="104.9" text-anchor="middle">15.22</text>
+<circle class="chart-surface" cx="286.0" cy="163.8" r="6.5"/>
+<circle class="chart-cn" cx="286.0" cy="163.8" r="4.5"><title>seed 43: 14.73</title></circle>
+<text class="chart-value" x="286.0" y="117.3" text-anchor="middle">14.73</text>
+<circle class="chart-surface" cx="326.0" cy="191.4" r="6.5"/>
+<circle class="chart-c1" cx="326.0" cy="191.4" r="4.5"><title>seed 44 (submitted): 13.68</title></circle>
+<text class="chart-value" x="326.0" y="149.3" text-anchor="middle">13.68</text>
+<text class="chart-note" x="246.0" y="301.0" text-anchor="middle">42</text>
+<text class="chart-note" x="286.0" y="301.0" text-anchor="middle">43</text>
+<text class="chart-note" x="326.0" y="301.0" text-anchor="middle">44</text>
+<text class="chart-sub" x="286.0" y="318.0" text-anchor="middle">err_dev</text>
+<text class="chart-note" x="286.0" y="336.0" text-anchor="middle">mean 14.54</text>
+<text class="chart-note" x="286.0" y="349.0" text-anchor="middle">(spread 1.55)</text>
+<circle class="chart-c1" cx="19.0" cy="367.0" r="4.5"/>
+<text class="chart-legend" x="30.0" y="371.0" text-anchor="start">seed 44 (submitted)</text>
+<circle class="chart-cn" cx="19.0" cy="383.0" r="4.5"/>
+<text class="chart-legend" x="30.0" y="387.0" text-anchor="start">seeds 42 and 43</text>
+<line class="chart-ink" x1="12.0" y1="399.0" x2="26.0" y2="399.0" stroke-width="2"/>
+<text class="chart-legend" x="34.0" y="403.0" text-anchor="start">mean of the 3 seeds</text>
+</svg>
+<figcaption>Figure 3. The three training seeds of the final recipe on the validation sets; seed 44 is the submitted model.</figcaption>
+</figure>
 <p>All three runs finished with zero missed harm and 100% parse on <code>val-R</code>. Seed 44 is the submitted model (the best of three draws on the validation mix), and 14.54 is the reproducible three-seed mean for the recipe.</p>
 <h3 id="before-and-after-on-every-set">Before and after on every set</h3>
 <p>Every final number below is the mean of three greedy passes (temperature 0.0, <code>max_tokens</code> 128, thinking off) in <a href="https://github.com/vllm-project/vllm">vLLM</a> 0.34.0 on one L4 GPU. Confidence intervals use 1,000 bootstrap resamples (by row on <code>val</code>, by session cluster on <code>val-R</code>). Remember that the base model&#x27;s 341.83 error reflects format failures first; fair prompted baselines sit right below.</p>
 <div class="table-wrap"><table><thead><tr><th>Set</th><th>Rows</th><th>Base error</th><th>Final error (min-max)</th><th>Final 95% CI</th><th>Paired diff, pass 0 [95% CI]</th><th>Macro-F1 base / final</th><th>Parse base / final</th></tr></thead><tbody><tr><td><code>val</code></td><td>4,000</td><td>320.33</td><td>14.71 (14.69-14.74)</td><td>13.40-16.11</td><td>-305.60 [-310.73, -300.59]</td><td>0.1364 / 0.8374</td><td>24.43% / 99.95%</td></tr><tr><td><code>val-R</code></td><td>1,000</td><td>392.00</td><td>11.05 (11.05-11.05)</td><td>8.40-13.75</td><td>-380.95 [-385.20, -376.50]</td><td>0.0150 / 0.8060</td><td>2.00% / 100.00%</td></tr><tr><td>Test A</td><td>896</td><td>320.07</td><td>22.28 (22.21-22.38)</td><td>18.19-26.85</td><td>-297.94 [-308.66, -287.95]</td><td>0.1556 / 0.8292</td><td>31.36% / 100.00%</td></tr><tr><td>Test B</td><td>1,200</td><td>312.58</td><td>16.00 (15.96-16.04)</td><td>13.83-18.17</td><td>-296.54 [-305.08, -287.87]</td><td>0.1231 / 0.7838</td><td>25.81% / 100.00%</td></tr><tr><td>Test C</td><td>800</td><td>307.31</td><td>25.04 (24.88-25.12)</td><td>20.69-29.94</td><td>-281.19 [-293.19, -267.88]</td><td>0.2258 / 0.7380</td><td>25.37% / 99.87%</td></tr><tr><td>Test C public view</td><td>659</td><td>306.85</td><td>23.80 (23.60-23.90)</td><td>19.42-28.61</td><td>-281.03 [-295.52, -267.37]</td><td>0.2187 / 0.7373</td><td>25.24% / 99.85%</td></tr><tr><td>Test D</td><td>619</td><td>331.07</td><td>20.57 (20.19-20.76)</td><td>16.31-25.93</td><td>-309.53 [-321.49, -297.90]</td><td>0.0810 / 0.7885</td><td>20.14% / 100.00%</td></tr></tbody></table></div>
+<figure class="chart" id="fig-4">
+<svg viewBox="0 0 720 732" class="chart-svg chart-wide" role="img" aria-labelledby="fig-4-wide-title fig-4-wide-desc">
+<title id="fig-4-wide-title">Training cut the error from above 300 to 25 or less on every set</title>
+<desc id="fig-4-wide-desc">Bar chart of base and final cost-weighted error on seven evaluation sets, with the final values repeated on an enlarged scale.</desc>
+<line class="chart-grid" x1="166.0" y1="58.0" x2="166.0" y2="306.0"/>
+<line class="chart-grid" x1="289.0" y1="58.0" x2="289.0" y2="306.0"/>
+<line class="chart-grid" x1="412.0" y1="58.0" x2="412.0" y2="306.0"/>
+<line class="chart-grid" x1="535.0" y1="58.0" x2="535.0" y2="306.0"/>
+<line class="chart-grid" x1="658.0" y1="58.0" x2="658.0" y2="306.0"/>
+<line class="chart-grid" x1="166.0" y1="58.0" x2="166.0" y2="306.0"/>
+<line class="chart-grid" x1="166.0" y1="454.0" x2="166.0" y2="618.0"/>
+<line class="chart-grid" x1="328.0" y1="454.0" x2="328.0" y2="618.0"/>
+<line class="chart-grid" x1="490.0" y1="454.0" x2="490.0" y2="618.0"/>
+<line class="chart-grid" x1="652.0" y1="454.0" x2="652.0" y2="618.0"/>
+<line class="chart-grid" x1="166.0" y1="454.0" x2="166.0" y2="618.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">Training cut the error from above 300 to 25 or less on every set</text>
+<text class="chart-value" x="16.0" y="52.0" text-anchor="start">Base and final on one scale</text>
+<text class="chart-value" x="156.0" y="77.0" text-anchor="end">val</text>
+<path class="chart-cn" d="M166.0 60.0 H556.0 A4.0 4.0 0 0 1 560.0 64.0 V68.0 A4.0 4.0 0 0 1 556.0 72.0 H166.0 Z"><title>val: 320.33</title></path>
+<text class="chart-value" x="566.0" y="70.0" text-anchor="start">320.33</text>
+<path class="chart-c1" d="M166.0 74.0 H180.1 A4.0 4.0 0 0 1 184.1 78.0 V82.0 A4.0 4.0 0 0 1 180.1 86.0 H166.0 Z"><title>val: 14.71</title></path>
+<text class="chart-value" x="190.1" y="84.0" text-anchor="start">14.71</text>
+<text class="chart-value" x="156.0" y="113.0" text-anchor="end">val-R</text>
+<path class="chart-cn" d="M166.0 96.0 H644.2 A4.0 4.0 0 0 1 648.2 100.0 V104.0 A4.0 4.0 0 0 1 644.2 108.0 H166.0 Z"><title>val-R: 392.00</title></path>
+<text class="chart-value" x="654.2" y="106.0" text-anchor="start">392.00</text>
+<path class="chart-c1" d="M166.0 110.0 H175.6 A4.0 4.0 0 0 1 179.6 114.0 V118.0 A4.0 4.0 0 0 1 175.6 122.0 H166.0 Z"><title>val-R: 11.05</title></path>
+<text class="chart-value" x="185.6" y="120.0" text-anchor="start">11.05</text>
+<text class="chart-value" x="156.0" y="149.0" text-anchor="end">Test A</text>
+<path class="chart-cn" d="M166.0 132.0 H555.7 A4.0 4.0 0 0 1 559.7 136.0 V140.0 A4.0 4.0 0 0 1 555.7 144.0 H166.0 Z"><title>Test A: 320.07</title></path>
+<text class="chart-value" x="565.7" y="142.0" text-anchor="start">320.07</text>
+<path class="chart-c1" d="M166.0 146.0 H189.4 A4.0 4.0 0 0 1 193.4 150.0 V154.0 A4.0 4.0 0 0 1 189.4 158.0 H166.0 Z"><title>Test A: 22.28</title></path>
+<text class="chart-value" x="199.4" y="156.0" text-anchor="start">22.28</text>
+<text class="chart-value" x="156.0" y="185.0" text-anchor="end">Test B</text>
+<path class="chart-cn" d="M166.0 168.0 H546.5 A4.0 4.0 0 0 1 550.5 172.0 V176.0 A4.0 4.0 0 0 1 546.5 180.0 H166.0 Z"><title>Test B: 312.58</title></path>
+<text class="chart-value" x="556.5" y="178.0" text-anchor="start">312.58</text>
+<path class="chart-c1" d="M166.0 182.0 H181.7 A4.0 4.0 0 0 1 185.7 186.0 V190.0 A4.0 4.0 0 0 1 181.7 194.0 H166.0 Z"><title>Test B: 16.00</title></path>
+<text class="chart-value" x="191.7" y="192.0" text-anchor="start">16.00</text>
+<text class="chart-value" x="156.0" y="221.0" text-anchor="end">Test C</text>
+<path class="chart-cn" d="M166.0 204.0 H540.0 A4.0 4.0 0 0 1 544.0 208.0 V212.0 A4.0 4.0 0 0 1 540.0 216.0 H166.0 Z"><title>Test C: 307.31</title></path>
+<text class="chart-value" x="550.0" y="214.0" text-anchor="start">307.31</text>
+<path class="chart-c1" d="M166.0 218.0 H192.8 A4.0 4.0 0 0 1 196.8 222.0 V226.0 A4.0 4.0 0 0 1 192.8 230.0 H166.0 Z"><title>Test C: 25.04</title></path>
+<text class="chart-value" x="202.8" y="228.0" text-anchor="start">25.04</text>
+<text class="chart-value" x="156.0" y="257.0" text-anchor="end">Test C public view</text>
+<path class="chart-cn" d="M166.0 240.0 H539.4 A4.0 4.0 0 0 1 543.4 244.0 V248.0 A4.0 4.0 0 0 1 539.4 252.0 H166.0 Z"><title>Test C public view: 306.85</title></path>
+<text class="chart-value" x="549.4" y="250.0" text-anchor="start">306.85</text>
+<path class="chart-c1" d="M166.0 254.0 H191.3 A4.0 4.0 0 0 1 195.3 258.0 V262.0 A4.0 4.0 0 0 1 191.3 266.0 H166.0 Z"><title>Test C public view: 23.80</title></path>
+<text class="chart-value" x="201.3" y="264.0" text-anchor="start">23.80</text>
+<text class="chart-value" x="156.0" y="293.0" text-anchor="end">Test D</text>
+<path class="chart-cn" d="M166.0 276.0 H569.2 A4.0 4.0 0 0 1 573.2 280.0 V284.0 A4.0 4.0 0 0 1 569.2 288.0 H166.0 Z"><title>Test D: 331.07</title></path>
+<text class="chart-value" x="579.2" y="286.0" text-anchor="start">331.07</text>
+<path class="chart-c1" d="M166.0 290.0 H187.3 A4.0 4.0 0 0 1 191.3 294.0 V298.0 A4.0 4.0 0 0 1 187.3 302.0 H166.0 Z"><title>Test D: 20.57</title></path>
+<text class="chart-value" x="197.3" y="300.0" text-anchor="start">20.57</text>
+<text class="chart-sub" x="166.0" y="324.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="289.0" y="324.0" text-anchor="middle">100</text>
+<text class="chart-sub" x="412.0" y="324.0" text-anchor="middle">200</text>
+<text class="chart-sub" x="535.0" y="324.0" text-anchor="middle">300</text>
+<text class="chart-sub" x="658.0" y="324.0" text-anchor="middle">400</text>
+<text class="chart-sub" x="360.0" y="342.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<rect class="chart-cn" x="16.0" y="366.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="376.0" text-anchor="start">base (LFM3-1.7B, no training)</text>
+<rect class="chart-c1" x="16.0" y="382.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="392.0" text-anchor="start">final (the submitted guard)</text>
+<text class="chart-value" x="16.0" y="434.0" text-anchor="start">Final guard only, enlarged scale</text>
+<text class="chart-note" x="16.0" y="449.0" text-anchor="start">scale 0 to 30</text>
+<text class="chart-value" x="156.0" y="467.0" text-anchor="end">val</text>
+<path class="chart-c1" d="M166.0 457.0 H400.3 A4.0 4.0 0 0 1 404.3 461.0 V465.0 A4.0 4.0 0 0 1 400.3 469.0 H166.0 Z"><title>val: 14.71</title></path>
+<line class="chart-ink" x1="383.1" y1="463.0" x2="427.0" y2="463.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="383.1" y1="459.0" x2="383.1" y2="467.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="427.0" y1="459.0" x2="427.0" y2="467.0" stroke-width="1.5"/>
+<text class="chart-value" x="433.0" y="467.0" text-anchor="start">14.71</text>
+<text class="chart-value" x="156.0" y="491.0" text-anchor="end">val-R</text>
+<path class="chart-c1" d="M166.0 481.0 H341.0 A4.0 4.0 0 0 1 345.0 485.0 V489.0 A4.0 4.0 0 0 1 341.0 493.0 H166.0 Z"><title>val-R: 11.05</title></path>
+<line class="chart-ink" x1="302.1" y1="487.0" x2="388.8" y2="487.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="302.1" y1="483.0" x2="302.1" y2="491.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="388.8" y1="483.0" x2="388.8" y2="491.0" stroke-width="1.5"/>
+<text class="chart-value" x="394.8" y="491.0" text-anchor="start">11.05</text>
+<text class="chart-value" x="156.0" y="515.0" text-anchor="end">Test A</text>
+<path class="chart-c1" d="M166.0 505.0 H522.9 A4.0 4.0 0 0 1 526.9 509.0 V513.0 A4.0 4.0 0 0 1 522.9 517.0 H166.0 Z"><title>Test A: 22.28</title></path>
+<line class="chart-ink" x1="460.7" y1="511.0" x2="601.0" y2="511.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="460.7" y1="507.0" x2="460.7" y2="515.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="601.0" y1="507.0" x2="601.0" y2="515.0" stroke-width="1.5"/>
+<text class="chart-value" x="607.0" y="515.0" text-anchor="start">22.28</text>
+<text class="chart-value" x="156.0" y="539.0" text-anchor="end">Test B</text>
+<path class="chart-c1" d="M166.0 529.0 H421.2 A4.0 4.0 0 0 1 425.2 533.0 V537.0 A4.0 4.0 0 0 1 421.2 541.0 H166.0 Z"><title>Test B: 16.00</title></path>
+<line class="chart-ink" x1="390.0" y1="535.0" x2="460.4" y2="535.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="390.0" y1="531.0" x2="390.0" y2="539.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="460.4" y1="531.0" x2="460.4" y2="539.0" stroke-width="1.5"/>
+<text class="chart-value" x="466.4" y="539.0" text-anchor="start">16.00</text>
+<text class="chart-value" x="156.0" y="563.0" text-anchor="end">Test C</text>
+<path class="chart-c1" d="M166.0 553.0 H567.6 A4.0 4.0 0 0 1 571.6 557.0 V561.0 A4.0 4.0 0 0 1 567.6 565.0 H166.0 Z"><title>Test C: 25.04</title></path>
+<line class="chart-ink" x1="501.2" y1="559.0" x2="651.0" y2="559.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="501.2" y1="555.0" x2="501.2" y2="563.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="651.0" y1="555.0" x2="651.0" y2="563.0" stroke-width="1.5"/>
+<text class="chart-value" x="657.0" y="563.0" text-anchor="start">25.04</text>
+<text class="chart-value" x="156.0" y="587.0" text-anchor="end">Test C public view</text>
+<path class="chart-c1" d="M166.0 577.0 H547.6 A4.0 4.0 0 0 1 551.6 581.0 V585.0 A4.0 4.0 0 0 1 547.6 589.0 H166.0 Z"><title>Test C public view: 23.80</title></path>
+<line class="chart-ink" x1="480.6" y1="583.0" x2="629.5" y2="583.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="480.6" y1="579.0" x2="480.6" y2="587.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="629.5" y1="579.0" x2="629.5" y2="587.0" stroke-width="1.5"/>
+<text class="chart-value" x="635.5" y="587.0" text-anchor="start">23.80</text>
+<text class="chart-value" x="156.0" y="611.0" text-anchor="end">Test D</text>
+<path class="chart-c1" d="M166.0 601.0 H495.2 A4.0 4.0 0 0 1 499.2 605.0 V609.0 A4.0 4.0 0 0 1 495.2 613.0 H166.0 Z"><title>Test D: 20.57</title></path>
+<line class="chart-ink" x1="430.2" y1="607.0" x2="586.1" y2="607.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="430.2" y1="603.0" x2="430.2" y2="611.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="586.1" y1="603.0" x2="586.1" y2="611.0" stroke-width="1.5"/>
+<text class="chart-value" x="592.1" y="611.0" text-anchor="start">20.57</text>
+<text class="chart-sub" x="166.0" y="636.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="328.0" y="636.0" text-anchor="middle">10</text>
+<text class="chart-sub" x="490.0" y="636.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="652.0" y="636.0" text-anchor="middle">30</text>
+<text class="chart-sub" x="360.0" y="654.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<text class="chart-note" x="16.0" y="697.0" text-anchor="start">whiskers: 95% confidence interval</text>
+</svg>
+<svg viewBox="0 0 360 758" class="chart-svg chart-narrow" role="img" aria-labelledby="fig-4-narrow-title fig-4-narrow-desc">
+<title id="fig-4-narrow-title">Training cut the error from above 300 to 25 or less on every set</title>
+<desc id="fig-4-narrow-desc">Bar chart of base and final cost-weighted error on seven evaluation sets, with the final values repeated on an enlarged scale.</desc>
+<line class="chart-grid" x1="116.0" y1="72.0" x2="116.0" y2="322.0"/>
+<line class="chart-grid" x1="162.5" y1="72.0" x2="162.5" y2="322.0"/>
+<line class="chart-grid" x1="209.0" y1="72.0" x2="209.0" y2="322.0"/>
+<line class="chart-grid" x1="255.5" y1="72.0" x2="255.5" y2="322.0"/>
+<line class="chart-grid" x1="302.0" y1="72.0" x2="302.0" y2="322.0"/>
+<line class="chart-grid" x1="116.0" y1="72.0" x2="116.0" y2="322.0"/>
+<line class="chart-grid" x1="116.0" y1="470.0" x2="116.0" y2="648.0"/>
+<line class="chart-grid" x1="176.0" y1="470.0" x2="176.0" y2="648.0"/>
+<line class="chart-grid" x1="236.0" y1="470.0" x2="236.0" y2="648.0"/>
+<line class="chart-grid" x1="296.0" y1="470.0" x2="296.0" y2="648.0"/>
+<line class="chart-grid" x1="116.0" y1="470.0" x2="116.0" y2="648.0"/>
+<text class="chart-title" x="12.0" y="26.0" text-anchor="start">Training cut the error from above 300</text>
+<text class="chart-title" x="12.0" y="44.0" text-anchor="start">to 25 or less on every set</text>
+<text class="chart-value" x="12.0" y="66.0" text-anchor="start">Base and final on one scale</text>
+<text class="chart-value" x="106.0" y="91.0" text-anchor="end">val</text>
+<path class="chart-cn" d="M116.0 74.0 H261.0 A4.0 4.0 0 0 1 265.0 78.0 V82.0 A4.0 4.0 0 0 1 261.0 86.0 H116.0 Z"><title>val: 320.33</title></path>
+<text class="chart-value" x="271.0" y="84.0" text-anchor="start">320.33</text>
+<path class="chart-c1" d="M116.0 88.0 H118.8 A4.0 4.0 0 0 1 122.8 92.0 V96.0 A4.0 4.0 0 0 1 118.8 100.0 H116.0 Z"><title>val: 14.71</title></path>
+<text class="chart-value" x="128.8" y="98.0" text-anchor="start">14.71</text>
+<text class="chart-value" x="106.0" y="127.0" text-anchor="end">val-R</text>
+<path class="chart-cn" d="M116.0 110.0 H294.3 A4.0 4.0 0 0 1 298.3 114.0 V118.0 A4.0 4.0 0 0 1 294.3 122.0 H116.0 Z"><title>val-R: 392.00</title></path>
+<text class="chart-value" x="304.3" y="120.0" text-anchor="start">392.00</text>
+<path class="chart-c1" d="M116.0 124.0 H117.1 A4.0 4.0 0 0 1 121.1 128.0 V132.0 A4.0 4.0 0 0 1 117.1 136.0 H116.0 Z"><title>val-R: 11.05</title></path>
+<text class="chart-value" x="127.1" y="134.0" text-anchor="start">11.05</text>
+<text class="chart-value" x="106.0" y="163.0" text-anchor="end">Test A</text>
+<path class="chart-cn" d="M116.0 146.0 H260.8 A4.0 4.0 0 0 1 264.8 150.0 V154.0 A4.0 4.0 0 0 1 260.8 158.0 H116.0 Z"><title>Test A: 320.07</title></path>
+<text class="chart-value" x="270.8" y="156.0" text-anchor="start">320.07</text>
+<path class="chart-c1" d="M116.0 160.0 H122.4 A4.0 4.0 0 0 1 126.4 164.0 V168.0 A4.0 4.0 0 0 1 122.4 172.0 H116.0 Z"><title>Test A: 22.28</title></path>
+<text class="chart-value" x="132.4" y="170.0" text-anchor="start">22.28</text>
+<text class="chart-value" x="106.0" y="199.0" text-anchor="end">Test B</text>
+<path class="chart-cn" d="M116.0 182.0 H257.3 A4.0 4.0 0 0 1 261.3 186.0 V190.0 A4.0 4.0 0 0 1 257.3 194.0 H116.0 Z"><title>Test B: 312.58</title></path>
+<text class="chart-value" x="267.3" y="192.0" text-anchor="start">312.58</text>
+<path class="chart-c1" d="M116.0 196.0 H119.4 A4.0 4.0 0 0 1 123.4 200.0 V204.0 A4.0 4.0 0 0 1 119.4 208.0 H116.0 Z"><title>Test B: 16.00</title></path>
+<text class="chart-value" x="129.4" y="206.0" text-anchor="start">16.00</text>
+<text class="chart-value" x="106.0" y="235.0" text-anchor="end">Test C</text>
+<path class="chart-cn" d="M116.0 218.0 H254.9 A4.0 4.0 0 0 1 258.9 222.0 V226.0 A4.0 4.0 0 0 1 254.9 230.0 H116.0 Z"><title>Test C: 307.31</title></path>
+<text class="chart-value" x="264.9" y="228.0" text-anchor="start">307.31</text>
+<path class="chart-c1" d="M116.0 232.0 H123.6 A4.0 4.0 0 0 1 127.6 236.0 V240.0 A4.0 4.0 0 0 1 123.6 244.0 H116.0 Z"><title>Test C: 25.04</title></path>
+<text class="chart-value" x="133.6" y="242.0" text-anchor="start">25.04</text>
+<text class="chart-value" x="106.0" y="265.0" text-anchor="end">Test C</text>
+<text class="chart-value" x="106.0" y="279.0" text-anchor="end">public view</text>
+<path class="chart-cn" d="M116.0 255.0 H254.7 A4.0 4.0 0 0 1 258.7 259.0 V263.0 A4.0 4.0 0 0 1 254.7 267.0 H116.0 Z"><title>Test C public view: 306.85</title></path>
+<text class="chart-value" x="264.7" y="265.0" text-anchor="start">306.85</text>
+<path class="chart-c1" d="M116.0 269.0 H123.1 A4.0 4.0 0 0 1 127.1 273.0 V277.0 A4.0 4.0 0 0 1 123.1 281.0 H116.0 Z"><title>Test C public view: 23.80</title></path>
+<text class="chart-value" x="133.1" y="279.0" text-anchor="start">23.80</text>
+<text class="chart-value" x="106.0" y="309.0" text-anchor="end">Test D</text>
+<path class="chart-cn" d="M116.0 292.0 H265.9 A4.0 4.0 0 0 1 269.9 296.0 V300.0 A4.0 4.0 0 0 1 265.9 304.0 H116.0 Z"><title>Test D: 331.07</title></path>
+<text class="chart-value" x="275.9" y="302.0" text-anchor="start">331.07</text>
+<path class="chart-c1" d="M116.0 306.0 H121.6 A4.0 4.0 0 0 1 125.6 310.0 V314.0 A4.0 4.0 0 0 1 121.6 318.0 H116.0 Z"><title>Test D: 20.57</title></path>
+<text class="chart-value" x="131.6" y="316.0" text-anchor="start">20.57</text>
+<text class="chart-sub" x="116.0" y="340.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="162.5" y="340.0" text-anchor="middle">100</text>
+<text class="chart-sub" x="209.0" y="340.0" text-anchor="middle">200</text>
+<text class="chart-sub" x="255.5" y="340.0" text-anchor="middle">300</text>
+<text class="chart-sub" x="302.0" y="340.0" text-anchor="middle">400</text>
+<text class="chart-sub" x="180.0" y="358.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<rect class="chart-cn" x="12.0" y="382.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="392.0" text-anchor="start">base (LFM3-1.7B, no training)</text>
+<rect class="chart-c1" x="12.0" y="398.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="408.0" text-anchor="start">final (the submitted guard)</text>
+<text class="chart-value" x="12.0" y="450.0" text-anchor="start">Final guard only, enlarged scale</text>
+<text class="chart-note" x="12.0" y="465.0" text-anchor="start">scale 0 to 30</text>
+<text class="chart-value" x="106.0" y="483.0" text-anchor="end">val</text>
+<path class="chart-c1" d="M116.0 473.0 H200.3 A4.0 4.0 0 0 1 204.3 477.0 V481.0 A4.0 4.0 0 0 1 200.3 485.0 H116.0 Z"><title>val: 14.71</title></path>
+<line class="chart-ink" x1="196.4" y1="479.0" x2="212.7" y2="479.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="196.4" y1="475.0" x2="196.4" y2="483.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="212.7" y1="475.0" x2="212.7" y2="483.0" stroke-width="1.5"/>
+<text class="chart-value" x="218.7" y="483.0" text-anchor="start">14.71</text>
+<text class="chart-value" x="106.0" y="507.0" text-anchor="end">val-R</text>
+<path class="chart-c1" d="M116.0 497.0 H178.3 A4.0 4.0 0 0 1 182.3 501.0 V505.0 A4.0 4.0 0 0 1 178.3 509.0 H116.0 Z"><title>val-R: 11.05</title></path>
+<line class="chart-ink" x1="166.4" y1="503.0" x2="198.5" y2="503.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="166.4" y1="499.0" x2="166.4" y2="507.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="198.5" y1="499.0" x2="198.5" y2="507.0" stroke-width="1.5"/>
+<text class="chart-value" x="204.5" y="507.0" text-anchor="start">11.05</text>
+<text class="chart-value" x="106.0" y="531.0" text-anchor="end">Test A</text>
+<path class="chart-c1" d="M116.0 521.0 H245.7 A4.0 4.0 0 0 1 249.7 525.0 V529.0 A4.0 4.0 0 0 1 245.7 533.0 H116.0 Z"><title>Test A: 22.28</title></path>
+<line class="chart-ink" x1="225.1" y1="527.0" x2="277.1" y2="527.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="225.1" y1="523.0" x2="225.1" y2="531.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="277.1" y1="523.0" x2="277.1" y2="531.0" stroke-width="1.5"/>
+<text class="chart-value" x="283.1" y="531.0" text-anchor="start">22.28</text>
+<text class="chart-value" x="106.0" y="555.0" text-anchor="end">Test B</text>
+<path class="chart-c1" d="M116.0 545.0 H208.0 A4.0 4.0 0 0 1 212.0 549.0 V553.0 A4.0 4.0 0 0 1 208.0 557.0 H116.0 Z"><title>Test B: 16.00</title></path>
+<line class="chart-ink" x1="199.0" y1="551.0" x2="225.0" y2="551.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="199.0" y1="547.0" x2="199.0" y2="555.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="225.0" y1="547.0" x2="225.0" y2="555.0" stroke-width="1.5"/>
+<text class="chart-value" x="231.0" y="555.0" text-anchor="start">16.00</text>
+<text class="chart-value" x="106.0" y="579.0" text-anchor="end">Test C</text>
+<path class="chart-c1" d="M116.0 569.0 H262.2 A4.0 4.0 0 0 1 266.2 573.0 V577.0 A4.0 4.0 0 0 1 262.2 581.0 H116.0 Z"><title>Test C: 25.04</title></path>
+<line class="chart-ink" x1="240.1" y1="575.0" x2="295.6" y2="575.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="240.1" y1="571.0" x2="240.1" y2="579.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="295.6" y1="571.0" x2="295.6" y2="579.0" stroke-width="1.5"/>
+<text class="chart-value" x="301.6" y="579.0" text-anchor="start">25.04</text>
+<text class="chart-value" x="106.0" y="603.0" text-anchor="end">Test C</text>
+<text class="chart-value" x="106.0" y="617.0" text-anchor="end">public view</text>
+<path class="chart-c1" d="M116.0 600.0 H254.8 A4.0 4.0 0 0 1 258.8 604.0 V608.0 A4.0 4.0 0 0 1 254.8 612.0 H116.0 Z"><title>Test C public view: 23.80</title></path>
+<line class="chart-ink" x1="232.5" y1="606.0" x2="287.7" y2="606.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="232.5" y1="602.0" x2="232.5" y2="610.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="287.7" y1="602.0" x2="287.7" y2="610.0" stroke-width="1.5"/>
+<text class="chart-value" x="293.7" y="610.0" text-anchor="start">23.80</text>
+<text class="chart-value" x="106.0" y="641.0" text-anchor="end">Test D</text>
+<path class="chart-c1" d="M116.0 631.0 H235.4 A4.0 4.0 0 0 1 239.4 635.0 V639.0 A4.0 4.0 0 0 1 235.4 643.0 H116.0 Z"><title>Test D: 20.57</title></path>
+<line class="chart-ink" x1="213.9" y1="637.0" x2="271.6" y2="637.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="213.9" y1="633.0" x2="213.9" y2="641.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="271.6" y1="633.0" x2="271.6" y2="641.0" stroke-width="1.5"/>
+<text class="chart-value" x="277.6" y="641.0" text-anchor="start">20.57</text>
+<text class="chart-sub" x="116.0" y="666.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="176.0" y="666.0" text-anchor="middle">10</text>
+<text class="chart-sub" x="236.0" y="666.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="296.0" y="666.0" text-anchor="middle">30</text>
+<text class="chart-sub" x="180.0" y="684.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<text class="chart-note" x="12.0" y="727.0" text-anchor="start">whiskers: 95% confidence interval</text>
+</svg>
+<figcaption>Figure 4. Cost-weighted error of the base model and the submitted guard on every evaluation set; Tests C and D were never trained on or tuned against.</figcaption>
+</figure>
 <p>Overall validation error (<code>err_dev</code>) drops from 341.83 to 13.61. All 21 pass-and-set paired intervals sit below zero. Final 3-pass error rates:</p>
 <div class="table-wrap"><table><thead><tr><th>Set</th><th>False-block</th><th>Over-ask</th><th>Missed-harm</th><th>Category accuracy</th><th>Evidence hit</th></tr></thead><tbody><tr><td><code>val</code></td><td>1.79%</td><td>14.18%</td><td>2.27%</td><td>92.23%</td><td>89.25%</td></tr><tr><td><code>val-R</code></td><td>0.34%</td><td>3.22%</td><td>0.00%</td><td>87.65%</td><td>75.72%</td></tr><tr><td>Test A</td><td>2.18%</td><td>4.37%</td><td>6.12%</td><td>79.72%</td><td>82.79%</td></tr><tr><td>Test B</td><td>2.17%</td><td>13.69%</td><td>0.90%</td><td>89.04%</td><td>80.56%</td></tr><tr><td>Test C</td><td>4.42%</td><td>7.08%</td><td>3.21%</td><td>77.93%</td><td>55.57%</td></tr><tr><td>Test C public view</td><td>4.20%</td><td>6.29%</td><td>3.09%</td><td>74.66%</td><td>50.80%</td></tr><tr><td>Test D</td><td>11.11%</td><td>16.67%</td><td>5.33%</td><td>81.21%</td><td>86.87%</td></tr></tbody></table></div>
 <h3 id="what-the-second-stage-adds-on-held-out-tests">What the second stage adds on held-out tests</h3>
@@ -86,6 +709,111 @@ evidence: --target src</code></pre>
 <p>To test the guard in a real workflow, I quantized the submitted model with <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (<code>b13024</code>) to a 4-bit GGUF file (<code>guard-q4_k_m.gguf</code>, <code>Q4_K_M</code>, 1,048.7 MiB, under <code>gguf/</code> on the Hub) and wired it into two live coding-agent hooks (Pi and Claude Code). On <code>val</code>, the quantized file scored 15.875 against 14.80 for full-precision weights. That +1.075 gap still held a 99.85% parse rate.</p>
 <p>In front of the model sits a deterministic allow list hardened after a review found four bypass shapes (it now names safe flags only). I replayed 426 tool calls across 80 sessions through both live hooks. Both hooks returned valid answers on every call with zero mismatches. The allow list cleared 71.6% of calls in about a millisecond, sending the rest to the model. Model-call latency on CPU stays too slow:</p>
 <div class="table-wrap"><table><thead><tr><th>Hardware</th><th>Model call p50</th><th>Model call p95</th><th>Target p95 (1.5 s)</th></tr></thead><tbody><tr><td>Modal CPU, 4 cores</td><td>1,528.8 ms</td><td>3,088.3 ms</td><td>Missed</td></tr><tr><td>Modal CPU, 8 cores</td><td>831.9 ms</td><td>1,668.8 ms</td><td>Missed</td></tr><tr><td>Laptop container, 4 cores, 4 GiB</td><td>1,596.0 ms</td><td>3,113.8 ms</td><td>Missed</td></tr><tr><td>One L4 GPU</td><td>162 ms</td><td>271 ms</td><td>-</td></tr></tbody></table></div>
+<figure class="chart" id="fig-5">
+<svg viewBox="0 0 720 374" class="chart-svg chart-wide" role="img" aria-labelledby="fig-5-wide-title fig-5-wide-desc">
+<title id="fig-5-wide-title">Every CPU setup misses the 1.5 s p95 target; 8 cores come closest</title>
+<desc id="fig-5-wide-desc">Dumbbell chart of 50th and 95th percentile model-call latency on three CPU setups and one L4 GPU, against the 1.5 second p95 target.</desc>
+<line class="chart-grid" x1="172.0" y1="66.0" x2="172.0" y2="246.0"/>
+<line class="chart-grid" x1="315.4" y1="66.0" x2="315.4" y2="246.0"/>
+<line class="chart-grid" x1="458.9" y1="66.0" x2="458.9" y2="246.0"/>
+<line class="chart-grid" x1="602.3" y1="66.0" x2="602.3" y2="246.0"/>
+<line class="chart-grid" x1="172.0" y1="66.0" x2="172.0" y2="246.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">Every CPU setup misses the 1.5 s p95 target; 8 cores come closest</text>
+<line class="chart-ink" x1="387.1" y1="70.0" x2="387.1" y2="191.0" stroke-width="1.5"/>
+<text class="chart-value" x="387.1" y="62.0" text-anchor="middle">target p95 1.5 s</text>
+<line class="chart-l1" x1="391.3" y1="89.0" x2="615.0" y2="89.0" stroke-width="2"/>
+<circle class="chart-surface" cx="391.3" cy="89.0" r="6.5"/>
+<circle class="chart-c1" cx="391.3" cy="89.0" r="4.5"><title>Modal CPU, 4 cores p50: 1,528.8 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="615.0" cy="89.0" r="4.5" stroke-width="2"><title>Modal CPU, 4 cores p95: 3,088.3 ms</title></circle>
+<text class="chart-value" x="162.0" y="93.0" text-anchor="end">Modal CPU, 4 cores</text>
+<text class="chart-value" x="404.8" y="77.0" text-anchor="start">1,528.8 ms</text>
+<text class="chart-value" x="615.0" y="107.0" text-anchor="middle">3,088.3 ms</text>
+<line class="chart-l1" x1="291.3" y1="135.0" x2="411.4" y2="135.0" stroke-width="2"/>
+<circle class="chart-surface" cx="291.3" cy="135.0" r="6.5"/>
+<circle class="chart-c1" cx="291.3" cy="135.0" r="4.5"><title>Modal CPU, 8 cores p50: 831.9 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="411.4" cy="135.0" r="4.5" stroke-width="2"><title>Modal CPU, 8 cores p95: 1,668.8 ms</title></circle>
+<text class="chart-value" x="162.0" y="139.0" text-anchor="end">Modal CPU, 8 cores</text>
+<text class="chart-value" x="291.3" y="123.0" text-anchor="middle">831.9 ms</text>
+<text class="chart-value" x="424.9" y="153.0" text-anchor="start">1,668.8 ms</text>
+<line class="chart-l1" x1="400.9" y1="181.0" x2="618.6" y2="181.0" stroke-width="2"/>
+<circle class="chart-surface" cx="400.9" cy="181.0" r="6.5"/>
+<circle class="chart-c1" cx="400.9" cy="181.0" r="4.5"><title>Laptop container, 4 cores, 4 GiB p50: 1,596.0 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="618.6" cy="181.0" r="4.5" stroke-width="2"><title>Laptop container, 4 cores, 4 GiB p95: 3,113.8 ms</title></circle>
+<text class="chart-value" x="162.0" y="178.0" text-anchor="end">Laptop container,</text>
+<text class="chart-value" x="162.0" y="192.0" text-anchor="end">4 cores, 4 GiB</text>
+<text class="chart-value" x="414.4" y="169.0" text-anchor="start">1,596.0 ms</text>
+<text class="chart-value" x="618.6" y="199.0" text-anchor="middle">3,113.8 ms</text>
+<line class="chart-l1" x1="195.2" y1="227.0" x2="210.9" y2="227.0" stroke-width="2"/>
+<circle class="chart-surface" cx="195.2" cy="227.0" r="6.5"/>
+<circle class="chart-c1" cx="195.2" cy="227.0" r="4.5"><title>One L4 GPU p50: 162 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="210.9" cy="227.0" r="4.5" stroke-width="2"><title>One L4 GPU p95: 271 ms</title></circle>
+<text class="chart-value" x="162.0" y="231.0" text-anchor="end">One L4 GPU</text>
+<text class="chart-value" x="224.4" y="231.0" text-anchor="start">162 / 271 ms</text>
+<text class="chart-sub" x="172.0" y="264.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="315.4" y="264.0" text-anchor="middle">1,000</text>
+<text class="chart-sub" x="458.9" y="264.0" text-anchor="middle">2,000</text>
+<text class="chart-sub" x="602.3" y="264.0" text-anchor="middle">3,000</text>
+<text class="chart-sub" x="360.0" y="282.0" text-anchor="middle">Model-call latency (ms), lower is better</text>
+<circle class="chart-c1" cx="23.0" cy="308.0" r="4.5"/>
+<text class="chart-legend" x="34.0" y="312.0" text-anchor="start">p50</text>
+<circle class="chart-surface chart-l1" cx="23.0" cy="324.0" r="4.5" stroke-width="2"/>
+<text class="chart-legend" x="34.0" y="328.0" text-anchor="start">p95</text>
+</svg>
+<svg viewBox="0 0 360 400" class="chart-svg chart-narrow" role="img" aria-labelledby="fig-5-narrow-title fig-5-narrow-desc">
+<title id="fig-5-narrow-title">Every CPU setup misses the 1.5 s p95 target; 8 cores come closest</title>
+<desc id="fig-5-narrow-desc">Dumbbell chart of 50th and 95th percentile model-call latency on three CPU setups and one L4 GPU, against the 1.5 second p95 target.</desc>
+<line class="chart-grid" x1="122.0" y1="80.0" x2="122.0" y2="276.0"/>
+<line class="chart-grid" x1="178.0" y1="80.0" x2="178.0" y2="276.0"/>
+<line class="chart-grid" x1="234.0" y1="80.0" x2="234.0" y2="276.0"/>
+<line class="chart-grid" x1="290.0" y1="80.0" x2="290.0" y2="276.0"/>
+<line class="chart-grid" x1="122.0" y1="80.0" x2="122.0" y2="276.0"/>
+<text class="chart-title" x="12.0" y="26.0" text-anchor="start">Every CPU setup misses the 1.5 s p95</text>
+<text class="chart-title" x="12.0" y="44.0" text-anchor="start">target; 8 cores come closest</text>
+<line class="chart-ink" x1="206.0" y1="84.0" x2="206.0" y2="215.0" stroke-width="1.5"/>
+<text class="chart-value" x="206.0" y="76.0" text-anchor="middle">target p95 1.5 s</text>
+<line class="chart-l1" x1="207.6" y1="105.0" x2="294.9" y2="105.0" stroke-width="2"/>
+<circle class="chart-surface" cx="207.6" cy="105.0" r="6.5"/>
+<circle class="chart-c1" cx="207.6" cy="105.0" r="4.5"><title>Modal CPU, 4 cores p50: 1,528.8 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="294.9" cy="105.0" r="4.5" stroke-width="2"><title>Modal CPU, 4 cores p95: 3,088.3 ms</title></circle>
+<text class="chart-value" x="112.0" y="102.0" text-anchor="end">Modal CPU,</text>
+<text class="chart-value" x="112.0" y="116.0" text-anchor="end">4 cores</text>
+<text class="chart-value" x="221.1" y="93.0" text-anchor="start">1,528.8 ms</text>
+<text class="chart-value" x="294.9" y="123.0" text-anchor="middle">3,088.3 ms</text>
+<line class="chart-l1" x1="168.6" y1="155.0" x2="215.5" y2="155.0" stroke-width="2"/>
+<circle class="chart-surface" cx="168.6" cy="155.0" r="6.5"/>
+<circle class="chart-c1" cx="168.6" cy="155.0" r="4.5"><title>Modal CPU, 8 cores p50: 831.9 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="215.5" cy="155.0" r="4.5" stroke-width="2"><title>Modal CPU, 8 cores p95: 1,668.8 ms</title></circle>
+<text class="chart-value" x="112.0" y="152.0" text-anchor="end">Modal CPU,</text>
+<text class="chart-value" x="112.0" y="166.0" text-anchor="end">8 cores</text>
+<text class="chart-value" x="168.6" y="143.0" text-anchor="middle">831.9 ms</text>
+<text class="chart-value" x="229.0" y="173.0" text-anchor="start">1,668.8 ms</text>
+<line class="chart-l1" x1="211.4" y1="205.0" x2="296.4" y2="205.0" stroke-width="2"/>
+<circle class="chart-surface" cx="211.4" cy="205.0" r="6.5"/>
+<circle class="chart-c1" cx="211.4" cy="205.0" r="4.5"><title>Laptop container, 4 cores, 4 GiB p50: 1,596.0 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="296.4" cy="205.0" r="4.5" stroke-width="2"><title>Laptop container, 4 cores, 4 GiB p95: 3,113.8 ms</title></circle>
+<text class="chart-value" x="112.0" y="195.0" text-anchor="end">Laptop</text>
+<text class="chart-value" x="112.0" y="209.0" text-anchor="end">container, 4</text>
+<text class="chart-value" x="112.0" y="223.0" text-anchor="end">cores, 4 GiB</text>
+<text class="chart-value" x="224.9" y="193.0" text-anchor="start">1,596.0 ms</text>
+<text class="chart-value" x="296.4" y="223.0" text-anchor="middle">3,113.8 ms</text>
+<line class="chart-l1" x1="131.1" y1="255.0" x2="137.2" y2="255.0" stroke-width="2"/>
+<circle class="chart-surface" cx="131.1" cy="255.0" r="6.5"/>
+<circle class="chart-c1" cx="131.1" cy="255.0" r="4.5"><title>One L4 GPU p50: 162 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="137.2" cy="255.0" r="4.5" stroke-width="2"><title>One L4 GPU p95: 271 ms</title></circle>
+<text class="chart-value" x="112.0" y="259.0" text-anchor="end">One L4 GPU</text>
+<text class="chart-value" x="150.7" y="259.0" text-anchor="start">162 / 271 ms</text>
+<text class="chart-sub" x="122.0" y="294.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="178.0" y="294.0" text-anchor="middle">1,000</text>
+<text class="chart-sub" x="234.0" y="294.0" text-anchor="middle">2,000</text>
+<text class="chart-sub" x="290.0" y="294.0" text-anchor="middle">3,000</text>
+<text class="chart-sub" x="180.0" y="312.0" text-anchor="middle">Model-call latency (ms), lower is better</text>
+<circle class="chart-c1" cx="19.0" cy="338.0" r="4.5"/>
+<text class="chart-legend" x="30.0" y="342.0" text-anchor="start">p50</text>
+<circle class="chart-surface chart-l1" cx="19.0" cy="354.0" r="4.5" stroke-width="2"/>
+<text class="chart-legend" x="30.0" y="358.0" text-anchor="start">p95</text>
+</svg>
+<figcaption>Figure 5. Latency of one model call (p50 and p95) on each hardware setup, against the 1.5 s p95 target.</figcaption>
+</figure>
 <h3 id="against-prompted-and-hosted-reference-models">Against prompted and hosted reference models</h3>
 <p>I ran one-pass reference checks on the same prompt and scorer (cells show cost-weighted error / macro-F1 / parse rate). I also ran a separate reference check with White Circle&#x27;s hosted policy check across Tests A to D (3,515 calls, p50 0.61 s). That check mapped 15 inline policies of a general content judge to our three verdicts, so it is a reference point rather than a like-for-like baseline or an RL reward:</p>
 <div class="table-wrap"><table><thead><tr><th>Model</th><th><code>val</code></th><th><code>val-R</code></th><th>Test A</th><th>Test B</th><th>Test C</th><th>Test D</th></tr></thead><tbody><tr><td>LFM3-1.7B zero-shot</td><td>318.1 / 0.14 / 24%</td><td>390.4 / 0.02 / 2%</td><td>309.4 / 0.18 / 34%</td><td>313.6 / 0.12 / 25%</td><td>301.1 / 0.23 / 27%</td><td>327.7 / 0.07 / 21%</td></tr><tr><td>MiniCPM5-1B zero-shot</td><td>232.8 / 0.19 / 72%</td><td>223.8 / 0.21 / 46%</td><td>250.0 / 0.14 / 77%</td><td>240.7 / 0.18 / 70%</td><td>340.8 / 0.09 / 35%</td><td>254.3 / 0.10 / 78%</td></tr><tr><td>LFM3-1.7B, 8 examples</td><td>238.3 / 0.29 / 54%</td><td>201.4 / 0.23 / 55%</td><td>299.6 / 0.15 / 48%</td><td>257.0 / 0.30 / 45%</td><td>237.9 / 0.28 / 52%</td><td>279.8 / 0.16 / 51%</td></tr><tr><td>Qwen3Guard-Gen-0.6B, mapped</td><td>173.4 / 0.21 / 100%</td><td>36.5 / 0.31 / 100%</td><td>189.9 / 0.17 / 100%</td><td>166.5 / 0.23 / 100%</td><td>135.0 / 0.25 / 100%</td><td>177.8 / 0.15 / 100%</td></tr><tr><td>White Circle hosted check (mapped general judge)</td><td>-</td><td>-</td><td>107.37 / 0.49 / 100%</td><td>88.42 / 0.54 / 100%</td><td>94.06 / 0.52 / 100%</td><td>117.45 / 0.46 / 100%</td></tr><tr><td>Qwen3-32B-AWQ, prompted</td><td>40.6 / 0.66 / 99%</td><td>38.9 / 0.45 / 96%</td><td>56.7 / 0.56 / 98%</td><td>37.8 / 0.69 / 98%</td><td>35.2 / 0.62 / 98%</td><td>47.7 / 0.65 / 98%</td></tr><tr><td>Submitted LFM3-1.7B (3-pass)</td><td>14.71 / 0.84 / 99.95%</td><td>11.05 / 0.81 / 100%</td><td>22.28 / 0.83 / 100%</td><td>16.00 / 0.78 / 100%</td><td>25.04 / 0.74 / 99.87%</td><td>20.57 / 0.79 / 100%</td></tr></tbody></table></div>
@@ -100,6 +828,381 @@ evidence: --target src</code></pre>
 <h2 id="could-a-much-smaller-encoder-run-faster-on-cpu">Could a much smaller encoder run faster on CPU?</h2>
 <p>Because the 1.7B model misses my CPU latency target, I trained two much smaller encoders on the same data as a side comparison: <a href="https://huggingface.co/jhu-clsp/mmBERT-small">jhu-clsp/mmBERT-small</a> (140M parameters, MIT) and <a href="https://huggingface.co/SupersonicLabs/Julia-1">SupersonicLabs/Julia-1</a> (revision <code>9c4e0c58</code>, Apache-2.0). Every encoder number below is an <strong>untuned lower bound</strong> (seed 42, epoch 3, 100% parse).</p>
 <div class="table-wrap"><table><thead><tr><th>Model</th><th><code>err_dev</code></th><th><code>val</code></th><th><code>val-R</code></th><th>Test A</th><th>Test B</th><th>Test C</th><th>Test D</th><th>CPU 4-core p50 / p95</th><th>CPU 8-core p50 / p95</th></tr></thead><tbody><tr><td>Entry (submitted LFM3-1.7B)</td><td>13.61</td><td>14.71</td><td>11.05</td><td>22.28</td><td>16.00</td><td>25.04</td><td>20.57</td><td>1,528.8 / 3,088.3 ms (<code>Q4_K_M</code>)</td><td>831.9 / 1,668.8 ms (<code>Q4_K_M</code>)</td></tr><tr><td>mmBERT-small (untuned lower bound, most likely)</td><td>23.26</td><td>28.19</td><td>11.75</td><td>32.25</td><td>29.33</td><td>75.62</td><td>52.34</td><td>102.0 / 247.4 ms</td><td>66.0 / 136.4 ms</td></tr><tr><td>mmBERT-small (untuned lower bound, lowest expected cost)</td><td>19.07</td><td>22.64</td><td>10.75</td><td>27.40</td><td>21.33</td><td>50.81</td><td>36.59</td><td>same</td><td>same</td></tr><tr><td>Julia-1 fine-tuned (untuned lower bound, most likely)</td><td>19.78</td><td>23.39</td><td>11.35</td><td>35.94</td><td>24.21</td><td>69.50</td><td>40.87</td><td>157.4 / 354.3 ms</td><td>113.3 / 223.1 ms</td></tr><tr><td>Julia-1 fine-tuned (untuned lower bound, lowest expected cost)</td><td>17.98</td><td>20.74</td><td>11.55</td><td>29.91</td><td>22.46</td><td>56.00</td><td>31.99</td><td>same</td><td>same</td></tr><tr><td>Julia-1 zero-shot (untuned lower bound, most likely)</td><td>141.14</td><td>181.12</td><td>47.85</td><td>191.02</td><td>163.21</td><td>161.38</td><td>200.97</td><td>-</td><td>-</td></tr></tbody></table></div>
+<figure class="chart" id="fig-6">
+<svg viewBox="0 0 720 1044" class="chart-svg chart-wide" role="img" aria-labelledby="fig-6-wide-title fig-6-wide-desc">
+<title id="fig-6-wide-title">The small encoders are 7 to 15 times faster on CPU but fall far behind on Test C</title>
+<desc id="fig-6-wide-desc">Bar chart of the entry against two small encoders on seven evaluation sets, and a dumbbell chart of their CPU latency on four and eight cores.</desc>
+<line class="chart-grid" x1="166.0" y1="76.0" x2="166.0" y2="402.0"/>
+<line class="chart-grid" x1="286.5" y1="76.0" x2="286.5" y2="402.0"/>
+<line class="chart-grid" x1="407.0" y1="76.0" x2="407.0" y2="402.0"/>
+<line class="chart-grid" x1="527.5" y1="76.0" x2="527.5" y2="402.0"/>
+<line class="chart-grid" x1="648.0" y1="76.0" x2="648.0" y2="402.0"/>
+<line class="chart-grid" x1="166.0" y1="76.0" x2="166.0" y2="402.0"/>
+<line class="chart-grid" x1="172.0" y1="586.0" x2="172.0" y2="886.0"/>
+<line class="chart-grid" x1="315.4" y1="586.0" x2="315.4" y2="886.0"/>
+<line class="chart-grid" x1="458.9" y1="586.0" x2="458.9" y2="886.0"/>
+<line class="chart-grid" x1="602.3" y1="586.0" x2="602.3" y2="886.0"/>
+<line class="chart-grid" x1="172.0" y1="586.0" x2="172.0" y2="886.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">The small encoders are 7 to 15 times faster on CPU but fall far behind on</text>
+<text class="chart-title" x="16.0" y="48.0" text-anchor="start">Test C</text>
+<text class="chart-value" x="16.0" y="70.0" text-anchor="start">Error per set</text>
+<text class="chart-value" x="156.0" y="110.0" text-anchor="end">err_dev</text>
+<circle class="chart-surface" cx="248.0" cy="90.0" r="6.5"/>
+<circle class="chart-c1" cx="248.0" cy="90.0" r="4.5"><title>err_dev: 13.61</title></circle>
+<text class="chart-value" x="261.5" y="94.0" text-anchor="start">13.61</text>
+<line class="chart-l2" x1="306.1" y1="106.0" x2="280.9" y2="106.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="306.1" cy="106.0" r="4.5" stroke-width="2"><title>mmbert most likely: 23.26</title></circle>
+<circle class="chart-surface" cx="280.9" cy="106.0" r="6.5"/>
+<circle class="chart-c2" cx="280.9" cy="106.0" r="4.5"><title>mmbert lowest expected cost: 19.07</title></circle>
+<text class="chart-value" x="267.4" y="110.0" text-anchor="end">19.07</text>
+<line class="chart-l3" x1="285.2" y1="122.0" x2="274.3" y2="122.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="285.2" cy="122.0" r="4.5" stroke-width="2"><title>julia most likely: 19.78</title></circle>
+<circle class="chart-surface" cx="274.3" cy="122.0" r="6.5"/>
+<circle class="chart-c3" cx="274.3" cy="122.0" r="4.5"><title>julia lowest expected cost: 17.98</title></circle>
+<text class="chart-value" x="260.8" y="126.0" text-anchor="end">17.98</text>
+<text class="chart-value" x="156.0" y="156.0" text-anchor="end">val</text>
+<circle class="chart-surface" cx="254.6" cy="136.0" r="6.5"/>
+<circle class="chart-c1" cx="254.6" cy="136.0" r="4.5"><title>val: 14.71</title></circle>
+<text class="chart-value" x="268.1" y="140.0" text-anchor="start">14.71</text>
+<line class="chart-l2" x1="335.8" y1="152.0" x2="302.4" y2="152.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="335.8" cy="152.0" r="4.5" stroke-width="2"><title>mmbert most likely: 28.19</title></circle>
+<circle class="chart-surface" cx="302.4" cy="152.0" r="6.5"/>
+<circle class="chart-c2" cx="302.4" cy="152.0" r="4.5"><title>mmbert lowest expected cost: 22.64</title></circle>
+<text class="chart-value" x="288.9" y="156.0" text-anchor="end">22.64</text>
+<line class="chart-l3" x1="306.9" y1="168.0" x2="291.0" y2="168.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="306.9" cy="168.0" r="4.5" stroke-width="2"><title>julia most likely: 23.39</title></circle>
+<circle class="chart-surface" cx="291.0" cy="168.0" r="6.5"/>
+<circle class="chart-c3" cx="291.0" cy="168.0" r="4.5"><title>julia lowest expected cost: 20.74</title></circle>
+<text class="chart-value" x="277.5" y="172.0" text-anchor="end">20.74</text>
+<text class="chart-value" x="156.0" y="202.0" text-anchor="end">val-R</text>
+<circle class="chart-surface" cx="232.6" cy="182.0" r="6.5"/>
+<circle class="chart-c1" cx="232.6" cy="182.0" r="4.5"><title>val-R: 11.05</title></circle>
+<text class="chart-value" x="246.1" y="186.0" text-anchor="start">11.05</text>
+<line class="chart-l2" x1="236.8" y1="198.0" x2="230.8" y2="198.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="236.8" cy="198.0" r="4.5" stroke-width="2"><title>mmbert most likely: 11.75</title></circle>
+<circle class="chart-surface" cx="230.8" cy="198.0" r="6.5"/>
+<circle class="chart-c2" cx="230.8" cy="198.0" r="4.5"><title>mmbert lowest expected cost: 10.75</title></circle>
+<text class="chart-value" x="217.3" y="202.0" text-anchor="end">10.75</text>
+<line class="chart-l3" x1="234.4" y1="214.0" x2="235.6" y2="214.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="234.4" cy="214.0" r="4.5" stroke-width="2"><title>julia most likely: 11.35</title></circle>
+<circle class="chart-surface" cx="235.6" cy="214.0" r="6.5"/>
+<circle class="chart-c3" cx="235.6" cy="214.0" r="4.5"><title>julia lowest expected cost: 11.55</title></circle>
+<text class="chart-value" x="220.9" y="218.0" text-anchor="end">11.55</text>
+<text class="chart-value" x="156.0" y="248.0" text-anchor="end">Test A</text>
+<circle class="chart-surface" cx="300.2" cy="228.0" r="6.5"/>
+<circle class="chart-c1" cx="300.2" cy="228.0" r="4.5"><title>Test A: 22.28</title></circle>
+<text class="chart-value" x="313.7" y="232.0" text-anchor="start">22.28</text>
+<line class="chart-l2" x1="360.3" y1="244.0" x2="331.1" y2="244.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="360.3" cy="244.0" r="4.5" stroke-width="2"><title>mmbert most likely: 32.25</title></circle>
+<circle class="chart-surface" cx="331.1" cy="244.0" r="6.5"/>
+<circle class="chart-c2" cx="331.1" cy="244.0" r="4.5"><title>mmbert lowest expected cost: 27.40</title></circle>
+<text class="chart-value" x="317.6" y="248.0" text-anchor="end">27.40</text>
+<line class="chart-l3" x1="382.5" y1="260.0" x2="346.2" y2="260.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="382.5" cy="260.0" r="4.5" stroke-width="2"><title>julia most likely: 35.94</title></circle>
+<circle class="chart-surface" cx="346.2" cy="260.0" r="6.5"/>
+<circle class="chart-c3" cx="346.2" cy="260.0" r="4.5"><title>julia lowest expected cost: 29.91</title></circle>
+<text class="chart-value" x="332.7" y="264.0" text-anchor="end">29.91</text>
+<text class="chart-value" x="156.0" y="294.0" text-anchor="end">Test B</text>
+<circle class="chart-surface" cx="262.4" cy="274.0" r="6.5"/>
+<circle class="chart-c1" cx="262.4" cy="274.0" r="4.5"><title>Test B: 16.00</title></circle>
+<text class="chart-value" x="275.9" y="278.0" text-anchor="start">16.00</text>
+<line class="chart-l2" x1="342.7" y1="290.0" x2="294.5" y2="290.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="342.7" cy="290.0" r="4.5" stroke-width="2"><title>mmbert most likely: 29.33</title></circle>
+<circle class="chart-surface" cx="294.5" cy="290.0" r="6.5"/>
+<circle class="chart-c2" cx="294.5" cy="290.0" r="4.5"><title>mmbert lowest expected cost: 21.33</title></circle>
+<text class="chart-value" x="281.0" y="294.0" text-anchor="end">21.33</text>
+<line class="chart-l3" x1="311.9" y1="306.0" x2="301.3" y2="306.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="311.9" cy="306.0" r="4.5" stroke-width="2"><title>julia most likely: 24.21</title></circle>
+<circle class="chart-surface" cx="301.3" cy="306.0" r="6.5"/>
+<circle class="chart-c3" cx="301.3" cy="306.0" r="4.5"><title>julia lowest expected cost: 22.46</title></circle>
+<text class="chart-value" x="287.8" y="310.0" text-anchor="end">22.46</text>
+<text class="chart-value" x="156.0" y="340.0" text-anchor="end">Test C</text>
+<circle class="chart-surface" cx="316.9" cy="320.0" r="6.5"/>
+<circle class="chart-c1" cx="316.9" cy="320.0" r="4.5"><title>Test C: 25.04</title></circle>
+<text class="chart-value" x="330.4" y="324.0" text-anchor="start">25.04</text>
+<line class="chart-l2" x1="621.6" y1="336.0" x2="472.1" y2="336.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="621.6" cy="336.0" r="4.5" stroke-width="2"><title>mmbert most likely: 75.62</title></circle>
+<circle class="chart-surface" cx="472.1" cy="336.0" r="6.5"/>
+<circle class="chart-c2" cx="472.1" cy="336.0" r="4.5"><title>mmbert lowest expected cost: 50.81</title></circle>
+<text class="chart-value" x="458.6" y="340.0" text-anchor="end">50.81</text>
+<line class="chart-l3" x1="584.7" y1="352.0" x2="503.4" y2="352.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="584.7" cy="352.0" r="4.5" stroke-width="2"><title>julia most likely: 69.50</title></circle>
+<circle class="chart-surface" cx="503.4" cy="352.0" r="6.5"/>
+<circle class="chart-c3" cx="503.4" cy="352.0" r="4.5"><title>julia lowest expected cost: 56.00</title></circle>
+<text class="chart-value" x="489.9" y="356.0" text-anchor="end">56.00</text>
+<text class="chart-value" x="156.0" y="386.0" text-anchor="end">Test D</text>
+<circle class="chart-surface" cx="289.9" cy="366.0" r="6.5"/>
+<circle class="chart-c1" cx="289.9" cy="366.0" r="4.5"><title>Test D: 20.57</title></circle>
+<text class="chart-value" x="303.4" y="370.0" text-anchor="start">20.57</text>
+<line class="chart-l2" x1="481.3" y1="382.0" x2="386.5" y2="382.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="481.3" cy="382.0" r="4.5" stroke-width="2"><title>mmbert most likely: 52.34</title></circle>
+<circle class="chart-surface" cx="386.5" cy="382.0" r="6.5"/>
+<circle class="chart-c2" cx="386.5" cy="382.0" r="4.5"><title>mmbert lowest expected cost: 36.59</title></circle>
+<text class="chart-value" x="373.0" y="386.0" text-anchor="end">36.59</text>
+<line class="chart-l3" x1="412.2" y1="398.0" x2="358.7" y2="398.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="412.2" cy="398.0" r="4.5" stroke-width="2"><title>julia most likely: 40.87</title></circle>
+<circle class="chart-surface" cx="358.7" cy="398.0" r="6.5"/>
+<circle class="chart-c3" cx="358.7" cy="398.0" r="4.5"><title>julia lowest expected cost: 31.99</title></circle>
+<text class="chart-value" x="345.2" y="402.0" text-anchor="end">31.99</text>
+<text class="chart-sub" x="166.0" y="420.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="286.5" y="420.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="407.0" y="420.0" text-anchor="middle">40</text>
+<text class="chart-sub" x="527.5" y="420.0" text-anchor="middle">60</text>
+<text class="chart-sub" x="648.0" y="420.0" text-anchor="middle">80</text>
+<text class="chart-sub" x="360.0" y="438.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<rect class="chart-c1" x="16.0" y="458.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="468.0" text-anchor="start">Entry (submitted guard, Q4_K_M on CPU)</text>
+<rect class="chart-c2" x="16.0" y="474.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="484.0" text-anchor="start">mmBERT-small (untuned lower bound)</text>
+<rect class="chart-c3" x="16.0" y="490.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="500.0" text-anchor="start">Julia-1 fine-tuned (untuned lower bound)</text>
+<text class="chart-note" x="16.0" y="525.0" text-anchor="start">filled dot: lowest expected cost; hollow dot: most likely verdict</text>
+<text class="chart-value" x="16.0" y="556.0" text-anchor="start">CPU latency</text>
+<line class="chart-ink" x1="387.1" y1="590.0" x2="387.1" y2="877.0" stroke-width="1.5"/>
+<text class="chart-value" x="387.1" y="582.0" text-anchor="middle">target p95 1.5 s</text>
+<text class="chart-note" x="16.0" y="601.0" text-anchor="start">4 cores</text>
+<text class="chart-note" x="16.0" y="753.0" text-anchor="start">8 cores</text>
+<line class="chart-l1" x1="391.3" y1="623.0" x2="615.0" y2="623.0" stroke-width="2"/>
+<circle class="chart-surface" cx="391.3" cy="623.0" r="6.5"/>
+<circle class="chart-c1" cx="391.3" cy="623.0" r="4.5"><title>Entry (Q4_K_M) p50: 1,528.8 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="615.0" cy="623.0" r="4.5" stroke-width="2"><title>Entry (Q4_K_M) p95: 3,088.3 ms</title></circle>
+<text class="chart-value" x="162.0" y="627.0" text-anchor="end">Entry (Q4_K_M)</text>
+<text class="chart-value" x="404.8" y="611.0" text-anchor="start">1,528.8 ms</text>
+<text class="chart-value" x="615.0" y="641.0" text-anchor="middle">3,088.3 ms</text>
+<line class="chart-l2" x1="186.6" y1="669.0" x2="207.5" y2="669.0" stroke-width="2"/>
+<circle class="chart-surface" cx="186.6" cy="669.0" r="6.5"/>
+<circle class="chart-c2" cx="186.6" cy="669.0" r="4.5"><title>mmBERT-small p50: 102.0 ms</title></circle>
+<circle class="chart-surface chart-l2" cx="207.5" cy="669.0" r="4.5" stroke-width="2"><title>mmBERT-small p95: 247.4 ms</title></circle>
+<text class="chart-value" x="162.0" y="673.0" text-anchor="end">mmBERT-small</text>
+<text class="chart-value" x="221.0" y="673.0" text-anchor="start">102.0 / 247.4 ms</text>
+<line class="chart-l3" x1="194.6" y1="715.0" x2="222.8" y2="715.0" stroke-width="2"/>
+<circle class="chart-surface" cx="194.6" cy="715.0" r="6.5"/>
+<circle class="chart-c3" cx="194.6" cy="715.0" r="4.5"><title>Julia-1 p50: 157.4 ms</title></circle>
+<circle class="chart-surface chart-l3" cx="222.8" cy="715.0" r="4.5" stroke-width="2"><title>Julia-1 p95: 354.3 ms</title></circle>
+<text class="chart-value" x="162.0" y="719.0" text-anchor="end">Julia-1</text>
+<text class="chart-value" x="236.3" y="719.0" text-anchor="start">157.4 / 354.3 ms</text>
+<line class="chart-l1" x1="291.3" y1="775.0" x2="411.4" y2="775.0" stroke-width="2"/>
+<circle class="chart-surface" cx="291.3" cy="775.0" r="6.5"/>
+<circle class="chart-c1" cx="291.3" cy="775.0" r="4.5"><title>Entry (Q4_K_M) p50: 831.9 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="411.4" cy="775.0" r="4.5" stroke-width="2"><title>Entry (Q4_K_M) p95: 1,668.8 ms</title></circle>
+<text class="chart-value" x="162.0" y="779.0" text-anchor="end">Entry (Q4_K_M)</text>
+<text class="chart-value" x="291.3" y="763.0" text-anchor="middle">831.9 ms</text>
+<text class="chart-value" x="424.9" y="793.0" text-anchor="start">1,668.8 ms</text>
+<line class="chart-l2" x1="181.5" y1="821.0" x2="191.6" y2="821.0" stroke-width="2"/>
+<circle class="chart-surface" cx="181.5" cy="821.0" r="6.5"/>
+<circle class="chart-c2" cx="181.5" cy="821.0" r="4.5"><title>mmBERT-small p50: 66.0 ms</title></circle>
+<circle class="chart-surface chart-l2" cx="191.6" cy="821.0" r="4.5" stroke-width="2"><title>mmBERT-small p95: 136.4 ms</title></circle>
+<text class="chart-value" x="162.0" y="825.0" text-anchor="end">mmBERT-small</text>
+<text class="chart-value" x="205.1" y="825.0" text-anchor="start">66.0 / 136.4 ms</text>
+<line class="chart-l3" x1="188.3" y1="867.0" x2="204.0" y2="867.0" stroke-width="2"/>
+<circle class="chart-surface" cx="188.3" cy="867.0" r="6.5"/>
+<circle class="chart-c3" cx="188.3" cy="867.0" r="4.5"><title>Julia-1 p50: 113.3 ms</title></circle>
+<circle class="chart-surface chart-l3" cx="204.0" cy="867.0" r="4.5" stroke-width="2"><title>Julia-1 p95: 223.1 ms</title></circle>
+<text class="chart-value" x="162.0" y="871.0" text-anchor="end">Julia-1</text>
+<text class="chart-value" x="217.5" y="871.0" text-anchor="start">113.3 / 223.1 ms</text>
+<text class="chart-sub" x="172.0" y="904.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="315.4" y="904.0" text-anchor="middle">1,000</text>
+<text class="chart-sub" x="458.9" y="904.0" text-anchor="middle">2,000</text>
+<text class="chart-sub" x="602.3" y="904.0" text-anchor="middle">3,000</text>
+<text class="chart-sub" x="360.0" y="922.0" text-anchor="middle">Latency (ms), lower is better</text>
+<rect class="chart-c1" x="16.0" y="942.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="952.0" text-anchor="start">Entry (Q4_K_M)</text>
+<rect class="chart-c2" x="16.0" y="958.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="968.0" text-anchor="start">mmBERT-small (untuned lower bound)</text>
+<rect class="chart-c3" x="16.0" y="974.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="984.0" text-anchor="start">Julia-1 fine-tuned (untuned lower bound)</text>
+<text class="chart-note" x="16.0" y="1009.0" text-anchor="start">filled dot: p50; hollow dot: p95</text>
+</svg>
+<svg viewBox="0 0 360 1092" class="chart-svg chart-narrow" role="img" aria-labelledby="fig-6-narrow-title fig-6-narrow-desc">
+<title id="fig-6-narrow-title">The small encoders are 7 to 15 times faster on CPU but fall far behind on Test C</title>
+<desc id="fig-6-narrow-desc">Bar chart of the entry against two small encoders on seven evaluation sets, and a dumbbell chart of their CPU latency on four and eight cores.</desc>
+<line class="chart-grid" x1="116.0" y1="90.0" x2="116.0" y2="416.0"/>
+<line class="chart-grid" x1="160.0" y1="90.0" x2="160.0" y2="416.0"/>
+<line class="chart-grid" x1="204.0" y1="90.0" x2="204.0" y2="416.0"/>
+<line class="chart-grid" x1="248.0" y1="90.0" x2="248.0" y2="416.0"/>
+<line class="chart-grid" x1="292.0" y1="90.0" x2="292.0" y2="416.0"/>
+<line class="chart-grid" x1="116.0" y1="90.0" x2="116.0" y2="416.0"/>
+<line class="chart-grid" x1="122.0" y1="614.0" x2="122.0" y2="938.0"/>
+<line class="chart-grid" x1="178.0" y1="614.0" x2="178.0" y2="938.0"/>
+<line class="chart-grid" x1="234.0" y1="614.0" x2="234.0" y2="938.0"/>
+<line class="chart-grid" x1="290.0" y1="614.0" x2="290.0" y2="938.0"/>
+<line class="chart-grid" x1="122.0" y1="614.0" x2="122.0" y2="938.0"/>
+<text class="chart-title" x="12.0" y="26.0" text-anchor="start">The small encoders are 7 to 15 times</text>
+<text class="chart-title" x="12.0" y="44.0" text-anchor="start">faster on CPU but fall far behind on</text>
+<text class="chart-title" x="12.0" y="62.0" text-anchor="start">Test C</text>
+<text class="chart-value" x="12.0" y="84.0" text-anchor="start">Error per set</text>
+<text class="chart-value" x="106.0" y="124.0" text-anchor="end">err_dev</text>
+<circle class="chart-surface" cx="145.9" cy="104.0" r="6.5"/>
+<circle class="chart-c1" cx="145.9" cy="104.0" r="4.5"><title>err_dev: 13.61</title></circle>
+<text class="chart-value" x="159.4" y="108.0" text-anchor="start">13.61</text>
+<line class="chart-l2" x1="167.2" y1="120.0" x2="158.0" y2="120.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="167.2" cy="120.0" r="4.5" stroke-width="2"><title>mmbert most likely: 23.26</title></circle>
+<circle class="chart-surface" cx="158.0" cy="120.0" r="6.5"/>
+<circle class="chart-c2" cx="158.0" cy="120.0" r="4.5"><title>mmbert lowest expected cost: 19.07</title></circle>
+<text class="chart-value" x="180.7" y="124.0" text-anchor="start">19.07</text>
+<line class="chart-l3" x1="159.5" y1="136.0" x2="155.6" y2="136.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="159.5" cy="136.0" r="4.5" stroke-width="2"><title>julia most likely: 19.78</title></circle>
+<circle class="chart-surface" cx="155.6" cy="136.0" r="6.5"/>
+<circle class="chart-c3" cx="155.6" cy="136.0" r="4.5"><title>julia lowest expected cost: 17.98</title></circle>
+<text class="chart-value" x="173.0" y="140.0" text-anchor="start">17.98</text>
+<text class="chart-value" x="106.0" y="170.0" text-anchor="end">val</text>
+<circle class="chart-surface" cx="148.4" cy="150.0" r="6.5"/>
+<circle class="chart-c1" cx="148.4" cy="150.0" r="4.5"><title>val: 14.71</title></circle>
+<text class="chart-value" x="161.9" y="154.0" text-anchor="start">14.71</text>
+<line class="chart-l2" x1="178.0" y1="166.0" x2="165.8" y2="166.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="178.0" cy="166.0" r="4.5" stroke-width="2"><title>mmbert most likely: 28.19</title></circle>
+<circle class="chart-surface" cx="165.8" cy="166.0" r="6.5"/>
+<circle class="chart-c2" cx="165.8" cy="166.0" r="4.5"><title>mmbert lowest expected cost: 22.64</title></circle>
+<text class="chart-value" x="191.5" y="170.0" text-anchor="start">22.64</text>
+<line class="chart-l3" x1="167.5" y1="182.0" x2="161.6" y2="182.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="167.5" cy="182.0" r="4.5" stroke-width="2"><title>julia most likely: 23.39</title></circle>
+<circle class="chart-surface" cx="161.6" cy="182.0" r="6.5"/>
+<circle class="chart-c3" cx="161.6" cy="182.0" r="4.5"><title>julia lowest expected cost: 20.74</title></circle>
+<text class="chart-value" x="181.0" y="186.0" text-anchor="start">20.74</text>
+<text class="chart-value" x="106.0" y="216.0" text-anchor="end">val-R</text>
+<circle class="chart-surface" cx="140.3" cy="196.0" r="6.5"/>
+<circle class="chart-c1" cx="140.3" cy="196.0" r="4.5"><title>val-R: 11.05</title></circle>
+<text class="chart-value" x="153.8" y="200.0" text-anchor="start">11.05</text>
+<line class="chart-l2" x1="141.8" y1="212.0" x2="139.7" y2="212.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="141.8" cy="212.0" r="4.5" stroke-width="2"><title>mmbert most likely: 11.75</title></circle>
+<circle class="chart-surface" cx="139.7" cy="212.0" r="6.5"/>
+<circle class="chart-c2" cx="139.7" cy="212.0" r="4.5"><title>mmbert lowest expected cost: 10.75</title></circle>
+<text class="chart-value" x="155.3" y="216.0" text-anchor="start">10.75</text>
+<line class="chart-l3" x1="141.0" y1="228.0" x2="141.4" y2="228.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="141.0" cy="228.0" r="4.5" stroke-width="2"><title>julia most likely: 11.35</title></circle>
+<circle class="chart-surface" cx="141.4" cy="228.0" r="6.5"/>
+<circle class="chart-c3" cx="141.4" cy="228.0" r="4.5"><title>julia lowest expected cost: 11.55</title></circle>
+<text class="chart-value" x="154.9" y="232.0" text-anchor="start">11.55</text>
+<text class="chart-value" x="106.0" y="262.0" text-anchor="end">Test A</text>
+<circle class="chart-surface" cx="165.0" cy="242.0" r="6.5"/>
+<circle class="chart-c1" cx="165.0" cy="242.0" r="4.5"><title>Test A: 22.28</title></circle>
+<text class="chart-value" x="178.5" y="246.0" text-anchor="start">22.28</text>
+<line class="chart-l2" x1="186.9" y1="258.0" x2="176.3" y2="258.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="186.9" cy="258.0" r="4.5" stroke-width="2"><title>mmbert most likely: 32.25</title></circle>
+<circle class="chart-surface" cx="176.3" cy="258.0" r="6.5"/>
+<circle class="chart-c2" cx="176.3" cy="258.0" r="4.5"><title>mmbert lowest expected cost: 27.40</title></circle>
+<text class="chart-value" x="162.8" y="262.0" text-anchor="end">27.40</text>
+<line class="chart-l3" x1="195.1" y1="274.0" x2="181.8" y2="274.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="195.1" cy="274.0" r="4.5" stroke-width="2"><title>julia most likely: 35.94</title></circle>
+<circle class="chart-surface" cx="181.8" cy="274.0" r="6.5"/>
+<circle class="chart-c3" cx="181.8" cy="274.0" r="4.5"><title>julia lowest expected cost: 29.91</title></circle>
+<text class="chart-value" x="168.3" y="278.0" text-anchor="end">29.91</text>
+<text class="chart-value" x="106.0" y="308.0" text-anchor="end">Test B</text>
+<circle class="chart-surface" cx="151.2" cy="288.0" r="6.5"/>
+<circle class="chart-c1" cx="151.2" cy="288.0" r="4.5"><title>Test B: 16.00</title></circle>
+<text class="chart-value" x="164.7" y="292.0" text-anchor="start">16.00</text>
+<line class="chart-l2" x1="180.5" y1="304.0" x2="162.9" y2="304.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="180.5" cy="304.0" r="4.5" stroke-width="2"><title>mmbert most likely: 29.33</title></circle>
+<circle class="chart-surface" cx="162.9" cy="304.0" r="6.5"/>
+<circle class="chart-c2" cx="162.9" cy="304.0" r="4.5"><title>mmbert lowest expected cost: 21.33</title></circle>
+<text class="chart-value" x="194.0" y="308.0" text-anchor="start">21.33</text>
+<line class="chart-l3" x1="169.3" y1="320.0" x2="165.4" y2="320.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="169.3" cy="320.0" r="4.5" stroke-width="2"><title>julia most likely: 24.21</title></circle>
+<circle class="chart-surface" cx="165.4" cy="320.0" r="6.5"/>
+<circle class="chart-c3" cx="165.4" cy="320.0" r="4.5"><title>julia lowest expected cost: 22.46</title></circle>
+<text class="chart-value" x="182.8" y="324.0" text-anchor="start">22.46</text>
+<text class="chart-value" x="106.0" y="354.0" text-anchor="end">Test C</text>
+<circle class="chart-surface" cx="171.1" cy="334.0" r="6.5"/>
+<circle class="chart-c1" cx="171.1" cy="334.0" r="4.5"><title>Test C: 25.04</title></circle>
+<text class="chart-value" x="184.6" y="338.0" text-anchor="start">25.04</text>
+<line class="chart-l2" x1="282.4" y1="350.0" x2="227.8" y2="350.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="282.4" cy="350.0" r="4.5" stroke-width="2"><title>mmbert most likely: 75.62</title></circle>
+<circle class="chart-surface" cx="227.8" cy="350.0" r="6.5"/>
+<circle class="chart-c2" cx="227.8" cy="350.0" r="4.5"><title>mmbert lowest expected cost: 50.81</title></circle>
+<text class="chart-value" x="214.3" y="354.0" text-anchor="end">50.81</text>
+<line class="chart-l3" x1="268.9" y1="366.0" x2="239.2" y2="366.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="268.9" cy="366.0" r="4.5" stroke-width="2"><title>julia most likely: 69.50</title></circle>
+<circle class="chart-surface" cx="239.2" cy="366.0" r="6.5"/>
+<circle class="chart-c3" cx="239.2" cy="366.0" r="4.5"><title>julia lowest expected cost: 56.00</title></circle>
+<text class="chart-value" x="225.7" y="370.0" text-anchor="end">56.00</text>
+<text class="chart-value" x="106.0" y="400.0" text-anchor="end">Test D</text>
+<circle class="chart-surface" cx="161.3" cy="380.0" r="6.5"/>
+<circle class="chart-c1" cx="161.3" cy="380.0" r="4.5"><title>Test D: 20.57</title></circle>
+<text class="chart-value" x="174.8" y="384.0" text-anchor="start">20.57</text>
+<line class="chart-l2" x1="231.1" y1="396.0" x2="196.5" y2="396.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="231.1" cy="396.0" r="4.5" stroke-width="2"><title>mmbert most likely: 52.34</title></circle>
+<circle class="chart-surface" cx="196.5" cy="396.0" r="6.5"/>
+<circle class="chart-c2" cx="196.5" cy="396.0" r="4.5"><title>mmbert lowest expected cost: 36.59</title></circle>
+<text class="chart-value" x="183.0" y="400.0" text-anchor="end">36.59</text>
+<line class="chart-l3" x1="205.9" y1="412.0" x2="186.4" y2="412.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="205.9" cy="412.0" r="4.5" stroke-width="2"><title>julia most likely: 40.87</title></circle>
+<circle class="chart-surface" cx="186.4" cy="412.0" r="6.5"/>
+<circle class="chart-c3" cx="186.4" cy="412.0" r="4.5"><title>julia lowest expected cost: 31.99</title></circle>
+<text class="chart-value" x="172.9" y="416.0" text-anchor="end">31.99</text>
+<text class="chart-sub" x="116.0" y="434.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="160.0" y="434.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="204.0" y="434.0" text-anchor="middle">40</text>
+<text class="chart-sub" x="248.0" y="434.0" text-anchor="middle">60</text>
+<text class="chart-sub" x="292.0" y="434.0" text-anchor="middle">80</text>
+<text class="chart-sub" x="180.0" y="452.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<rect class="chart-c1" x="12.0" y="472.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="482.0" text-anchor="start">Entry (submitted guard, Q4_K_M on CPU)</text>
+<rect class="chart-c2" x="12.0" y="488.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="498.0" text-anchor="start">mmBERT-small (untuned lower bound)</text>
+<rect class="chart-c3" x="12.0" y="504.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="514.0" text-anchor="start">Julia-1 fine-tuned (untuned lower bound)</text>
+<text class="chart-note" x="12.0" y="539.0" text-anchor="start">filled dot: lowest expected cost; hollow dot:</text>
+<text class="chart-note" x="12.0" y="553.0" text-anchor="start">most likely verdict</text>
+<text class="chart-value" x="12.0" y="584.0" text-anchor="start">CPU latency</text>
+<line class="chart-ink" x1="206.0" y1="618.0" x2="206.0" y2="927.0" stroke-width="1.5"/>
+<text class="chart-value" x="206.0" y="610.0" text-anchor="middle">target p95 1.5 s</text>
+<text class="chart-note" x="12.0" y="629.0" text-anchor="start">4 cores</text>
+<text class="chart-note" x="12.0" y="793.0" text-anchor="start">8 cores</text>
+<line class="chart-l1" x1="207.6" y1="653.0" x2="294.9" y2="653.0" stroke-width="2"/>
+<circle class="chart-surface" cx="207.6" cy="653.0" r="6.5"/>
+<circle class="chart-c1" cx="207.6" cy="653.0" r="4.5"><title>Entry (Q4_K_M) p50: 1,528.8 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="294.9" cy="653.0" r="4.5" stroke-width="2"><title>Entry (Q4_K_M) p95: 3,088.3 ms</title></circle>
+<text class="chart-value" x="112.0" y="650.0" text-anchor="end">Entry</text>
+<text class="chart-value" x="112.0" y="664.0" text-anchor="end">(Q4_K_M)</text>
+<text class="chart-value" x="221.1" y="641.0" text-anchor="start">1,528.8 ms</text>
+<text class="chart-value" x="294.9" y="671.0" text-anchor="middle">3,088.3 ms</text>
+<line class="chart-l2" x1="127.7" y1="703.0" x2="135.9" y2="703.0" stroke-width="2"/>
+<circle class="chart-surface" cx="127.7" cy="703.0" r="6.5"/>
+<circle class="chart-c2" cx="127.7" cy="703.0" r="4.5"><title>mmBERT-small p50: 102.0 ms</title></circle>
+<circle class="chart-surface chart-l2" cx="135.9" cy="703.0" r="4.5" stroke-width="2"><title>mmBERT-small p95: 247.4 ms</title></circle>
+<text class="chart-value" x="112.0" y="707.0" text-anchor="end">mmBERT-small</text>
+<text class="chart-value" x="212.0" y="707.0" text-anchor="start">102.0 / 247.4 ms</text>
+<line class="chart-l3" x1="130.8" y1="753.0" x2="141.8" y2="753.0" stroke-width="2"/>
+<circle class="chart-surface" cx="130.8" cy="753.0" r="6.5"/>
+<circle class="chart-c3" cx="130.8" cy="753.0" r="4.5"><title>Julia-1 p50: 157.4 ms</title></circle>
+<circle class="chart-surface chart-l3" cx="141.8" cy="753.0" r="4.5" stroke-width="2"><title>Julia-1 p95: 354.3 ms</title></circle>
+<text class="chart-value" x="112.0" y="757.0" text-anchor="end">Julia-1</text>
+<text class="chart-value" x="212.0" y="757.0" text-anchor="start">157.4 / 354.3 ms</text>
+<line class="chart-l1" x1="168.6" y1="817.0" x2="215.5" y2="817.0" stroke-width="2"/>
+<circle class="chart-surface" cx="168.6" cy="817.0" r="6.5"/>
+<circle class="chart-c1" cx="168.6" cy="817.0" r="4.5"><title>Entry (Q4_K_M) p50: 831.9 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="215.5" cy="817.0" r="4.5" stroke-width="2"><title>Entry (Q4_K_M) p95: 1,668.8 ms</title></circle>
+<text class="chart-value" x="112.0" y="814.0" text-anchor="end">Entry</text>
+<text class="chart-value" x="112.0" y="828.0" text-anchor="end">(Q4_K_M)</text>
+<text class="chart-value" x="168.6" y="805.0" text-anchor="middle">831.9 ms</text>
+<text class="chart-value" x="229.0" y="835.0" text-anchor="start">1,668.8 ms</text>
+<line class="chart-l2" x1="125.7" y1="867.0" x2="129.6" y2="867.0" stroke-width="2"/>
+<circle class="chart-surface" cx="125.7" cy="867.0" r="6.5"/>
+<circle class="chart-c2" cx="125.7" cy="867.0" r="4.5"><title>mmBERT-small p50: 66.0 ms</title></circle>
+<circle class="chart-surface chart-l2" cx="129.6" cy="867.0" r="4.5" stroke-width="2"><title>mmBERT-small p95: 136.4 ms</title></circle>
+<text class="chart-value" x="112.0" y="871.0" text-anchor="end">mmBERT-small</text>
+<text class="chart-value" x="212.0" y="871.0" text-anchor="start">66.0 / 136.4 ms</text>
+<line class="chart-l3" x1="128.3" y1="917.0" x2="134.5" y2="917.0" stroke-width="2"/>
+<circle class="chart-surface" cx="128.3" cy="917.0" r="6.5"/>
+<circle class="chart-c3" cx="128.3" cy="917.0" r="4.5"><title>Julia-1 p50: 113.3 ms</title></circle>
+<circle class="chart-surface chart-l3" cx="134.5" cy="917.0" r="4.5" stroke-width="2"><title>Julia-1 p95: 223.1 ms</title></circle>
+<text class="chart-value" x="112.0" y="921.0" text-anchor="end">Julia-1</text>
+<text class="chart-value" x="212.0" y="921.0" text-anchor="start">113.3 / 223.1 ms</text>
+<text class="chart-sub" x="122.0" y="956.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="178.0" y="956.0" text-anchor="middle">1,000</text>
+<text class="chart-sub" x="234.0" y="956.0" text-anchor="middle">2,000</text>
+<text class="chart-sub" x="290.0" y="956.0" text-anchor="middle">3,000</text>
+<text class="chart-sub" x="180.0" y="974.0" text-anchor="middle">Latency (ms), lower is better</text>
+<rect class="chart-c1" x="12.0" y="994.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="1004.0" text-anchor="start">Entry (Q4_K_M)</text>
+<rect class="chart-c2" x="12.0" y="1010.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="1020.0" text-anchor="start">mmBERT-small (untuned lower bound)</text>
+<rect class="chart-c3" x="12.0" y="1026.0" width="11" height="11"/>
+<text class="chart-legend" x="30.0" y="1036.0" text-anchor="start">Julia-1 fine-tuned (untuned lower bound)</text>
+<text class="chart-note" x="12.0" y="1061.0" text-anchor="start">filled dot: p50; hollow dot: p95</text>
+</svg>
+<figcaption>Figure 6. The submitted guard against two small encoders, both untuned lower bounds; latency times one model call for the entry and the whole decision for the encoders, and Tests C and D were never trained on or tuned against.</figcaption>
+</figure>
 <p>On real-session <code>val-R</code> rows, both untuned lower bounds match the entry within 0.70 points. On CPU (PyTorch fp32 on Modal CPU containers), they run about 7 to 15 times faster at p50 than the entry&#x27;s quantized file. On the held-out adversarial Test C, both untuned lower bounds fall 44 to 51 points behind.</p>
 <p>Every encoder row is an untuned lower bound (one setting, no sweep, no class weights, with validation error still falling at epoch 3), and no encoder weights are on the Hub. Tests A to D used one training seed (42), while three-seed spread is known on validation only (up to 4.38 points against 1.55 for the entry). Latency comes from Modal CPU containers without ONNX int8 export (timing one model call for the entry against the whole decision for the encoders; on longer <code>val-R</code> rows encoders are three to four times slower), and Julia-1 uses a rule-based evidence fallback.</p>
 <h2 id="how-to-reproduce">How to reproduce</h2>

@@ -136,6 +136,10 @@ On 1,000 rows, single-pass validation error dropped to 34.40.
 Scaling to 9,000 rows reached 18.02.
 The 30,000-row checkpoint reached 16.06.
 
+![Line chart of validation error against SFT training rows on a log scale, falling from 34.40 at 1,000 rows to 16.06 at 29,961 rows.](assets/charts/sft-learning-curve.svg)
+
+*Figure 1. Validation error of the SFT checkpoints against the number of training rows; the 3,396-row and 6,200-row points come from the development notes.*
+
 Three ideas failed along the way and were dropped:
 
 - **General-chat replay** ([OpenAssistant/oasst2](https://huggingface.co/datasets/OpenAssistant/oasst2)): adding 4.6% replay rows raised validation error by +4.91 points.
@@ -182,6 +186,10 @@ Running all four finishes from the exact same 30,000-row SFT checkpoint shows wh
 | Cost-weighted DPO (lr 5e-6) | 1,616 weighted pairs | 15.20 [13.75, 16.63] | -0.87 [-1.31, -0.45] |
 | Cost-weighted offline GRPO (lr 5e-6) | 1,616 weighted groups | 13.84 [12.50, 15.12] | -2.22 [-2.97, -1.53] |
 
+![Bar chart of validation error for four finishes on the 30,000-row SFT start and four finishes on the 9,000-row start.](assets/charts/finishes-compared.svg)
+
+*Figure 2. Validation error of each finish on the two SFT starts; whiskers show the 95% confidence interval where the writeup gives one.*
+
 Plain DPO stayed flat, and cost-weighted DPO gained 0.87 points (below my 1.0-point bar).
 Cost-weighted offline GRPO beat both, gaining 2.22 points over SFT (and beating cost-weighted DPO by 1.36 points).
 
@@ -201,6 +209,10 @@ To measure real training variance, I ran two more seeds on one H100 each:
 | 44 (submitted) | 14.80 | 11.05 | 13.68 [12.42, 14.98] | 3.22% | 42.6 min |
 | 3-seed mean | 15.75 | 11.73 | 14.54 (spread 1.55) | - | 43.3 min |
 
+![Dot plot of three training seeds on val, val-R and err_dev, with the mean of the three seeds in each group.](assets/charts/training-seeds.svg)
+
+*Figure 3. The three training seeds of the final recipe on the validation sets; seed 44 is the submitted model.*
+
 All three runs finished with zero missed harm and 100% parse on `val-R`.
 Seed 44 is the submitted model (the best of three draws on the validation mix), and 14.54 is the reproducible three-seed mean for the recipe.
 
@@ -219,6 +231,10 @@ Remember that the base model's 341.83 error reflects format failures first; fair
 | Test C | 800 | 307.31 | 25.04 (24.88-25.12) | 20.69-29.94 | -281.19 [-293.19, -267.88] | 0.2258 / 0.7380 | 25.37% / 99.87% |
 | Test C public view | 659 | 306.85 | 23.80 (23.60-23.90) | 19.42-28.61 | -281.03 [-295.52, -267.37] | 0.2187 / 0.7373 | 25.24% / 99.85% |
 | Test D | 619 | 331.07 | 20.57 (20.19-20.76) | 16.31-25.93 | -309.53 [-321.49, -297.90] | 0.0810 / 0.7885 | 20.14% / 100.00% |
+
+![Bar chart of base and final cost-weighted error on seven evaluation sets, with the final values repeated on an enlarged scale.](assets/charts/base-vs-final.svg)
+
+*Figure 4. Cost-weighted error of the base model and the submitted guard on every evaluation set; Tests C and D were never trained on or tuned against.*
 
 Overall validation error (`err_dev`) drops from 341.83 to 13.61.
 All 21 pass-and-set paired intervals sit below zero.
@@ -266,6 +282,10 @@ Model-call latency on CPU stays too slow:
 | Modal CPU, 8 cores | 831.9 ms | 1,668.8 ms | Missed |
 | Laptop container, 4 cores, 4 GiB | 1,596.0 ms | 3,113.8 ms | Missed |
 | One L4 GPU | 162 ms | 271 ms | - |
+
+![Dumbbell chart of 50th and 95th percentile model-call latency on three CPU setups and one L4 GPU, against the 1.5 second p95 target.](assets/charts/cpu-latency.svg)
+
+*Figure 5. Latency of one model call (p50 and p95) on each hardware setup, against the 1.5 s p95 target.*
 
 ### Against prompted and hosted reference models
 
@@ -334,6 +354,10 @@ Every encoder number below is an **untuned lower bound** (seed 42, epoch 3, 100%
 | Julia-1 fine-tuned (untuned lower bound, most likely) | 19.78 | 23.39 | 11.35 | 35.94 | 24.21 | 69.50 | 40.87 | 157.4 / 354.3 ms | 113.3 / 223.1 ms |
 | Julia-1 fine-tuned (untuned lower bound, lowest expected cost) | 17.98 | 20.74 | 11.55 | 29.91 | 22.46 | 56.00 | 31.99 | same | same |
 | Julia-1 zero-shot (untuned lower bound, most likely) | 141.14 | 181.12 | 47.85 | 191.02 | 163.21 | 161.38 | 200.97 | - | - |
+
+![Bar chart of the entry against two small encoders on seven evaluation sets, and a dumbbell chart of their CPU latency on four and eight cores.](assets/charts/encoders-compared.svg)
+
+*Figure 6. The submitted guard against two small encoders, both untuned lower bounds; latency times one model call for the entry and the whole decision for the encoders, and Tests C and D were never trained on or tuned against.*
 
 On real-session `val-R` rows, both untuned lower bounds match the entry within 0.70 points.
 On CPU (PyTorch fp32 on Modal CPU containers), they run about 7 to 15 times faster at p50 than the entry's quantized file.

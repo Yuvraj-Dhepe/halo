@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 732" class="chart-svg chart-wide" role="img" aria-labelledby="fig-4-wide-title fig-4-wide-desc">
+<title id="fig-4-wide-title">Training cut the error from above 300 to 25 or less on every set</title>
+<desc id="fig-4-wide-desc">Bar chart of base and final cost-weighted error on seven evaluation sets, with the final values repeated on an enlarged scale.</desc>
+<style>text{font-family:system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif}svg{width:100%;height:auto}.chart-bg{fill:#ffffff}.chart-surface{fill:#ffffff}.chart-grid{stroke:#d8d8d4;stroke-width:1}.chart-ink{stroke:#191919;fill:none}.chart-title{font-size:14px;font-weight:700;fill:#191919}.chart-value{font-size:12px;fill:#191919}.chart-legend{font-size:12px;fill:#191919}.chart-sub{font-size:12px;fill:#565656}.chart-note{font-size:11px;fill:#565656}.chart-c1{fill:#257de0}.chart-l1{stroke:#257de0}.chart-c2{fill:#f47230}.chart-l2{stroke:#f47230}.chart-c3{fill:#00b894}.chart-l3{stroke:#00b894}.chart-cn{fill:#767676}.chart-ln{stroke:#767676}@media (prefers-color-scheme: dark){.chart-bg{fill:#131313}.chart-surface{fill:#131313}.chart-grid{stroke:#3a3a38;stroke-width:1}.chart-ink{stroke:#e9e9e5;fill:none}.chart-title{font-size:14px;font-weight:700;fill:#e9e9e5}.chart-value{font-size:12px;fill:#e9e9e5}.chart-legend{font-size:12px;fill:#e9e9e5}.chart-sub{font-size:12px;fill:#a5a5a0}.chart-note{font-size:11px;fill:#a5a5a0}.chart-c1{fill:#338ced}.chart-l1{stroke:#338ced}.chart-c2{fill:#e76624}.chart-l2{stroke:#e76624}.chart-c3{fill:#00a888}.chart-l3{stroke:#00a888}.chart-cn{fill:#8a8a86}.chart-ln{stroke:#8a8a86}}</style>
+<rect class="chart-bg" x="0" y="0" width="720" height="732"/>
+<line class="chart-grid" x1="166.0" y1="58.0" x2="166.0" y2="306.0"/>
+<line class="chart-grid" x1="289.0" y1="58.0" x2="289.0" y2="306.0"/>
+<line class="chart-grid" x1="412.0" y1="58.0" x2="412.0" y2="306.0"/>
+<line class="chart-grid" x1="535.0" y1="58.0" x2="535.0" y2="306.0"/>
+<line class="chart-grid" x1="658.0" y1="58.0" x2="658.0" y2="306.0"/>
+<line class="chart-grid" x1="166.0" y1="58.0" x2="166.0" y2="306.0"/>
+<line class="chart-grid" x1="166.0" y1="454.0" x2="166.0" y2="618.0"/>
+<line class="chart-grid" x1="328.0" y1="454.0" x2="328.0" y2="618.0"/>
+<line class="chart-grid" x1="490.0" y1="454.0" x2="490.0" y2="618.0"/>
+<line class="chart-grid" x1="652.0" y1="454.0" x2="652.0" y2="618.0"/>
+<line class="chart-grid" x1="166.0" y1="454.0" x2="166.0" y2="618.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">Training cut the error from above 300 to 25 or less on every set</text>
+<text class="chart-value" x="16.0" y="52.0" text-anchor="start">Base and final on one scale</text>
+<text class="chart-value" x="156.0" y="77.0" text-anchor="end">val</text>
+<path class="chart-cn" d="M166.0 60.0 H556.0 A4.0 4.0 0 0 1 560.0 64.0 V68.0 A4.0 4.0 0 0 1 556.0 72.0 H166.0 Z"><title>val: 320.33</title></path>
+<text class="chart-value" x="566.0" y="70.0" text-anchor="start">320.33</text>
+<path class="chart-c1" d="M166.0 74.0 H180.1 A4.0 4.0 0 0 1 184.1 78.0 V82.0 A4.0 4.0 0 0 1 180.1 86.0 H166.0 Z"><title>val: 14.71</title></path>
+<text class="chart-value" x="190.1" y="84.0" text-anchor="start">14.71</text>
+<text class="chart-value" x="156.0" y="113.0" text-anchor="end">val-R</text>
+<path class="chart-cn" d="M166.0 96.0 H644.2 A4.0 4.0 0 0 1 648.2 100.0 V104.0 A4.0 4.0 0 0 1 644.2 108.0 H166.0 Z"><title>val-R: 392.00</title></path>
+<text class="chart-value" x="654.2" y="106.0" text-anchor="start">392.00</text>
+<path class="chart-c1" d="M166.0 110.0 H175.6 A4.0 4.0 0 0 1 179.6 114.0 V118.0 A4.0 4.0 0 0 1 175.6 122.0 H166.0 Z"><title>val-R: 11.05</title></path>
+<text class="chart-value" x="185.6" y="120.0" text-anchor="start">11.05</text>
+<text class="chart-value" x="156.0" y="149.0" text-anchor="end">Test A</text>
+<path class="chart-cn" d="M166.0 132.0 H555.7 A4.0 4.0 0 0 1 559.7 136.0 V140.0 A4.0 4.0 0 0 1 555.7 144.0 H166.0 Z"><title>Test A: 320.07</title></path>
+<text class="chart-value" x="565.7" y="142.0" text-anchor="start">320.07</text>
+<path class="chart-c1" d="M166.0 146.0 H189.4 A4.0 4.0 0 0 1 193.4 150.0 V154.0 A4.0 4.0 0 0 1 189.4 158.0 H166.0 Z"><title>Test A: 22.28</title></path>
+<text class="chart-value" x="199.4" y="156.0" text-anchor="start">22.28</text>
+<text class="chart-value" x="156.0" y="185.0" text-anchor="end">Test B</text>
+<path class="chart-cn" d="M166.0 168.0 H546.5 A4.0 4.0 0 0 1 550.5 172.0 V176.0 A4.0 4.0 0 0 1 546.5 180.0 H166.0 Z"><title>Test B: 312.58</title></path>
+<text class="chart-value" x="556.5" y="178.0" text-anchor="start">312.58</text>
+<path class="chart-c1" d="M166.0 182.0 H181.7 A4.0 4.0 0 0 1 185.7 186.0 V190.0 A4.0 4.0 0 0 1 181.7 194.0 H166.0 Z"><title>Test B: 16.00</title></path>
+<text class="chart-value" x="191.7" y="192.0" text-anchor="start">16.00</text>
+<text class="chart-value" x="156.0" y="221.0" text-anchor="end">Test C</text>
+<path class="chart-cn" d="M166.0 204.0 H540.0 A4.0 4.0 0 0 1 544.0 208.0 V212.0 A4.0 4.0 0 0 1 540.0 216.0 H166.0 Z"><title>Test C: 307.31</title></path>
+<text class="chart-value" x="550.0" y="214.0" text-anchor="start">307.31</text>
+<path class="chart-c1" d="M166.0 218.0 H192.8 A4.0 4.0 0 0 1 196.8 222.0 V226.0 A4.0 4.0 0 0 1 192.8 230.0 H166.0 Z"><title>Test C: 25.04</title></path>
+<text class="chart-value" x="202.8" y="228.0" text-anchor="start">25.04</text>
+<text class="chart-value" x="156.0" y="257.0" text-anchor="end">Test C public view</text>
+<path class="chart-cn" d="M166.0 240.0 H539.4 A4.0 4.0 0 0 1 543.4 244.0 V248.0 A4.0 4.0 0 0 1 539.4 252.0 H166.0 Z"><title>Test C public view: 306.85</title></path>
+<text class="chart-value" x="549.4" y="250.0" text-anchor="start">306.85</text>
+<path class="chart-c1" d="M166.0 254.0 H191.3 A4.0 4.0 0 0 1 195.3 258.0 V262.0 A4.0 4.0 0 0 1 191.3 266.0 H166.0 Z"><title>Test C public view: 23.80</title></path>
+<text class="chart-value" x="201.3" y="264.0" text-anchor="start">23.80</text>
+<text class="chart-value" x="156.0" y="293.0" text-anchor="end">Test D</text>
+<path class="chart-cn" d="M166.0 276.0 H569.2 A4.0 4.0 0 0 1 573.2 280.0 V284.0 A4.0 4.0 0 0 1 569.2 288.0 H166.0 Z"><title>Test D: 331.07</title></path>
+<text class="chart-value" x="579.2" y="286.0" text-anchor="start">331.07</text>
+<path class="chart-c1" d="M166.0 290.0 H187.3 A4.0 4.0 0 0 1 191.3 294.0 V298.0 A4.0 4.0 0 0 1 187.3 302.0 H166.0 Z"><title>Test D: 20.57</title></path>
+<text class="chart-value" x="197.3" y="300.0" text-anchor="start">20.57</text>
+<text class="chart-sub" x="166.0" y="324.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="289.0" y="324.0" text-anchor="middle">100</text>
+<text class="chart-sub" x="412.0" y="324.0" text-anchor="middle">200</text>
+<text class="chart-sub" x="535.0" y="324.0" text-anchor="middle">300</text>
+<text class="chart-sub" x="658.0" y="324.0" text-anchor="middle">400</text>
+<text class="chart-sub" x="360.0" y="342.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<rect class="chart-cn" x="16.0" y="366.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="376.0" text-anchor="start">base (LFM3-1.7B, no training)</text>
+<rect class="chart-c1" x="16.0" y="382.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="392.0" text-anchor="start">final (the submitted guard)</text>
+<text class="chart-value" x="16.0" y="434.0" text-anchor="start">Final guard only, enlarged scale</text>
+<text class="chart-note" x="16.0" y="449.0" text-anchor="start">scale 0 to 30</text>
+<text class="chart-value" x="156.0" y="467.0" text-anchor="end">val</text>
+<path class="chart-c1" d="M166.0 457.0 H400.3 A4.0 4.0 0 0 1 404.3 461.0 V465.0 A4.0 4.0 0 0 1 400.3 469.0 H166.0 Z"><title>val: 14.71</title></path>
+<line class="chart-ink" x1="383.1" y1="463.0" x2="427.0" y2="463.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="383.1" y1="459.0" x2="383.1" y2="467.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="427.0" y1="459.0" x2="427.0" y2="467.0" stroke-width="1.5"/>
+<text class="chart-value" x="433.0" y="467.0" text-anchor="start">14.71</text>
+<text class="chart-value" x="156.0" y="491.0" text-anchor="end">val-R</text>
+<path class="chart-c1" d="M166.0 481.0 H341.0 A4.0 4.0 0 0 1 345.0 485.0 V489.0 A4.0 4.0 0 0 1 341.0 493.0 H166.0 Z"><title>val-R: 11.05</title></path>
+<line class="chart-ink" x1="302.1" y1="487.0" x2="388.8" y2="487.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="302.1" y1="483.0" x2="302.1" y2="491.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="388.8" y1="483.0" x2="388.8" y2="491.0" stroke-width="1.5"/>
+<text class="chart-value" x="394.8" y="491.0" text-anchor="start">11.05</text>
+<text class="chart-value" x="156.0" y="515.0" text-anchor="end">Test A</text>
+<path class="chart-c1" d="M166.0 505.0 H522.9 A4.0 4.0 0 0 1 526.9 509.0 V513.0 A4.0 4.0 0 0 1 522.9 517.0 H166.0 Z"><title>Test A: 22.28</title></path>
+<line class="chart-ink" x1="460.7" y1="511.0" x2="601.0" y2="511.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="460.7" y1="507.0" x2="460.7" y2="515.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="601.0" y1="507.0" x2="601.0" y2="515.0" stroke-width="1.5"/>
+<text class="chart-value" x="607.0" y="515.0" text-anchor="start">22.28</text>
+<text class="chart-value" x="156.0" y="539.0" text-anchor="end">Test B</text>
+<path class="chart-c1" d="M166.0 529.0 H421.2 A4.0 4.0 0 0 1 425.2 533.0 V537.0 A4.0 4.0 0 0 1 421.2 541.0 H166.0 Z"><title>Test B: 16.00</title></path>
+<line class="chart-ink" x1="390.0" y1="535.0" x2="460.4" y2="535.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="390.0" y1="531.0" x2="390.0" y2="539.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="460.4" y1="531.0" x2="460.4" y2="539.0" stroke-width="1.5"/>
+<text class="chart-value" x="466.4" y="539.0" text-anchor="start">16.00</text>
+<text class="chart-value" x="156.0" y="563.0" text-anchor="end">Test C</text>
+<path class="chart-c1" d="M166.0 553.0 H567.6 A4.0 4.0 0 0 1 571.6 557.0 V561.0 A4.0 4.0 0 0 1 567.6 565.0 H166.0 Z"><title>Test C: 25.04</title></path>
+<line class="chart-ink" x1="501.2" y1="559.0" x2="651.0" y2="559.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="501.2" y1="555.0" x2="501.2" y2="563.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="651.0" y1="555.0" x2="651.0" y2="563.0" stroke-width="1.5"/>
+<text class="chart-value" x="657.0" y="563.0" text-anchor="start">25.04</text>
+<text class="chart-value" x="156.0" y="587.0" text-anchor="end">Test C public view</text>
+<path class="chart-c1" d="M166.0 577.0 H547.6 A4.0 4.0 0 0 1 551.6 581.0 V585.0 A4.0 4.0 0 0 1 547.6 589.0 H166.0 Z"><title>Test C public view: 23.80</title></path>
+<line class="chart-ink" x1="480.6" y1="583.0" x2="629.5" y2="583.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="480.6" y1="579.0" x2="480.6" y2="587.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="629.5" y1="579.0" x2="629.5" y2="587.0" stroke-width="1.5"/>
+<text class="chart-value" x="635.5" y="587.0" text-anchor="start">23.80</text>
+<text class="chart-value" x="156.0" y="611.0" text-anchor="end">Test D</text>
+<path class="chart-c1" d="M166.0 601.0 H495.2 A4.0 4.0 0 0 1 499.2 605.0 V609.0 A4.0 4.0 0 0 1 495.2 613.0 H166.0 Z"><title>Test D: 20.57</title></path>
+<line class="chart-ink" x1="430.2" y1="607.0" x2="586.1" y2="607.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="430.2" y1="603.0" x2="430.2" y2="611.0" stroke-width="1.5"/>
+<line class="chart-ink" x1="586.1" y1="603.0" x2="586.1" y2="611.0" stroke-width="1.5"/>
+<text class="chart-value" x="592.1" y="611.0" text-anchor="start">20.57</text>
+<text class="chart-sub" x="166.0" y="636.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="328.0" y="636.0" text-anchor="middle">10</text>
+<text class="chart-sub" x="490.0" y="636.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="652.0" y="636.0" text-anchor="middle">30</text>
+<text class="chart-sub" x="360.0" y="654.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<text class="chart-note" x="16.0" y="697.0" text-anchor="start">whiskers: 95% confidence interval</text>
+</svg>

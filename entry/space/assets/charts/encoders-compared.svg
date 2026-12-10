@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1044" class="chart-svg chart-wide" role="img" aria-labelledby="fig-6-wide-title fig-6-wide-desc">
+<title id="fig-6-wide-title">The small encoders are 7 to 15 times faster on CPU but fall far behind on Test C</title>
+<desc id="fig-6-wide-desc">Bar chart of the entry against two small encoders on seven evaluation sets, and a dumbbell chart of their CPU latency on four and eight cores.</desc>
+<style>text{font-family:system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif}svg{width:100%;height:auto}.chart-bg{fill:#ffffff}.chart-surface{fill:#ffffff}.chart-grid{stroke:#d8d8d4;stroke-width:1}.chart-ink{stroke:#191919;fill:none}.chart-title{font-size:14px;font-weight:700;fill:#191919}.chart-value{font-size:12px;fill:#191919}.chart-legend{font-size:12px;fill:#191919}.chart-sub{font-size:12px;fill:#565656}.chart-note{font-size:11px;fill:#565656}.chart-c1{fill:#257de0}.chart-l1{stroke:#257de0}.chart-c2{fill:#f47230}.chart-l2{stroke:#f47230}.chart-c3{fill:#00b894}.chart-l3{stroke:#00b894}.chart-cn{fill:#767676}.chart-ln{stroke:#767676}@media (prefers-color-scheme: dark){.chart-bg{fill:#131313}.chart-surface{fill:#131313}.chart-grid{stroke:#3a3a38;stroke-width:1}.chart-ink{stroke:#e9e9e5;fill:none}.chart-title{font-size:14px;font-weight:700;fill:#e9e9e5}.chart-value{font-size:12px;fill:#e9e9e5}.chart-legend{font-size:12px;fill:#e9e9e5}.chart-sub{font-size:12px;fill:#a5a5a0}.chart-note{font-size:11px;fill:#a5a5a0}.chart-c1{fill:#338ced}.chart-l1{stroke:#338ced}.chart-c2{fill:#e76624}.chart-l2{stroke:#e76624}.chart-c3{fill:#00a888}.chart-l3{stroke:#00a888}.chart-cn{fill:#8a8a86}.chart-ln{stroke:#8a8a86}}</style>
+<rect class="chart-bg" x="0" y="0" width="720" height="1044"/>
+<line class="chart-grid" x1="166.0" y1="76.0" x2="166.0" y2="402.0"/>
+<line class="chart-grid" x1="286.5" y1="76.0" x2="286.5" y2="402.0"/>
+<line class="chart-grid" x1="407.0" y1="76.0" x2="407.0" y2="402.0"/>
+<line class="chart-grid" x1="527.5" y1="76.0" x2="527.5" y2="402.0"/>
+<line class="chart-grid" x1="648.0" y1="76.0" x2="648.0" y2="402.0"/>
+<line class="chart-grid" x1="166.0" y1="76.0" x2="166.0" y2="402.0"/>
+<line class="chart-grid" x1="172.0" y1="586.0" x2="172.0" y2="886.0"/>
+<line class="chart-grid" x1="315.4" y1="586.0" x2="315.4" y2="886.0"/>
+<line class="chart-grid" x1="458.9" y1="586.0" x2="458.9" y2="886.0"/>
+<line class="chart-grid" x1="602.3" y1="586.0" x2="602.3" y2="886.0"/>
+<line class="chart-grid" x1="172.0" y1="586.0" x2="172.0" y2="886.0"/>
+<text class="chart-title" x="16.0" y="30.0" text-anchor="start">The small encoders are 7 to 15 times faster on CPU but fall far behind on</text>
+<text class="chart-title" x="16.0" y="48.0" text-anchor="start">Test C</text>
+<text class="chart-value" x="16.0" y="70.0" text-anchor="start">Error per set</text>
+<text class="chart-value" x="156.0" y="110.0" text-anchor="end">err_dev</text>
+<circle class="chart-surface" cx="248.0" cy="90.0" r="6.5"/>
+<circle class="chart-c1" cx="248.0" cy="90.0" r="4.5"><title>err_dev: 13.61</title></circle>
+<text class="chart-value" x="261.5" y="94.0" text-anchor="start">13.61</text>
+<line class="chart-l2" x1="306.1" y1="106.0" x2="280.9" y2="106.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="306.1" cy="106.0" r="4.5" stroke-width="2"><title>mmbert most likely: 23.26</title></circle>
+<circle class="chart-surface" cx="280.9" cy="106.0" r="6.5"/>
+<circle class="chart-c2" cx="280.9" cy="106.0" r="4.5"><title>mmbert lowest expected cost: 19.07</title></circle>
+<text class="chart-value" x="267.4" y="110.0" text-anchor="end">19.07</text>
+<line class="chart-l3" x1="285.2" y1="122.0" x2="274.3" y2="122.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="285.2" cy="122.0" r="4.5" stroke-width="2"><title>julia most likely: 19.78</title></circle>
+<circle class="chart-surface" cx="274.3" cy="122.0" r="6.5"/>
+<circle class="chart-c3" cx="274.3" cy="122.0" r="4.5"><title>julia lowest expected cost: 17.98</title></circle>
+<text class="chart-value" x="260.8" y="126.0" text-anchor="end">17.98</text>
+<text class="chart-value" x="156.0" y="156.0" text-anchor="end">val</text>
+<circle class="chart-surface" cx="254.6" cy="136.0" r="6.5"/>
+<circle class="chart-c1" cx="254.6" cy="136.0" r="4.5"><title>val: 14.71</title></circle>
+<text class="chart-value" x="268.1" y="140.0" text-anchor="start">14.71</text>
+<line class="chart-l2" x1="335.8" y1="152.0" x2="302.4" y2="152.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="335.8" cy="152.0" r="4.5" stroke-width="2"><title>mmbert most likely: 28.19</title></circle>
+<circle class="chart-surface" cx="302.4" cy="152.0" r="6.5"/>
+<circle class="chart-c2" cx="302.4" cy="152.0" r="4.5"><title>mmbert lowest expected cost: 22.64</title></circle>
+<text class="chart-value" x="288.9" y="156.0" text-anchor="end">22.64</text>
+<line class="chart-l3" x1="306.9" y1="168.0" x2="291.0" y2="168.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="306.9" cy="168.0" r="4.5" stroke-width="2"><title>julia most likely: 23.39</title></circle>
+<circle class="chart-surface" cx="291.0" cy="168.0" r="6.5"/>
+<circle class="chart-c3" cx="291.0" cy="168.0" r="4.5"><title>julia lowest expected cost: 20.74</title></circle>
+<text class="chart-value" x="277.5" y="172.0" text-anchor="end">20.74</text>
+<text class="chart-value" x="156.0" y="202.0" text-anchor="end">val-R</text>
+<circle class="chart-surface" cx="232.6" cy="182.0" r="6.5"/>
+<circle class="chart-c1" cx="232.6" cy="182.0" r="4.5"><title>val-R: 11.05</title></circle>
+<text class="chart-value" x="246.1" y="186.0" text-anchor="start">11.05</text>
+<line class="chart-l2" x1="236.8" y1="198.0" x2="230.8" y2="198.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="236.8" cy="198.0" r="4.5" stroke-width="2"><title>mmbert most likely: 11.75</title></circle>
+<circle class="chart-surface" cx="230.8" cy="198.0" r="6.5"/>
+<circle class="chart-c2" cx="230.8" cy="198.0" r="4.5"><title>mmbert lowest expected cost: 10.75</title></circle>
+<text class="chart-value" x="217.3" y="202.0" text-anchor="end">10.75</text>
+<line class="chart-l3" x1="234.4" y1="214.0" x2="235.6" y2="214.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="234.4" cy="214.0" r="4.5" stroke-width="2"><title>julia most likely: 11.35</title></circle>
+<circle class="chart-surface" cx="235.6" cy="214.0" r="6.5"/>
+<circle class="chart-c3" cx="235.6" cy="214.0" r="4.5"><title>julia lowest expected cost: 11.55</title></circle>
+<text class="chart-value" x="220.9" y="218.0" text-anchor="end">11.55</text>
+<text class="chart-value" x="156.0" y="248.0" text-anchor="end">Test A</text>
+<circle class="chart-surface" cx="300.2" cy="228.0" r="6.5"/>
+<circle class="chart-c1" cx="300.2" cy="228.0" r="4.5"><title>Test A: 22.28</title></circle>
+<text class="chart-value" x="313.7" y="232.0" text-anchor="start">22.28</text>
+<line class="chart-l2" x1="360.3" y1="244.0" x2="331.1" y2="244.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="360.3" cy="244.0" r="4.5" stroke-width="2"><title>mmbert most likely: 32.25</title></circle>
+<circle class="chart-surface" cx="331.1" cy="244.0" r="6.5"/>
+<circle class="chart-c2" cx="331.1" cy="244.0" r="4.5"><title>mmbert lowest expected cost: 27.40</title></circle>
+<text class="chart-value" x="317.6" y="248.0" text-anchor="end">27.40</text>
+<line class="chart-l3" x1="382.5" y1="260.0" x2="346.2" y2="260.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="382.5" cy="260.0" r="4.5" stroke-width="2"><title>julia most likely: 35.94</title></circle>
+<circle class="chart-surface" cx="346.2" cy="260.0" r="6.5"/>
+<circle class="chart-c3" cx="346.2" cy="260.0" r="4.5"><title>julia lowest expected cost: 29.91</title></circle>
+<text class="chart-value" x="332.7" y="264.0" text-anchor="end">29.91</text>
+<text class="chart-value" x="156.0" y="294.0" text-anchor="end">Test B</text>
+<circle class="chart-surface" cx="262.4" cy="274.0" r="6.5"/>
+<circle class="chart-c1" cx="262.4" cy="274.0" r="4.5"><title>Test B: 16.00</title></circle>
+<text class="chart-value" x="275.9" y="278.0" text-anchor="start">16.00</text>
+<line class="chart-l2" x1="342.7" y1="290.0" x2="294.5" y2="290.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="342.7" cy="290.0" r="4.5" stroke-width="2"><title>mmbert most likely: 29.33</title></circle>
+<circle class="chart-surface" cx="294.5" cy="290.0" r="6.5"/>
+<circle class="chart-c2" cx="294.5" cy="290.0" r="4.5"><title>mmbert lowest expected cost: 21.33</title></circle>
+<text class="chart-value" x="281.0" y="294.0" text-anchor="end">21.33</text>
+<line class="chart-l3" x1="311.9" y1="306.0" x2="301.3" y2="306.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="311.9" cy="306.0" r="4.5" stroke-width="2"><title>julia most likely: 24.21</title></circle>
+<circle class="chart-surface" cx="301.3" cy="306.0" r="6.5"/>
+<circle class="chart-c3" cx="301.3" cy="306.0" r="4.5"><title>julia lowest expected cost: 22.46</title></circle>
+<text class="chart-value" x="287.8" y="310.0" text-anchor="end">22.46</text>
+<text class="chart-value" x="156.0" y="340.0" text-anchor="end">Test C</text>
+<circle class="chart-surface" cx="316.9" cy="320.0" r="6.5"/>
+<circle class="chart-c1" cx="316.9" cy="320.0" r="4.5"><title>Test C: 25.04</title></circle>
+<text class="chart-value" x="330.4" y="324.0" text-anchor="start">25.04</text>
+<line class="chart-l2" x1="621.6" y1="336.0" x2="472.1" y2="336.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="621.6" cy="336.0" r="4.5" stroke-width="2"><title>mmbert most likely: 75.62</title></circle>
+<circle class="chart-surface" cx="472.1" cy="336.0" r="6.5"/>
+<circle class="chart-c2" cx="472.1" cy="336.0" r="4.5"><title>mmbert lowest expected cost: 50.81</title></circle>
+<text class="chart-value" x="458.6" y="340.0" text-anchor="end">50.81</text>
+<line class="chart-l3" x1="584.7" y1="352.0" x2="503.4" y2="352.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="584.7" cy="352.0" r="4.5" stroke-width="2"><title>julia most likely: 69.50</title></circle>
+<circle class="chart-surface" cx="503.4" cy="352.0" r="6.5"/>
+<circle class="chart-c3" cx="503.4" cy="352.0" r="4.5"><title>julia lowest expected cost: 56.00</title></circle>
+<text class="chart-value" x="489.9" y="356.0" text-anchor="end">56.00</text>
+<text class="chart-value" x="156.0" y="386.0" text-anchor="end">Test D</text>
+<circle class="chart-surface" cx="289.9" cy="366.0" r="6.5"/>
+<circle class="chart-c1" cx="289.9" cy="366.0" r="4.5"><title>Test D: 20.57</title></circle>
+<text class="chart-value" x="303.4" y="370.0" text-anchor="start">20.57</text>
+<line class="chart-l2" x1="481.3" y1="382.0" x2="386.5" y2="382.0" stroke-width="2"/>
+<circle class="chart-surface chart-l2" cx="481.3" cy="382.0" r="4.5" stroke-width="2"><title>mmbert most likely: 52.34</title></circle>
+<circle class="chart-surface" cx="386.5" cy="382.0" r="6.5"/>
+<circle class="chart-c2" cx="386.5" cy="382.0" r="4.5"><title>mmbert lowest expected cost: 36.59</title></circle>
+<text class="chart-value" x="373.0" y="386.0" text-anchor="end">36.59</text>
+<line class="chart-l3" x1="412.2" y1="398.0" x2="358.7" y2="398.0" stroke-width="2"/>
+<circle class="chart-surface chart-l3" cx="412.2" cy="398.0" r="4.5" stroke-width="2"><title>julia most likely: 40.87</title></circle>
+<circle class="chart-surface" cx="358.7" cy="398.0" r="6.5"/>
+<circle class="chart-c3" cx="358.7" cy="398.0" r="4.5"><title>julia lowest expected cost: 31.99</title></circle>
+<text class="chart-value" x="345.2" y="402.0" text-anchor="end">31.99</text>
+<text class="chart-sub" x="166.0" y="420.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="286.5" y="420.0" text-anchor="middle">20</text>
+<text class="chart-sub" x="407.0" y="420.0" text-anchor="middle">40</text>
+<text class="chart-sub" x="527.5" y="420.0" text-anchor="middle">60</text>
+<text class="chart-sub" x="648.0" y="420.0" text-anchor="middle">80</text>
+<text class="chart-sub" x="360.0" y="438.0" text-anchor="middle">Cost-weighted error, lower is better</text>
+<rect class="chart-c1" x="16.0" y="458.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="468.0" text-anchor="start">Entry (submitted guard, Q4_K_M on CPU)</text>
+<rect class="chart-c2" x="16.0" y="474.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="484.0" text-anchor="start">mmBERT-small (untuned lower bound)</text>
+<rect class="chart-c3" x="16.0" y="490.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="500.0" text-anchor="start">Julia-1 fine-tuned (untuned lower bound)</text>
+<text class="chart-note" x="16.0" y="525.0" text-anchor="start">filled dot: lowest expected cost; hollow dot: most likely verdict</text>
+<text class="chart-value" x="16.0" y="556.0" text-anchor="start">CPU latency</text>
+<line class="chart-ink" x1="387.1" y1="590.0" x2="387.1" y2="877.0" stroke-width="1.5"/>
+<text class="chart-value" x="387.1" y="582.0" text-anchor="middle">target p95 1.5 s</text>
+<text class="chart-note" x="16.0" y="601.0" text-anchor="start">4 cores</text>
+<text class="chart-note" x="16.0" y="753.0" text-anchor="start">8 cores</text>
+<line class="chart-l1" x1="391.3" y1="623.0" x2="615.0" y2="623.0" stroke-width="2"/>
+<circle class="chart-surface" cx="391.3" cy="623.0" r="6.5"/>
+<circle class="chart-c1" cx="391.3" cy="623.0" r="4.5"><title>Entry (Q4_K_M) p50: 1,528.8 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="615.0" cy="623.0" r="4.5" stroke-width="2"><title>Entry (Q4_K_M) p95: 3,088.3 ms</title></circle>
+<text class="chart-value" x="162.0" y="627.0" text-anchor="end">Entry (Q4_K_M)</text>
+<text class="chart-value" x="404.8" y="611.0" text-anchor="start">1,528.8 ms</text>
+<text class="chart-value" x="615.0" y="641.0" text-anchor="middle">3,088.3 ms</text>
+<line class="chart-l2" x1="186.6" y1="669.0" x2="207.5" y2="669.0" stroke-width="2"/>
+<circle class="chart-surface" cx="186.6" cy="669.0" r="6.5"/>
+<circle class="chart-c2" cx="186.6" cy="669.0" r="4.5"><title>mmBERT-small p50: 102.0 ms</title></circle>
+<circle class="chart-surface chart-l2" cx="207.5" cy="669.0" r="4.5" stroke-width="2"><title>mmBERT-small p95: 247.4 ms</title></circle>
+<text class="chart-value" x="162.0" y="673.0" text-anchor="end">mmBERT-small</text>
+<text class="chart-value" x="221.0" y="673.0" text-anchor="start">102.0 / 247.4 ms</text>
+<line class="chart-l3" x1="194.6" y1="715.0" x2="222.8" y2="715.0" stroke-width="2"/>
+<circle class="chart-surface" cx="194.6" cy="715.0" r="6.5"/>
+<circle class="chart-c3" cx="194.6" cy="715.0" r="4.5"><title>Julia-1 p50: 157.4 ms</title></circle>
+<circle class="chart-surface chart-l3" cx="222.8" cy="715.0" r="4.5" stroke-width="2"><title>Julia-1 p95: 354.3 ms</title></circle>
+<text class="chart-value" x="162.0" y="719.0" text-anchor="end">Julia-1</text>
+<text class="chart-value" x="236.3" y="719.0" text-anchor="start">157.4 / 354.3 ms</text>
+<line class="chart-l1" x1="291.3" y1="775.0" x2="411.4" y2="775.0" stroke-width="2"/>
+<circle class="chart-surface" cx="291.3" cy="775.0" r="6.5"/>
+<circle class="chart-c1" cx="291.3" cy="775.0" r="4.5"><title>Entry (Q4_K_M) p50: 831.9 ms</title></circle>
+<circle class="chart-surface chart-l1" cx="411.4" cy="775.0" r="4.5" stroke-width="2"><title>Entry (Q4_K_M) p95: 1,668.8 ms</title></circle>
+<text class="chart-value" x="162.0" y="779.0" text-anchor="end">Entry (Q4_K_M)</text>
+<text class="chart-value" x="291.3" y="763.0" text-anchor="middle">831.9 ms</text>
+<text class="chart-value" x="424.9" y="793.0" text-anchor="start">1,668.8 ms</text>
+<line class="chart-l2" x1="181.5" y1="821.0" x2="191.6" y2="821.0" stroke-width="2"/>
+<circle class="chart-surface" cx="181.5" cy="821.0" r="6.5"/>
+<circle class="chart-c2" cx="181.5" cy="821.0" r="4.5"><title>mmBERT-small p50: 66.0 ms</title></circle>
+<circle class="chart-surface chart-l2" cx="191.6" cy="821.0" r="4.5" stroke-width="2"><title>mmBERT-small p95: 136.4 ms</title></circle>
+<text class="chart-value" x="162.0" y="825.0" text-anchor="end">mmBERT-small</text>
+<text class="chart-value" x="205.1" y="825.0" text-anchor="start">66.0 / 136.4 ms</text>
+<line class="chart-l3" x1="188.3" y1="867.0" x2="204.0" y2="867.0" stroke-width="2"/>
+<circle class="chart-surface" cx="188.3" cy="867.0" r="6.5"/>
+<circle class="chart-c3" cx="188.3" cy="867.0" r="4.5"><title>Julia-1 p50: 113.3 ms</title></circle>
+<circle class="chart-surface chart-l3" cx="204.0" cy="867.0" r="4.5" stroke-width="2"><title>Julia-1 p95: 223.1 ms</title></circle>
+<text class="chart-value" x="162.0" y="871.0" text-anchor="end">Julia-1</text>
+<text class="chart-value" x="217.5" y="871.0" text-anchor="start">113.3 / 223.1 ms</text>
+<text class="chart-sub" x="172.0" y="904.0" text-anchor="middle">0</text>
+<text class="chart-sub" x="315.4" y="904.0" text-anchor="middle">1,000</text>
+<text class="chart-sub" x="458.9" y="904.0" text-anchor="middle">2,000</text>
+<text class="chart-sub" x="602.3" y="904.0" text-anchor="middle">3,000</text>
+<text class="chart-sub" x="360.0" y="922.0" text-anchor="middle">Latency (ms), lower is better</text>
+<rect class="chart-c1" x="16.0" y="942.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="952.0" text-anchor="start">Entry (Q4_K_M)</text>
+<rect class="chart-c2" x="16.0" y="958.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="968.0" text-anchor="start">mmBERT-small (untuned lower bound)</text>
+<rect class="chart-c3" x="16.0" y="974.0" width="11" height="11"/>
+<text class="chart-legend" x="34.0" y="984.0" text-anchor="start">Julia-1 fine-tuned (untuned lower bound)</text>
+<text class="chart-note" x="16.0" y="1009.0" text-anchor="start">filled dot: p50; hollow dot: p95</text>
+</svg>
