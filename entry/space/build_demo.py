@@ -9,8 +9,8 @@ The Space has no backend, no model and no sign-in. Three pages share `assets/spa
     python entry/space/build_demo.py
     python entry/space/build_demo.py --eval-dir <dir> --pred-dir <dir> --out <dir>
 
-This script, `charts.py` beside it and the Python standard library are all it needs, so the tool
-image `guard-data:1` runs it with no install step.
+This script, `charts.py` beside it and the Python standard library are all it needs, so any
+Python 3.10 or newer runs it with no install step.
 
 Where the numbers come from, none invented here:
 - the answer parser, the cost table, the confusion matrix and the metric formulas are the scorer's own, imported
@@ -56,6 +56,7 @@ for folder in (ENTRY, HERE):
         sys.path.insert(0, str(folder))
 
 import charts  # noqa: E402
+
 from guarddata.evalcmd.metrics import (  # noqa: E402
     COST,
     FAIL,

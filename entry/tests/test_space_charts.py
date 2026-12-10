@@ -238,7 +238,9 @@ class LayoutTest(unittest.TestCase):
                     for kind, mark, _panel in canvas.marks:
                         gap = max(mark[0] - box[2], box[0] - mark[2], mark[1] - box[3], box[1] - mark[3])
                         self.assertGreaterEqual(
-                            gap, charts.VALUE_AIR - 0.01, f"{chart['id']}/{layout}: {body!r} sits {gap:.1f} px from a {kind}"
+                            gap,
+                            charts.VALUE_AIR - 0.01,
+                            f"{chart['id']}/{layout}: {body!r} sits {gap:.1f} px from a {kind}",
                         )
 
     def test_every_value_label_carries_a_mask_so_no_rule_shows_through_it(self):
@@ -311,11 +313,7 @@ class LayoutTest(unittest.TestCase):
         labels = [row["label"] for row in chart["panels"][0]["rows"]]
         for layout in ("wide", "narrow"):
             canvas, _height = charts.draw(chart, layout)
-            dots = [
-                mark[1] + DOT_EDGE
-                for kind, mark, panel in canvas.marks
-                if kind == "dot" and panel == "model_rows"
-            ]
+            dots = [mark[1] + DOT_EDGE for kind, mark, panel in canvas.marks if kind == "dot" and panel == "model_rows"]
             self.assertEqual(len(dots), 5 * len(labels), layout)
             baselines = {
                 match.group("body"): float(match.group("y"))
@@ -334,7 +332,10 @@ class LayoutTest(unittest.TestCase):
                         f"{layout}: the set {label!r} runs into the next set, {gap:.1f} px against a step of {step:.1f} px",
                     )
                 self.assertAlmostEqual(
-                    baselines[label] - 4, dots[start + 1], delta=0.6, msg=f"{layout}: {label!r} is not centred on its sub-rows"
+                    baselines[label] - 4,
+                    dots[start + 1],
+                    delta=0.6,
+                    msg=f"{layout}: {label!r} is not centred on its sub-rows",
                 )
 
     def test_the_rows_of_a_dumbbell_are_tall_enough_for_two_labels(self):
@@ -493,7 +494,8 @@ class RulesTest(unittest.TestCase):
         chart = charts.spec("encoders-compared")
         for layout in ("wide", "narrow"):
             bodies = bodies_of(chart, layout)
-            self.assertIn("Entry (submitted guard, Q4_K_M on CPU)", bodies, layout)
+            self.assertIn("Entry (submitted guard, full precision)", bodies, layout)
+            self.assertIn("Entry (Q4_K_M)", bodies, layout)
             named = [body for body in bodies if "untuned lower bound" in body]
             self.assertEqual(len(named), 4, f"{layout}: the words stand near {len(named)} of the two panels")
 

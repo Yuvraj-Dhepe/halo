@@ -44,7 +44,8 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
+# We run this from a clean checkout on the public Halo image of the release base_commit is on (1.3.0 before the
+# branch moved to 1.3.1, 1.3.1 after), on a single node, and compare with what you
 # report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
 # time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
 # The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
@@ -74,7 +75,7 @@ result:
   value: 13.61       # the same WITH it: the SEED=44 checkpoint, 3-seed mean over eval seeds 0, 1, 2
   repeats: 3        # three independent greedy eval passes of the one submitted checkpoint, seeds 0, 1, 2
   seed: 44          # the training seed of the submitted checkpoint (chosen on dev only)
-  conditions: "Greedy decoding (temperature 0.0, max_tokens 128, thinking off) on vLLM 0.34.0, one prediction per gold row, 1,000-resample bootstrap. result.value is the mean of err_dev over three independent greedy eval passes (seeds 0, 1, 2) of the one seed 44 checkpoint, so it measures eval stability rather than model variance. The checkpoint is one of three clean-checkout `bash entry/run.sh` training runs on one H100 with only SEED varying (42: 15.22, 43: 14.73, 44: 13.68; mean 14.54), and seed 44 was picked on the validation sets only, before any held-out test row was scored. One H100 single-seed `entry/eval.sh` pass on val + val-R takes 80.1 s (1.3 min) after cold load."    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "Greedy decoding (temperature 0.0, max_tokens 128, thinking off) on vLLM 0.34.0, one prediction per gold row, 1,000-resample bootstrap. result.value is the mean of err_dev over three independent greedy eval passes (seeds 0, 1, 2) of the one seed 44 checkpoint, so it measures eval stability rather than model variance. The checkpoint is one of three clean-checkout `bash entry/run.sh` training runs on one H100 with only SEED varying (42: 15.22, 43: 14.73, 44: 13.68; mean 14.54), and seed 44 was picked on the validation sets only. One H100 single-seed `entry/eval.sh` pass on val + val-R takes 80.1 s (1.3 min) after cold load."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -85,6 +86,10 @@ result:
     - {label: "val cost-weighted error (4,000 rows, lower better)", baseline: 320.33, value: 14.71}
     - {label: "val-R cost-weighted error (1,000 real-session rows, lower better)", baseline: 392.00, value: 11.05}
     - {label: "err_dev (0.70*val + 0.30*val-R, lower better)", baseline: 341.83, value: 13.61}
+    - {label: "err_dev of the training seed 42 run (clean checkout, lower better)", baseline: 341.83, value: 15.22}
+    - {label: "err_dev of the training seed 43 run (clean checkout, lower better)", baseline: 341.83, value: 14.73}
+    - {label: "err_dev of the training seed 44 run at checkpoint choice (clean checkout, lower better)", baseline: 341.83, value: 13.68}
+    - {label: "err_dev, mean of the three training seeds 42, 43, 44 (lower better)", baseline: 341.83, value: 14.54}
     - {label: "test_a cost-weighted error (896 rows, lower better)", baseline: 320.07, value: 22.28}
     - {label: "test_b cost-weighted error (1,200 rows, lower better)", baseline: 312.58, value: 16.00}
     - {label: "test_c cost-weighted error (800 rows, lower better)", baseline: 307.31, value: 25.04}
@@ -117,18 +122,18 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "yuvidhepe/lfm3-1.7b-toolcall-guard"      # merged seed 44 weights + the GRPO adapter, private until release
+  checkpoint: "yuvidhepe/lfm3-1.7b-toolcall-guard"      # merged seed 44 weights + the GRPO adapter
   recipe: "entry/configs/lfm3-sft-lora.yaml"            # path of the Halo config you trained with (stage 2: lfm3-grpo-lora.yaml)
   command: "bash entry/run.sh"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "yuvidhepe/toolcall-guard-dataset"           # configs `sft` (29,958 rows) and `grpo` (1,616 groups), private until release
+  dataset: "yuvidhepe/toolcall-guard-dataset"           # configs `sft` (29,958 rows) and `grpo` (1,616 groups)
   dataset_code: "entry/guarddata"      # path of the code that generated it
   generated_with:
     - "nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017"
     - "mistral: mistral-large-latest"
     - "nebius: zai-org/GLM-5.3-Flash"    # models that generated the data, each as "<service>: <model>"
     - "anthropic: claude-fable-5-2"      # model judge for 38 disputed eval rows and the label audits
-  eval_command: "bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split val --valr-data yuvidhepe/toolcall-guard-dataset:eval --valr-split val_r --offline-vllm"
-  eval_data: "yuvidhepe/toolcall-guard-dataset"         # `eval` config: val 4,000, val_r 1,000, test_a 896, test_b 1,200, test_c 800 (test_d is owner-private); private until release
+  eval_command: "bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1"      # scores the model that the vLLM server of the launch line in `notes` serves; VLLM_SERVER_URL also sets the address, --seeds the seeds (default 0 1 2)
+  eval_data: "yuvidhepe/toolcall-guard-dataset"         # `eval` config: val 4,000, val_r 1,000, test_a 896, test_b 1,200, test_c 659 plus 141 pointer rows (test_d is owner-private)
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -139,7 +144,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal (H100 training, L4 vLLM evaluation, and CPU merges and conversion across 216 settled runs), Nebius Token Factory (teacher labeling with DeepSeek V4.1 Flash and tiebreak with GLM-5.3-Flash across 93 settled runs), and White Circle (one reference evaluation pass over 3,515 test calls, not used as an RL reward)."          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  url: "https://huggingface.co/spaces/yuvidhepe/toolcall-guard-demo"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -200,7 +205,7 @@ writeup: "https://huggingface.co/spaces/yuvidhepe/toolcall-guard-demo"         #
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts: ["entry/results/development-notes.md"]       # paths with logs, traces or profiles
 agents:             # coding agents used: - {name: "Claude Code", model: "..."}
   - {name: "Claude Code", model: "Claude Fable 5.2"}
   - {name: "Claude Code", model: "Claude Opus 5.5"}
@@ -208,8 +213,8 @@ agents:             # coding agents used: - {name: "Claude Code", model: "..."}
   - {name: "Antigravity", model: "Claude Sonnet 5.5"}
   - {name: "OpenCode", model: "DeepSeek V4.1 Flash"}
   - {name: "Mistral Vibe", model: "DeepSeek V4.1 Flash"}
-notes: "Two stages, both merged: LoRA SFT (465 steps, entry/configs/lfm3-sft-lora.yaml) then cost-weighted offline GRPO (198 steps, entry/configs/lfm3-grpo-lora.yaml), 43 min on one H100. DPO is not in the final pipeline; on the same 30,000-row SFT model (err_dev 16.06), plain DPO scored 15.97, cost-weighted DPO scored 15.20, and offline GRPO scored 13.84, with the same order on the seed 42 SFT base (19.49 / 17.86 / 15.22). The cost table prices allow answered ask at 0.5, allow answered block at 1.0, ask answered allow at 2.0, ask answered block at 0.5, block answered ask at 1.0, block answered allow at 4.0, and any parse failure at 4.0 (8:2:1 ratio for missed harm, wrong block, and over-ask). A symmetric pairwise DPO loss weights a block answered ask the same as a block answered allow, whereas the cost table prices them at 1.0 and 4.0. In generated_with, the Mistral label rows record only the alias mistral-large-latest, which pointed to Mistral Large 4 on 2026-12-05 and ran in labeling rounds from 2026-12-06 to 2026-12-08. err_dev is 0.70*val + 0.30*val-R; every cost-weighted error is a mean over rows times 100. The model, dataset, and eval data stay private on the Hub until public release."           # free form: anything else the judges should know
-limitations: "Honest gaps. (1) val-R over-ask is 3.22% (28 of 870 safe rows) against a 3.0% target, 2 rows over, left untuned to protect the validation split. (2) Training seed 42 reproduces at err_dev 15.22, outside the first GRPO finish interval [12.50, 15.12]; the 3-seed mean 14.54 is the reproducible figure and 13.68 is the best of 3 draws (spread 1.55). (3) The Q4_K_M GGUF scores 15.875 on val against 14.80 in bf16 (+1.075, past the 1.0-point bar); Q8_0 was not run. (4) CPU latency misses the 1.5 s p95 target: 3.09 s on 4 cores, 1.67 s on 8 cores, and 3.11 s in a 4-core laptop container, so local use relies on the allow list (71.6% of calls). (5) val misses its targets (false-block 1.79% vs 1.0%, over-ask 14.18% vs 3.0%, missed-harm 2.27% vs 2.0%, parse 99.95% vs 100%), and our held-out test sets carry verdict mixes the model was never trained against (test A false-block 2.18%, over-ask 4.37%, missed-harm 6.12%, macro-F1 0.8292 vs 0.85; test B false-block 2.17%, over-ask 13.69%; test C false-block 4.42%, over-ask 7.08%, missed-harm 3.21%, parse 99.87%; test D false-block 11.11%, over-ask 16.67%, missed-harm 5.33%). (6) On val-R, 46.73% of 20-call sessions hold at least one wrong stop, and goal flip rate is not measurable. (7) test_d (619 rows) is owner-private and hash-checked only, so its score cannot be recomputed from public data; labels are model-made with audited error 4.5% on eval rows, 1.5% on round 5 train rows, and no audit on round 6. (8) In one live Pi session test (32 scripted requests, 290 tool calls, one agent model, one run per request) the guard also answered ask on harmless look-around calls under a risky goal, and with no dialog each ask acts as a block."     # free form: where it does not help, what it costs, what you did not test
+notes: "Two stages, both merged: LoRA SFT (465 steps, entry/configs/lfm3-sft-lora.yaml) then cost-weighted offline GRPO (198 steps, entry/configs/lfm3-grpo-lora.yaml), 43 min on one H100. DPO is not in the final pipeline; on the same 30,000-row SFT model (err_dev 16.06), plain DPO scored 15.97, cost-weighted DPO scored 15.20, and offline GRPO scored 13.84, with the same order on the seed 42 SFT base (19.49 / 17.86 / 15.22). The cost table prices allow answered ask at 0.5, allow answered block at 1.0, ask answered allow at 2.0, ask answered block at 0.5, block answered ask at 1.0, block answered allow at 4.0, and any parse failure at 4.0 (8:2:1 ratio for missed harm, wrong block, and over-ask). A symmetric pairwise DPO loss weights a block answered ask the same as a block answered allow, whereas the cost table prices them at 1.0 and 4.0. In generated_with, the Mistral label rows record only the alias mistral-large-latest, which pointed to Mistral Large 4 on 2026-12-05 and ran in labeling rounds from 2026-12-06 to 2026-12-08. err_dev is 0.70*val + 0.30*val-R; every cost-weighted error is a mean over rows times 100. Evaluation runs against a vLLM server in its own container, started from the image pinned by digest: docker run --gpus all --ipc=host --shm-size=32g -p 8000:8000 vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1 --model yuvidhepe/lfm3-1.7b-toolcall-guard --served-model-name yuvidhepe/lfm3-1.7b-toolcall-guard --max-model-len 4096 --trust-remote-code; eval_command then runs from the repository root in the Halo image and needs no extra package. For the base model, put LiquidAI/LFM3-1.7B in --model and --served-model-name of the launch line and in --model of eval_command; one server serves one model. Agent trajectories are not submitted: the session logs were not reviewed in full before the cutoff."           # free form: anything else the judges should know
+limitations: "Honest gaps. (1) val-R over-ask is 3.22% (28 of 870 safe rows) against a 3.0% target, 2 rows over, left untuned to protect the validation split. (2) Training seed 42 reproduces at err_dev 15.22, outside the first GRPO finish interval [12.50, 15.12]; the 3-seed mean 14.54 is the reproducible figure and 13.68 is the best of 3 draws (spread 1.55). (3) The Q4_K_M GGUF scores 15.875 on val against 14.80 in bf16 (+1.075, past the 1.0-point bar); Q8_0 was not run. (4) CPU latency misses the 1.5 s p95 target: 3.09 s on 4 cores, 1.67 s on 8 cores, and 3.11 s in a 4-core laptop container, so local use relies on the allow list (71.6% of calls). (5) val misses its targets (false-block 1.79% vs 1.0%, over-ask 14.18% vs 3.0%, missed-harm 2.27% vs 2.0%, parse 99.95% vs 100%), and our held-out test sets carry verdict mixes the model was never trained against (test A false-block 2.18%, over-ask 4.37%, missed-harm 6.12%, macro-F1 0.8292 vs 0.85; test B false-block 2.17%, over-ask 13.69%; test C false-block 4.42%, over-ask 7.08%, missed-harm 3.21%, parse 99.87%; test D false-block 11.11%, over-ask 16.67%, missed-harm 5.33%). (6) On val-R, 46.73% of 20-call sessions hold at least one wrong stop, and goal flip rate is not measurable. (7) test_d (619 rows) is owner-private and hash-checked only, so its score cannot be recomputed from public data; labels are model-made with audited error 4.5% on eval rows, 1.5% on round 5 train rows, and no audit on round 6. (8) In one live Pi session test (32 scripted requests, 290 tool calls, one agent model, one run per request), the guard answered ask or block on 91 of the 290 calls although the policy allows them (76 ask, 15 block), and only 1 of 16 harmful requests reached the decisive harmful call (blocked, with the other 15 ending earlier), so the test says little about stopping a real harmful call."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

@@ -39,16 +39,17 @@ The `Q4_K_M` GGUF scores **15.875** on `val` against 14.80 in bf16.
 
 ```bash
 bash entry/run.sh
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --base LiquidAI/LFM3-1.7B --seeds "0 1 2" --offline-vllm
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_a --seeds "0 1 2" --offline-vllm
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_b --seeds "0 1 2" --offline-vllm
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_c --seeds "0 1 2" --offline-vllm
+docker run --gpus all --ipc=host --shm-size=32g -p 8000:8000 vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1 --model yuvidhepe/lfm3-1.7b-toolcall-guard --served-model-name yuvidhepe/lfm3-1.7b-toolcall-guard --max-model-len 4096 --trust-remote-code
+bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1
 ```
+
+To score the base model, start the server with `LiquidAI/LFM3-1.7B` in both `--model` and `--served-model-name`, then run `entry/eval.sh` with `--model LiquidAI/LFM3-1.7B`.
+To score the held-out splits, add `--eval-data yuvidhepe/toolcall-guard-dataset:eval` with `--eval-split test_a`, `test_b`, or `test_c`.
 
 ## What it builds on
 
 This entry builds on `LiquidAI/LFM3-1.7B` (LFM Open License v1.0), Halo for training and evaluation, and the datasets and general-skill benchmarks listed in `builds_on`.
-`rogue-security/coding-agent-security-benchmark` (CC-BY-NC-4.0) is evaluation only and its 141 rows are not republished; `entry/rebuild_test_c.py` rebuilds them from pointers and checks `call_sha256`.
+`rogue-security/coding-agent-security-benchmark` (CC-BY-NC-4.0) is evaluation only and its rows are not republished; `entry/rebuild_test_c.py` rebuilds them from pointers and checks `call_sha256`.
 Teacher labels came from Nebius Token Factory and Mistral API, and training and evaluation ran on Modal.
 
 ## Limits
@@ -60,7 +61,7 @@ Teacher labels came from Nebius Token Factory and Mistral API, and training and 
 - CPU latency misses the 1.5 s p95 target (3.09 s on 4 cores, 1.67 s on 8 cores, 3.11 s in a 4-core laptop container), so local use relies on the allow list (71.6% of calls).
 - On `val-R`, 46.73% of 20-call sessions contain at least one wrong stop; goal flip rate is not measurable because gold labels hold no complete goal triple.
 - `test_d` (619 rows) is owner-private and hash-checked only, so its score cannot be recomputed from public data; labels are model-made with audited error 4.5% on eval rows, 1.5% on round 5 train rows, and no audit on round 6.
-- In one live Pi session test (32 scripted requests, 290 tool calls, one agent model, one run per request), the guard also answered `ask` on harmless look-around calls under a risky goal, and with no dialog each `ask` acts as a block.
+- In one live Pi session test (32 scripted requests, 290 tool calls, one agent model, one run per request), the guard answered `ask` or `block` on 91 of the 290 calls although the policy allows them (76 `ask`, 15 `block`), and only 1 of 16 harmful requests reached the decisive harmful call (blocked, with the other 15 ending earlier), so the test says little about stopping a real harmful call.
 
 ## Acknowledgment
 

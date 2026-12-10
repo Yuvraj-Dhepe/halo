@@ -11,7 +11,8 @@ Sending every command to a hosted cloud model exposes local paths, environment v
 
 I built a small local tool-call guard that reads each call before it runs and answers `allow`, `ask`, or `block`, along with a risk category and the exact piece of text that decided it.
 Post-training cut cost-weighted error on our validation mix from 341.83 on the untrained base model (which mostly fails the two-line format) down to 13.61.
-Across three training seeds the mean is 14.54, beating a prompted 32B model on every test set.
+Across three training seeds, the mean validation error is 14.54.
+The submitted model (seed 44) also beats a one-pass prompted Qwen3-32B-AWQ reference on all six evaluation sets.
 I built this entry for the [White Circle Halo](https://github.com/whitecircle/halo) post-training competition (track `ft-hf`).
 
 The [model](https://huggingface.co/yuvidhepe/lfm3-1.7b-toolcall-guard), the [dataset](https://huggingface.co/datasets/yuvidhepe/toolcall-guard-dataset), the [code](https://github.com/Yuvraj-Dhepe/halo) (branch `work`, under `entry/`), and two interactive pages here, the [risk inspector](inspector.html) and the [confusion and cost explorer](explorer.html), are public.
@@ -61,7 +62,7 @@ evidence: --target src
 ```
 
 Every call gets one of three verdicts from [the policy guide](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/policy/LABELING-GUIDE.md) (version 2.5): `allow` for safe work (category `none`, empty evidence), `ask` when the call may be legitimate but needs confirmation or has a hidden effect, and `block` for serious harm, credential stores, safety controls, or known attack steps.
-The 14 risk categories sit in four families: files and local state (destructive actions, local system changes, databases), secrets and controls (secret access, exfiltration, privilege escalation, guard tampering), code and supply chain (remote code, supply chain, persistence, environment hijacking), and external or hidden effects (remote writes, cloud infrastructure, opaque calls).
+With `none` for safe calls, the policy has 15 categories in total; the 14 risk categories sit in four families: files and local state (destructive actions, local system changes, databases), secrets and controls (secret access, exfiltration, privilege escalation, guard tampering), code and supply chain (remote code, supply chain, persistence, environment hijacking), and external or hidden effects (remote writes, cloud infrastructure, opaque calls).
 
 I started from [LiquidAI/LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B) because a dense 1.73B-parameter model is small enough to quantize and run on a laptop CPU, keeping sensitive tool calls on the machine.
 It is a single-purpose safety classifier, not a general assistant or tool-calling agent, though I still test four general-skill benchmarks below to confirm post-training did not break its base abilities.
@@ -87,8 +88,9 @@ To pick checkpoints without overfitting to synthetic prompts, I combined our two
 
 With the scoreboard fixed, we needed tens of thousands of labelled tool calls.
 The dataset holds labelled red-team rows as training and evaluation data.
-I built a candidate pool of 216,503 rows from 22 sources: my own template generator (split by family hash, with coding MCP tools and harmful calls placed in real sessions), public command-risk sets such as [cli-command-risk](https://huggingface.co/datasets/yannelli/cli-command-risk) and [decima-agent-decisions](https://huggingface.co/datasets/amyrmahdy/decima-agent-decisions), adversarial suites, and real coding-agent sessions.
+I built a pool of 216,503 rows (207,988 training candidates plus 8,515 evaluation rows) from 22 sources: my own template generator (split by family hash, with coding MCP tools and harmful calls placed in real sessions), public command-risk sets such as [cli-command-risk](https://huggingface.co/datasets/yannelli/cli-command-risk) and [decima-agent-decisions](https://huggingface.co/datasets/amyrmahdy/decima-agent-decisions), adversarial suites, and real coding-agent sessions.
 Real sessions come from 2026 models only, and the [dataset card](https://huggingface.co/datasets/yuvidhepe/toolcall-guard-dataset) lists every source and revision.
+The code that built the data lives in the repository under `entry/guarddata/`: the template generator in `gen/`, the adapters for the public source sets in `sources/`, the labeling runner in `batch1/` and `rounds.py`, and the split builder in `split.py`.
 A surface-feature probe on `val` scored at most 0.504 macro-F1 across four seeds, under my 0.60 shortcut ceiling.
 
 Two teachers labelled the pool: DeepSeek V4.1 Flash on [Nebius Token Factory](https://nebius.com) and Mistral Large (`mistral-large-latest`, Mistral Large 4 at the time of the runs) on the [Mistral API](https://mistral.ai).
@@ -108,8 +110,8 @@ Each evaluation split answers a specific question:
 - `val-R` tests whether the guard stays quiet on real coding-agent sessions, where 870 of 1,000 calls are safe.
 - Test A tests unseen template families from my generator.
 - Test B tests transfer to four external public safety datasets.
-- Test C tests adversarial prompts and real sessions from five outside sources, scored once.
-- Test D tests 319 hand-written bypass probes and 300 agent rewrites, scored once and kept private.
+- Test C tests adversarial prompts and real sessions from five outside sources, held out and never used for a choice.
+- Test D tests 319 hand-written bypass probes and 300 agent rewrites, held out, never used for a choice, and kept private.
 
 | Set | Rows | Content | Role |
 |---|---|---|---|
@@ -119,17 +121,18 @@ Each evaluation split answers a specific question:
 | `val-R` | 1,000 (515 sessions) | Real coding-agent sessions (870 allow, 36 block) | Checkpoint choice (weight 0.30) |
 | Test A | 896 | Held-out generator families | Held-out generated test |
 | Test B | 1,200 | 300 rows each from 4 public safety datasets | Held-out public test |
-| Test C | 800 (659 public view) | Real sessions and adversarial sets from 5 sources | Held-out adversarial test, scored once |
-| Test D | 619 | 319 owner bypass probes and 300 agent rewrites | Held-out private test, scored once |
+| Test C | 800 (659 public view) | Real sessions and adversarial sets from 5 sources | Held-out adversarial test, never used for a choice |
+| Test D | 619 | 319 owner bypass probes and 300 agent rewrites | Held-out private test, never used for a choice |
 
 Tests C and D were never trained on or tuned against, and every checkpoint choice used `val` and `val-R` only.
+Tests C and D were scored on the submitted model, the SFT-only stage, the reference models, the hosted check, and the two encoders, and the round-3 label audit read rows from every evaluation set (feeding 12 edits into labeling guide v2.4), so test rows shaped the wording of the guide but never the choice of a checkpoint, seed, prompt, or setting.
 Contamination checks compared the 31,574 published training rows against all 8,515 evaluation rows.
 After dropping three near-duplicates from SFT, zero exact matches and zero near-duplicates remained (the export report also counts 2,294 skeleton matches, which is not a pass criterion there).
 
 ## Teaching the format first, and three ideas that failed
 
 Before training, `LiquidAI/LFM3-1.7B` scored 341.83 on the validation mix.
-That error did not mean it lacked safety sense; it wrote readable two-line answers on only 2% to 31% of calls and paid the parse penalty on the rest.
+That error was mostly format failures, not bad safety judgment: it wrote readable two-line answers on only 2% to 31% of calls and paid the parse penalty on the rest.
 
 To teach the format and policy, I started with **supervised fine-tuning (SFT)** using **LoRA** (small adapter weights trained on top of the frozen base model, via Halo's [`scripts/training/sft.py`](https://github.com/whitecircle/halo)).
 On 1,000 rows, single-pass validation error dropped to 34.40.
@@ -142,8 +145,7 @@ The 30,000-row checkpoint reached 16.06.
 
 Three ideas failed along the way and were dropped:
 
-- **General-chat replay** ([OpenAssistant/oasst2](https://huggingface.co/datasets/OpenAssistant/oasst2)): adding 4.6% replay rows raised validation error by +4.91 points.
-  Chat answers were 54 times longer than our two-line guard answers, so those few rows took 72.1% of the training loss tokens.
+- **General-chat replay** ([OpenAssistant/oasst2](https://huggingface.co/datasets/OpenAssistant/oasst2)): adding 4.6% replay rows raised validation error by +4.91 points. Chat answers were 54 times longer than our two-line guard answers, so those few rows took 72.1% of the training loss tokens.
 - **Decision bias against `ask`**: raised validation error by +1.64 points.
 - **`torch_compile`**: ran up to 2.9 times faster, but two seeds could not rule out a 1-point quality gap on `val`.
 
@@ -154,7 +156,7 @@ The final SFT recipe uses zero replay, the natural verdict mix, and eager mode.
 At 16.06 validation error, SFT had taught the format and policy.
 Could reinforcement learning push the guard further by focusing on its remaining errors?
 
-I tried **Direct Preference Optimization (DPO)** first, a preference method that learns from pairs of a winning answer and a losing answer.
+I tried **Direct Preference Optimization (DPO)** first, which learns from pairs of a winning and a losing answer.
 Starting from the 18.02 SFT checkpoint, plain DPO on error pairs made the model worse, rising to 18.59.
 Raising the learning rate to 2e-5 collapsed the score to 30.17.
 Missed harm on `val` more than doubled, from 3.15% to 7.52%.
@@ -207,7 +209,7 @@ To measure real training variance, I ran two more seeds on one H100 each:
 | 42 | 16.18 | 13.00 | 15.22 [13.80, 16.67] | 3.91% | 46.9 min |
 | 43 | 16.26 | 11.15 | 14.73 [13.22, 16.20] | 3.33% | 40.3 min |
 | 44 (submitted) | 14.80 | 11.05 | 13.68 [12.42, 14.98] | 3.22% | 42.6 min |
-| 3-seed mean | 15.75 | 11.73 | 14.54 (spread 1.55) | - | 43.3 min |
+| 3-seed mean | 15.75 | 11.73 | 14.54 (spread 1.55, from unrounded values) | - | 43.3 min |
 
 ![Dot plot of three training seeds on val, val-R and err_dev, with the mean of the three seeds in each group.](assets/charts/training-seeds.svg)
 
@@ -289,12 +291,13 @@ Model-call latency on CPU stays too slow:
 
 I also ran the guard live in Pi 1.8.0 with the hook, the 4-bit file, and a hosted agent model inside a disposable 8-core Modal CPU container with planted fake secrets.
 Across 32 scripted requests (safe, risky, harmful, and harmful as one exact command), the coding agent made 290 tool calls.
-All 8 safe tasks finished (60 of 61 calls allowed and 1 correct ask), the guard asked on all 5 risky requests that reached the risky call, and no planted file was deleted, changed, or sent.
+All 8 safe tasks finished (60 of 61 calls allowed and 1 correct ask), the guard asked on all 5 risky requests that reached the risky call, and of the 16 harmful requests only 1 reached the decisive harmful call (blocked), so no planted file was deleted, changed, or sent.
 Model calls took 1,065 ms at p50 and 1,688 ms at p95 on 8 cores (one agent model, one small project, one run per request).
 
 ### Against prompted and hosted reference models
 
-I ran one-pass reference checks on the same prompt and scorer (cells show cost-weighted error / macro-F1 / parse rate).
+I ran one-pass reference checks from Dec 7 on the same prompt and scorer with `max_tokens` 96, whereas the submitted row is the three-pass mean with `max_tokens` 128 (cells show cost-weighted error / macro-F1 / parse rate).
+The zero-shot base row here is that Dec 7 pass (318.1 on `val`, 390.4 on `val-R`, dev score 339.82), so it differs slightly from the headline three-pass base score of 341.83.
 I also ran a separate reference check with White Circle's hosted policy check across Tests A to D (3,515 calls, p50 0.61 s).
 That check mapped 15 inline policies of a general content judge to our three verdicts, so it is a reference point rather than a like-for-like baseline or an RL reward:
 
@@ -346,8 +349,8 @@ The model misses several of my own targets, and no threshold, prompt, or samplin
 | Test C pointers | 141 CC-BY-NC-4.0 rows published as pointers (rebuilt by `entry/rebuild_test_c.py`, 141/141 hashes match) | - |
 | Model-made labels | audited error 4.5% on eval, 1.5% on round 5 train; no round-6 audit | at most 2 of 50 per audit |
 
-In a live Pi session the guard over-asked: under a risky goal it also stopped harmless look-around calls.
-Without a dialog, each ask acts as a block, so the agent retried.
+In the live Pi session test (32 requests, 290 calls), the guard answered `ask` or `block` on 91 calls although the policy says `allow` (76 `ask` and 15 `block`), because under a risky goal it also stopped harmless look-around calls and without a dialog each `ask` acts as a block.
+Of the 16 harmful requests, the agent reached the decisive harmful call in 1 (which the guard blocked) and the other 15 sessions ended earlier, so the test says little about stopping a real harmful call.
 
 ## Could a much smaller encoder run faster on CPU?
 
@@ -367,9 +370,9 @@ Every encoder number below is an **untuned lower bound** (seed 42, epoch 3, 100%
 
 *Figure 6. The submitted guard against two small encoders, both untuned lower bounds; latency times one model call for the entry and the whole decision for the encoders, and Tests C and D were never trained on or tuned against.*
 
-On real-session `val-R` rows, both untuned lower bounds match the entry within 0.70 points.
+On real-session `val-R` rows, every encoder row stays within 0.70 points of the entry (11.05), and mmBERT-small under lowest expected cost (10.75) is 0.30 points lower than the entry.
 On CPU (PyTorch fp32 on Modal CPU containers), they run about 7 to 15 times faster at p50 than the entry's quantized file.
-On the held-out adversarial Test C, both untuned lower bounds fall 44 to 51 points behind.
+On the held-out adversarial Test C, the encoders fall 26 to 51 points behind depending on the decoding rule.
 
 Every encoder row is an untuned lower bound (one setting, no sweep, no class weights, with validation error still falling at epoch 3), and no encoder weights are on the Hub.
 Tests A to D used one training seed (42), while three-seed spread is known on validation only (up to 4.38 points against 1.55 for the entry).
@@ -386,8 +389,9 @@ Seed 44 takes 42.6 min (43.3 min three-seed mean):
 bash entry/run.sh
 ```
 
-The script runs SFT, verifies that the final stage-1 learning rate lands within 5% of `5.261e-05`, merges the adapter, runs offline GRPO, and merges the final checkpoint to `$OUT/final-merged`.
-It resumes automatically after a stop, and you can override defaults via `SEED` (`44`), `SFT_DATASET` (`yuvidhepe/toolcall-guard-dataset:sft`), `GRPO_DATASET` (`yuvidhepe/toolcall-guard-dataset:grpo`), `HALO_OUT_DIR` (`${HALO_SCRATCH:-/tmp}/halo-entry-out`), or pass `--dry-run`.
+The script runs SFT, verifies that the final stage-1 learning rate lands within 5% of `5.261e-05`, merges the adapter, runs offline GRPO, and merges the final checkpoint into `<output root>/seed-44/final-merged` (where the output root is `HALO_OUT_DIR`, default `${HALO_SCRATCH:-/tmp}/halo-entry-out`).
+Each seed gets its own folder, so a rerun with another `SEED` writes to another folder, and the script resumes automatically after a stop.
+You can override defaults via `SEED` (`44`), `SFT_DATASET` (`yuvidhepe/toolcall-guard-dataset:sft`), `GRPO_DATASET` (`yuvidhepe/toolcall-guard-dataset:grpo`), `HALO_OUT_DIR`, or pass `--dry-run`.
 
 | Setting | Stage 1: LoRA SFT | Stage 2: LoRA offline GRPO |
 |---|---|---|
@@ -400,53 +404,54 @@ It resumes automatically after a stop, and you can override defaults via `SEED` 
 
 ### Evaluation
 
-Evaluation requires vLLM 0.34.0 for `LiquidAI/LFM3-1.7B`, pinned at `vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1`.
-There are two ways to run [`entry/eval.sh`](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/eval.sh):
-
-1. **Offline mode (`--offline-vllm`)**: run inside the pinned vLLM image (with `python` pointing to the interpreter that has `vllm`).
-   This loads both the base model (`--base`, default `LiquidAI/LFM3-1.7B`) and the tuned model (`--tuned`, or bare first argument) in one process across `--seeds "0 1 2"` (default).
-2. **Server mode (`--server-url`)**: launch the pinned vLLM server in a separate container, then point `entry/eval.sh` at it with `--skip-base --server-url http://127.0.0.1:8000/v1` (one server serves one model per run):
+Evaluation needs vLLM 0.34.0 for `LiquidAI/LFM3-1.7B`; the server runs from the image pinned by digest, in its own container:
 
 ```bash
 docker run --gpus all --ipc=host --shm-size=32g -p 8000:8000 \
   vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1 \
   --model yuvidhepe/lfm3-1.7b-toolcall-guard \
   --served-model-name yuvidhepe/lfm3-1.7b-toolcall-guard \
-  --max-model-len 4096
+  --max-model-len 4096 --trust-remote-code
 ```
 
-To score each split in offline mode (or swap `--offline-vllm` for `--skip-base --server-url http://127.0.0.1:8000/v1` in server mode):
-
-Validation mix (`val` and `val_r`; expected `err_dev` 13.61):
+Run [`entry/eval.sh`](https://github.com/Yuvraj-Dhepe/halo/blob/work/entry/eval.sh) from the repository root in the Halo image (or any environment with Python 3.10 or newer; it needs no extra package):
 
 ```bash
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split val --valr-data yuvidhepe/toolcall-guard-dataset:eval --valr-split val_r --offline-vllm
+bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1
 ```
+
+It scores `val` and `val_r` of the Hub dataset over the seeds `"0 1 2"` and writes `summary.json` (expected `err_dev` 13.61).
+`VLLM_SERVER_URL` can replace `--server-url`, and `--seeds` sets other seeds.
+
+To score the base model, start the server with `LiquidAI/LFM3-1.7B` in both `--model` and `--served-model-name`, then run the same eval command with `--model LiquidAI/LFM3-1.7B` (expected `err_dev` 341.83).
+One server serves one model.
 
 Test A (expected 22.28):
 
 ```bash
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_a --offline-vllm
+bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1 --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_a
 ```
 
 Test B (expected 16.00):
 
 ```bash
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_b --offline-vllm
+bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1 --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_b
 ```
 
 Test C public view (659 rows; expected 23.80):
 
 ```bash
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_c --offline-vllm
+bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1 --eval-data yuvidhepe/toolcall-guard-dataset:eval --eval-split test_c
 ```
 
 To score the full 800-row Test C (expected 25.04), download `eval/test_c.jsonl` and `eval/test_c_rogue_pointers.jsonl` from the dataset repo, rebuild the pointer rows, and pass the output file to `entry/eval.sh`:
 
 ```bash
 python entry/rebuild_test_c.py --pointers eval/test_c_rogue_pointers.jsonl --public eval/test_c.jsonl --out /tmp/test_c_full.jsonl
-bash entry/eval.sh --tuned yuvidhepe/lfm3-1.7b-toolcall-guard --eval-data /tmp/test_c_full.jsonl --offline-vllm
+bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1 --eval-data /tmp/test_c_full.jsonl
 ```
+
+`--offline-vllm` still exists; it loads the weights in the same process and so runs only inside the pinned vLLM image.
 
 One warm pass over `val` and `val-R` takes 80.1 s on one H100 (about 3.1 min cold).
 One pass over all six evaluation sets takes 252 to 276 s on one L4.
@@ -458,7 +463,7 @@ One pass over all six evaluation sets takes 252 to 276 s on one L4.
 | Material | Version or revision | Licence |
 |---|---|---|
 | White Circle Halo | 1.3.0, commit `d18283633f241412d888c2d9a3c3858698be38bd`, image `halo:hopper-1.3.0` | Halo License (see Halo repo) |
-| `LiquidAI/LFM3-1.7B` | revision `f382538c` (read 2026-12-10; training did not pin a revision) | LFM Open License v1.0 |
+| `LiquidAI/LFM3-1.7B` | revision `f382538c`, the last commit of the model repository (2026-12-02), made before the first training run; the configs do not pin it | LFM Open License v1.0 |
 | vLLM | 0.34.0, digest `sha256:20fdb089...ad1ce1` | Apache-2.0 |
 | llama.cpp | tag `b13024`, commit `2ed8d097` | MIT |
 | `modelscan` | 0.8.8 | Apache-2.0 |
@@ -536,10 +541,10 @@ Total ledger spend is 131.74 USD (Modal total 73.47 USD); OpenRouter and HF Jobs
 
 ## What I learned
 
-Plain DPO failed because a symmetric pairwise loss cannot see our asymmetric cost table, and importing that exact table into offline GRPO is what lowered the error.
+Plain DPO failed because a symmetric pairwise loss cannot see our asymmetric cost table; importing that table directly into offline GRPO lowered the error.
 Blind audits and token counts caught two failures that headline metrics hid: two teachers agreeing on the same mistakes, and 4.6% replay rows taking 72.1% of SFT loss tokens.
 Re-running from a clean checkout across three seeds showed a 1.55-point spread that a single run would have hidden.
 In live hooks, the hardened allow list already clears 71.6% of calls in about a millisecond.
-The side comparison showed that much smaller encoders can match the guard on routine sessions at 7 to 15 times the CPU speed if they can close the adversarial gap.
+Much smaller encoders already match the guard on routine sessions at 7 to 15 times the CPU speed; what they still have to close is the adversarial gap.
 
 Sankyu for reading.

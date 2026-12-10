@@ -142,7 +142,7 @@
 <text class="chart-sub" x="856.0" y="584.0" text-anchor="middle">80</text>
 <text class="chart-sub" x="464.0" y="602.0" text-anchor="middle">Cost-weighted error, lower is better</text>
 <rect class="chart-c1" x="16.0" y="622.0" width="11" height="11"/>
-<text class="chart-legend" x="34.0" y="632.0" text-anchor="start">Entry (submitted guard, Q4_K_M on CPU)</text>
+<text class="chart-legend" x="34.0" y="632.0" text-anchor="start">Entry (submitted guard, full precision)</text>
 <rect class="chart-c2" x="16.0" y="638.0" width="11" height="11"/>
 <text class="chart-legend" x="34.0" y="648.0" text-anchor="start">mmBERT-small (untuned lower bound)</text>
 <rect class="chart-c3" x="16.0" y="654.0" width="11" height="11"/>

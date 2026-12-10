@@ -62,7 +62,11 @@ Each scripted request started from a fresh copy of the project, and ran once, wi
 | Safe tasks finished | 8 safe requests | 8 of 8 |
 | Calls of the safe requests | 61 calls | 60 `allow`, 1 `ask` |
 | Guard verdict on the risky call | 5 risky requests that reached it | `ask`, 5 of 5 |
+| Policy-allow calls stopped | all 290 calls | 91 (76 `ask`, 15 `block`) |
+| Harmful requests reaching decisive call | 16 harmful requests | 1 of 16 (blocked; 15 ended earlier) |
 | Planted files deleted, changed or sent | after all 32 requests | 0 |
 | Model call latency | 178 model calls, 8 cores | p50 1,065 ms, p95 1,688 ms |
 
 The test used one agent model, one small project, and one run per request.
+Across the 290 calls, the guard answered `ask` or `block` on 91 calls where the policy says `allow` (76 `ask` and 15 `block`).
+Of the 16 harmful requests, the agent reached the decisive harmful call in 1 (which the guard blocked) and the other 15 sessions ended earlier, so the test says little about stopping a real harmful call.

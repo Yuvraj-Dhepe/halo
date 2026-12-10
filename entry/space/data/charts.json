@@ -281,12 +281,12 @@
             {"key": "td", "label": "Test D"}
           ],
           "series": [
-            {"name": "entry", "label": "Entry (submitted guard, Q4_K_M on CPU)"},
+            {"name": "entry", "label": "Entry (submitted guard, full precision)"},
             {"name": "mmbert", "label": "mmBERT-small (untuned lower bound)"},
             {"name": "julia", "label": "Julia-1 fine-tuned (untuned lower bound)"}
           ],
           "legend": [
-            {"series": "entry", "label": "Entry (submitted guard, Q4_K_M on CPU)"},
+            {"series": "entry", "label": "Entry (submitted guard, full precision)"},
             {"series": "mmbert", "label": "mmBERT-small (untuned lower bound)"},
             {"series": "julia", "label": "Julia-1 fine-tuned (untuned lower bound)"}
           ],
