@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# End-to-end training runner for the ft-hf tool-call safety guard entry (the T71 + T71b recipe):
-#   Stage 1: LoRA SFT (465 steps at T71's exact LR path) -> merge adapter
+# End-to-end training runner for the ft-hf tool-call safety guard entry (the reference SFT + GRPO recipe):
+#   Stage 1: LoRA SFT (465 steps at the reference learning-rate path) -> merge adapter
 #   Stage 2: LoRA offline GRPO (1 epoch on the 1,616 groups) -> merge final adapter
 # Run inside the Halo image from the repository root:
 #   bash entry/run.sh [--dry-run]
 # Datasets default to the public Hub repo; set SFT_DATASET / GRPO_DATASET to point elsewhere.
 # All outputs stay outside the repository tree and logging is off (--report_to=none).
-# Re-running after a host stop resumes: a stage whose merge landed is skipped, and a stage whose training was killed
-# resumes from its newest `checkpoint-*` (the configs save every 46 SFT / 20 GRPO steps with optimizer and scheduler
-# state). A rerun after `success` is therefore a no-op that keeps the earlier merged model.
+# Each seed has its own folder `seed-<SEED>` under the output root, so a rerun with another seed never reuses the
+# model a previous seed left behind.
+# Re-running after a host stop resumes inside one seed: a stage whose merge landed is skipped, and a stage whose
+# training was killed resumes from its newest `checkpoint-*` (the configs save every 46 SFT / 20 GRPO steps with
+# optimizer and scheduler state). A rerun after `success` is a no-op that keeps the earlier merged model.
 set -euo pipefail
 
 DRY_RUN=0
@@ -18,19 +20,20 @@ fi
 
 ENTRY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${ENTRY_DIR}/.." && pwd)"
-OUT_DIR="${HALO_OUT_DIR:-${HALO_SCRATCH:-/tmp}/halo-entry-out}"
-# The submitted model is `SEED=44`: the clean-checkout run this entry reproduces the numbers of (T79). T76 and T79
-# passed 42/43/44 explicitly; 44 is the Gate G8 pick, so a plain `bash entry/run.sh` rebuilds it.
+# The submitted model is `SEED=44`: the clean-checkout run this entry reproduces the numbers of. Seeds 42, 43 and 44
+# were all run; 44 is the seed picked on the validation sets, so a plain `bash entry/run.sh` rebuilds it.
 SEED="${SEED:-44}"
+OUT_DIR="${HALO_OUT_DIR:-${HALO_SCRATCH:-/tmp}/halo-entry-out}/seed-${SEED}"
 DEFAULT_SFT_DATASET="yuvidhepe/toolcall-guard-dataset:sft"
 DEFAULT_GRPO_DATASET="yuvidhepe/toolcall-guard-dataset:grpo"
 SFT_DATASET="${SFT_DATASET:-${DEFAULT_SFT_DATASET}}"
 GRPO_DATASET="${GRPO_DATASET:-${DEFAULT_GRPO_DATASET}}"
 SFT_CONFIG="${OUT_DIR}/lfm3-sft-lora.yaml"
 GRPO_CONFIG="${OUT_DIR}/lfm3-grpo-lora.yaml"
-# T71's learning rate at its 465-step checkpoint (epoch 1.0): the 930-step cosine with 28 warmup steps at step 464,
-# which is the value `sft/point4-e1/train.log` prints for step 465 (its log runs one step behind the scheduler).
-T71_LR_AT_465="5.261e-05"
+# The reference SFT run's learning rate at its 465-step checkpoint (epoch 1.0): the 930-step cosine with 28 warmup
+# steps at step 464, which is the value the reference run's train.log prints for step 465 (that log runs one step
+# behind the scheduler).
+REF_LR_AT_465="5.261e-05"
 LR_TOLERANCE="0.05"
 
 run() {
@@ -82,19 +85,21 @@ latest_resumable_checkpoint() {
   printf '%s' "${latest}"
 }
 
-# The last logged learning rate must sit on T71's cosine, not at 0: `lr_scheduler_kwargs.num_cycles` is what makes
-# `max_steps: 465` keep T71's period, and a Halo/transformers build that ignored it would decay to 0 and still exit 0.
-check_t71_schedule() {
+# The last logged learning rate must sit on the reference cosine, not at 0: `lr_scheduler_kwargs.num_cycles` is what
+# makes `max_steps: 465` keep the reference period, and a Halo/transformers build that ignored it would decay to 0 and
+# still exit 0.
+check_lr_schedule() {
   local log="${OUT_DIR}/sft/log/run.log" last
   [[ -f "${log}" ]] || { echo "warning: no ${log}; skipping the learning-rate check" >&2; return 0; }
   last="$(grep -o "'learning_rate': '[0-9.eE+-]*'" "${log}" | tail -1 | tr -d "'" | awk '{print $2}')"
   [[ -n "${last}" ]] || { echo "warning: ${log} holds no learning_rate line; skipping the check" >&2; return 0; }
-  if ! awk -v got="${last}" -v want="${T71_LR_AT_465}" -v tol="${LR_TOLERANCE}" \
+  if ! awk -v got="${last}" -v want="${REF_LR_AT_465}" -v tol="${LR_TOLERANCE}" \
     'BEGIN { exit !(got >= want * (1 - tol) && got <= want * (1 + tol)) }'; then
-    die "stage 1 ended at learning_rate ${last}, not T71's ${T71_LR_AT_465} (+/- ${LR_TOLERANCE}): the cosine hit 0, so
-       lr_scheduler_kwargs (num_cycles) was not applied. Check the Halo/transformers version before trusting the adapter."
+    die "stage 1 ended at learning_rate ${last}, not the reference ${REF_LR_AT_465} (+/- ${LR_TOLERANCE}): the cosine
+       hit 0, so lr_scheduler_kwargs (num_cycles) was not applied. Check the Halo/transformers version before trusting
+       the adapter."
   fi
-  echo "stage 1 learning-rate check: ${last} at the last step (T71: ${T71_LR_AT_465})"
+  echo "stage 1 learning-rate check: ${last} at the last step (reference: ${REF_LR_AT_465})"
 }
 
 cd "${REPO_ROOT}"
@@ -110,7 +115,7 @@ else
   sed "s|${DEFAULT_GRPO_DATASET}|${GRPO_DATASET}|g" entry/configs/lfm3-grpo-lora.yaml > "${GRPO_CONFIG}"
 fi
 
-# Stage 1: LoRA SFT (T71 recipe: 465 steps on T71's LR period), then merge the adapter.
+# Stage 1: LoRA SFT (reference recipe: 465 steps on the reference learning-rate period), then merge the adapter.
 if [[ -f "${OUT_DIR}/sft-merged/config.json" ]]; then
   echo "skipping completed stage 1: ${OUT_DIR}/sft-merged/config.json exists"
 else
@@ -125,7 +130,7 @@ else
   fi
   run "${SFT_ARGS[@]}"
   if [[ "${DRY_RUN}" -eq 0 ]]; then
-    check_t71_schedule
+    check_lr_schedule
   fi
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     printf 'SFT_ADAPTER="$(resolve_adapter_dir %s)"  # %s or its newest checkpoint-* that holds adapter_config.json\n' \
@@ -141,7 +146,7 @@ else
   fi
 fi
 
-# Stage 2: LoRA offline GRPO (T71b `p4-grpo-5e-6`) from the merged SFT checkpoint, then merge.
+# Stage 2: LoRA offline GRPO (the reference GRPO run) from the merged SFT checkpoint, then merge.
 if [[ -f "${OUT_DIR}/final-merged/config.json" ]]; then
   echo "skipping completed stage 2: ${OUT_DIR}/final-merged/config.json exists"
 else

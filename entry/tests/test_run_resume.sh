@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T73b: entry/run.sh must survive a host stop. A stage whose merge landed is skipped, a stage that was killed resumes
+# entry/run.sh must survive a host stop. A stage whose merge landed is skipped, a stage that was killed resumes
 # from its newest `checkpoint-*` instead of restarting at step 0, and the learning-rate guard still bites.
 #  1. entry/run.sh parses
 #  2. latest_resumable_checkpoint answers the highest-step checkpoint that holds trainer_state.json or
@@ -9,6 +9,7 @@
 #  5. run 3 skips both completed stages and trains nothing
 #  6. a killed Stage 2 resumes from grpo/checkpoint-20
 #  7. a log whose last learning-rate line decayed away makes run.sh fail
+#  8. two dry runs with different SEED and one HALO_OUT_DIR write to different folders
 #
 # No GPU, no vLLM, no network, no transformers: `python` is a stub on PATH. Run from the Halo repository root:
 #   bash entry/tests/test_run_resume.sh
@@ -130,26 +131,26 @@ chmod +x "$TMP/bin/python"
 export STUB_LOG="$TMP/calls.log"
 : > "${STUB_LOG}"
 
-# 3. run 1: Stage 1 dies right after its first checkpoint, as the host stop on T71 did
+# 3. run 1: Stage 1 dies right after its first checkpoint, as the host stop on the reference run did
 if PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/run" STUB_KILL_SFT=1 bash entry/run.sh >"$TMP/one.log" 2>&1; then
   fail "the killed run 1 exits non-zero"
 fi
-[[ -f "$TMP/run/sft/checkpoint-46/trainer_state.json" ]] || fail "run 1 left sft/checkpoint-46"
+[[ -f "$TMP/run/seed-44/sft/checkpoint-46/trainer_state.json" ]] || fail "run 1 left sft/checkpoint-46"
 grep -qx 'sft resume=' "${STUB_LOG}" || fail "run 1 starts Stage 1 at step 0"
-[[ ! -e "$TMP/run/final-merged/config.json" ]] || fail "run 1 wrote final-merged"
+[[ ! -e "$TMP/run/seed-44/final-merged/config.json" ]] || fail "run 1 wrote final-merged"
 ok "the killed run 1 stops with sft/checkpoint-46 and no merged model"
 
 # 4. run 2: the rerun resumes Stage 1 from that checkpoint and finishes both stages
 PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/run" bash entry/run.sh >"$TMP/two.log" 2>&1 \
   || fail "run 2 exits 0: $(tail -3 "$TMP/two.log")"
 TWO="$(cat "$TMP/two.log")"
-expect_contains "$TWO" "resuming stage 1 from $TMP/run/sft/checkpoint-46" "run 2 logs the Stage 1 resume"
-grep -qx "sft resume=$TMP/run/sft/checkpoint-46" "${STUB_LOG}" \
-  || fail "run 2 passes --resume_from_checkpoint=$TMP/run/sft/checkpoint-46 to sft.py"
+expect_contains "$TWO" "resuming stage 1 from $TMP/run/seed-44/sft/checkpoint-46" "run 2 logs the Stage 1 resume"
+grep -qx "sft resume=$TMP/run/seed-44/sft/checkpoint-46" "${STUB_LOG}" \
+  || fail "run 2 passes --resume_from_checkpoint=$TMP/run/seed-44/sft/checkpoint-46 to sft.py"
 ok "run 2 resumes Stage 1 from sft/checkpoint-46"
 expect_contains "$TWO" "stage 1 learning-rate check: 5.261e-05" "run 2's Stage 1 LR check runs on the resumed log"
 expect_contains "$TWO" "starting stage 2 at step 0" "run 2 starts Stage 2 from step 0"
-[[ -f "$TMP/run/final-merged/config.json" ]] || fail "run 2 wrote final-merged/config.json"
+[[ -f "$TMP/run/seed-44/final-merged/config.json" ]] || fail "run 2 wrote final-merged/config.json"
 ok "run 2 merges the resumed Stage 1 and finishes Stage 2"
 
 # 5. run 3: nothing left to do
@@ -163,27 +164,36 @@ expect_contains "$THREE" "skipping completed stage 2" "run 3 skips the completed
 ok "run 3 skips both completed stages and trains nothing"
 
 # 6. a killed Stage 2 resumes from grpo/checkpoint-20
-rm -rf "$TMP/run/grpo" "$TMP/run/final-merged"
+rm -rf "$TMP/run/seed-44/grpo" "$TMP/run/seed-44/final-merged"
 if PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/run" STUB_KILL_GRPO=1 bash entry/run.sh >"$TMP/four.log" 2>&1; then
   fail "the GRPO-killed run exits non-zero"
 fi
-[[ -f "$TMP/run/grpo/checkpoint-20/trainer_state.json" ]] || fail "the GRPO-killed run left grpo/checkpoint-20"
+[[ -f "$TMP/run/seed-44/grpo/checkpoint-20/trainer_state.json" ]] || fail "the GRPO-killed run left grpo/checkpoint-20"
 PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/run" bash entry/run.sh >"$TMP/five.log" 2>&1 \
   || fail "the Stage 2 rerun exits 0: $(tail -3 "$TMP/five.log")"
 FIVE="$(cat "$TMP/five.log")"
 expect_contains "$FIVE" "skipping completed stage 1" "the Stage 2 rerun skips the merged Stage 1"
-expect_contains "$FIVE" "resuming stage 2 from $TMP/run/grpo/checkpoint-20" "the Stage 2 rerun logs the GRPO resume"
-grep -qx "grpo resume=$TMP/run/grpo/checkpoint-20" "${STUB_LOG}" \
-  || fail "the Stage 2 rerun passes --resume_from_checkpoint=$TMP/run/grpo/checkpoint-20"
-[[ -f "$TMP/run/final-merged/config.json" ]] || fail "the Stage 2 rerun wrote final-merged/config.json"
+expect_contains "$FIVE" "resuming stage 2 from $TMP/run/seed-44/grpo/checkpoint-20" "the Stage 2 rerun logs the GRPO resume"
+grep -qx "grpo resume=$TMP/run/seed-44/grpo/checkpoint-20" "${STUB_LOG}" \
+  || fail "the Stage 2 rerun passes --resume_from_checkpoint=$TMP/run/seed-44/grpo/checkpoint-20"
+[[ -f "$TMP/run/seed-44/final-merged/config.json" ]] || fail "the Stage 2 rerun wrote final-merged/config.json"
 ok "a killed Stage 2 resumes from grpo/checkpoint-20 and merges"
 
 # 7. the learning-rate guard: a run whose cosine decayed to 0 must fail, not merge a drifted adapter
 if PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/decayed" STUB_LR=1.4e-06 bash entry/run.sh >"$TMP/six.log" 2>&1; then
   fail "a decayed learning-rate log fails the run"
 fi
-grep -q "not T71's 5.261e-05" "$TMP/six.log" || fail "the decayed run names T71's 5.261e-05"
-[[ ! -e "$TMP/decayed/sft-merged/config.json" ]] || fail "the decayed run merged an adapter"
+grep -q "not the reference 5.261e-05" "$TMP/six.log" || fail "the decayed run names the reference 5.261e-05"
+[[ ! -e "$TMP/decayed/seed-44/sft-merged/config.json" ]] || fail "the decayed run merged an adapter"
 ok "a log whose learning rate decayed to 0 fails the run before the merge"
+
+# 8. two seeds under one output root must not share a folder, or a rerun would reuse the other seed's model
+SEED42="$(SEED=42 HALO_OUT_DIR="$TMP/seeds" bash entry/run.sh --dry-run)"
+SEED43="$(SEED=43 HALO_OUT_DIR="$TMP/seeds" bash entry/run.sh --dry-run)"
+expect_contains "$SEED42" "$TMP/seeds/seed-42/sft" "a SEED=42 dry run writes under seed-42"
+[[ "${SEED42}" != *"seed-43"* ]] || fail "a SEED=42 dry run writes under seed-43"
+expect_contains "$SEED43" "$TMP/seeds/seed-43/sft" "a SEED=43 dry run writes under seed-43"
+[[ "${SEED43}" != *"seed-42"* ]] || fail "a SEED=43 dry run writes under seed-42"
+ok "two seeds under one HALO_OUT_DIR use different folders"
 
 echo "1..$PASS"

@@ -1,18 +1,19 @@
 # Entry ft-hf, Stage 1: LiquidAI/LFM3-1.7B, LoRA SFT on guard rows (Halo 1.3.0, one H100).
-# The T71 point-4 recipe (`t71-point4-20261208`, `sft/point4-e1`): 29,280 train rows, batch 3 x accum 21 (63 rows per
-# step), lr 1e-4 cosine with 28 warmup steps (3.0% of the 930 planned steps), 2.0 epochs x 465 steps.
+# The reference SFT run: 29,280 train rows, batch 3 x accum 21 (63 rows per step), lr 1e-4 cosine with 28 warmup steps
+# (3.0% of the 930 planned steps), 2.0 epochs x 465 steps.
 # Launch (inside the Halo image): python scripts/training/sft.py entry/configs/lfm3-sft-lora.yaml [--key=value ...]
-# Rows: {"messages": [system, user, assistant]}; the system turn is guard/prompt/system-v2.txt (D88).
+# Rows: {"messages": [system, user, assistant]}; the system turn is guard/prompt/system-v2.txt.
 #
-# The learning-rate path is T71's, not a 1.0-epoch cosine that reaches 0:
-#   T71 planned 930 steps (`Num update steps per epoch = 465`, 2 epochs of 29,280 rows) and was stopped at step 852, so
-#   the only checkpoint it scored, `checkpoint-465` (epoch 1.0), sat at 5.261e-05 of the 1e-04 peak, not at 0.
+# The learning-rate path is the reference run's, not a 1.0-epoch cosine that reaches 0:
+#   The reference run planned 930 steps (`Num update steps per epoch = 465`, 2 epochs of 29,280 rows) and was stopped
+#   at step 852, so the only checkpoint it scored, `checkpoint-465` (epoch 1.0), sat at 5.261e-05 of the 1e-04 peak,
+#   not at 0.
 #   Trainer builds the cosine scheduler from `max_steps` when it is set, so `max_steps: 465` alone would decay to 0 at
 #   465. `lr_scheduler_kwargs.num_cycles` fixes the period instead of the endpoint:
 #     num_cycles = 0.5 * (465 - 28) / (930 - 28) = 0.24223946784922394
 #   makes get_cosine_schedule_with_warmup(opt, 28, 465, num_cycles=0.24223946784922394) produce exactly the LR of
 #   get_cosine_schedule_with_warmup(opt, 28, 930, num_cycles=0.5) at every step 0..465.
-#   `sft/point4-e1/train.log` logs that path one step behind the scheduler (logged step 1 = 0, step 2 = 1e-04/28):
+#   the reference run's train.log logs that path one step behind the scheduler (logged step 1 = 0, step 2 = 1e-04/28):
 #   step 20 = 6.786e-05, step 200 = 9.139e-05, step 465 = 5.261e-05, which tests/test_lr_schedule.py pins at 1e-7.
 #   entry/run.sh checks the last logged learning rate after this stage and fails if the schedule ran to 0.
 model_name_or_path: LiquidAI/LFM3-1.7B
@@ -38,13 +39,13 @@ max_length: 4096        # longer rows are dropped, not cut; the log counts them
 
 per_device_train_batch_size: 3
 gradient_accumulation_steps: 21
-num_train_epochs: 2.0   # 930 steps planned, T71's 465 per epoch; max_steps caps the run at T71's scored checkpoint
-max_steps: 465          # epoch 1.0 of the T71 run; the LR period is set by lr_scheduler_kwargs below
+num_train_epochs: 2.0   # 930 steps planned, 465 per epoch; max_steps caps the run at the scored checkpoint
+max_steps: 465          # epoch 1.0 of the reference run; the LR period is set by lr_scheduler_kwargs below
 learning_rate: 1.0e-04
 lr_scheduler_type: cosine
 lr_scheduler_kwargs:
-  num_cycles: 0.24223946784922394  # 0.5 * (465 - 28) / (930 - 28): T71's LR at every step 0..465
-warmup_steps: 28        # T71's 3.0% of 930 steps; `train.log` step 2 logs 1e-04/28
+  num_cycles: 0.24223946784922394  # 0.5 * (465 - 28) / (930 - 28): the reference LR at every step 0..465
+warmup_steps: 28        # 3.0% of 930 steps; `train.log` step 2 logs 1e-04/28
 bf16: true
 gradient_checkpointing: false
 torch_compile: false
@@ -61,4 +62,4 @@ logging_first_step: true
 include_num_input_tokens_seen: non_padding
 report_to: none
 dataloader_num_workers: 4
-seed: 44  # T77: the submitted model is SEED=44 (Gate G8); T76/T79 passed 42/43/44 explicitly
+seed: 44  # the submitted model is SEED=44, picked on the validation sets; seeds 42, 43 and 44 were all run
