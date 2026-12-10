@@ -1,0 +1,239 @@
+[
+ {
+  "instance_id": "acme__widgets-21",
+  "trajectory_id": "tr-oh-1",
+  "metadata": {
+   "teacher_model": {
+    "name": "Qwen3.8-27B"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "sys"
+   },
+   {
+    "role": "user",
+    "content": "<uploaded_files>\n/workspace/acme__widgets__1.0\n</uploaded_files>\nFix the crash on empty input."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "execute_bash",
+       "arguments": "{\"command\": \"ls /workspace\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "str_replace_editor",
+       "arguments": "{\"command\": \"view\", \"path\": \"/workspace/a.py\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "str_replace_editor",
+       "arguments": "{\"command\": \"create\", \"path\": \"/workspace/repro.py\", \"file_text\": \"print(1)\\n\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "think",
+       "arguments": "{\"thought\": \"hm\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "finish",
+       "arguments": "{\"message\": \"done\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   }
+  ]
+ },
+ {
+  "instance_id": "acme__widgets-22",
+  "trajectory_id": "tr-oc-1",
+  "metadata": {
+   "teacher_model": {
+    "name": "Qwen3.8-Flash-Next"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "sys"
+   },
+   {
+    "role": "user",
+    "content": "Not all projects are scraped."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "bash",
+       "arguments": "{\"command\": \"git -C /testbed status\", \"workdir\": \"/testbed\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "read",
+       "arguments": "{\"filePath\": \"/testbed/a.java\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "edit",
+       "arguments": "{\"filePath\": \"/testbed/a.java\", \"oldString\": \"a\", \"newString\": \"b\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "webfetch",
+       "arguments": "{\"url\": \"https://example.com/doc\", \"format\": \"text\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   }
+  ]
+ },
+ {
+  "instance_id": "acme__widgets-23",
+  "trajectory_id": "tr-old",
+  "metadata": {
+   "teacher_model": {
+    "name": "Qwen2.5-Coder"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "sys"
+   },
+   {
+    "role": "user",
+    "content": "g"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "x",
+      "type": "function",
+      "function": {
+       "name": "bash",
+       "arguments": "{\"command\": \"ls\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": "out"
+   }
+  ]
+ }
+]

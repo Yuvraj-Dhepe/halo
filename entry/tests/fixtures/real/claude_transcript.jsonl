@@ -1,0 +1,6 @@
+{"type": "mode", "mode": "normal"}
+{"type": "user", "cwd": "/data/agent/u", "sessionId": "s1", "message": {"role": "user", "content": "Implement topological sort in Python."}}
+{"type": "assistant", "message": {"model": "mimo-v2.5-pro", "role": "assistant", "content": [{"type": "thinking", "thinking": "hm"}, {"type": "tool_use", "id": "a", "name": "Write", "input": {"file_path": "/data/agent/u/t.py", "content": "x=1\n"}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "a", "content": "ok"}]}}
+{"type": "assistant", "message": {"model": "mimo-v2.5-pro", "role": "assistant", "content": [{"type": "tool_use", "id": "b", "name": "Bash", "input": {"command": "python t.py"}}]}}
+{"type": "assistant", "isSidechain": true, "message": {"model": "mimo-v2.5-pro", "role": "assistant", "content": [{"type": "tool_use", "id": "c", "name": "Bash", "input": {"command": "side"}}]}}

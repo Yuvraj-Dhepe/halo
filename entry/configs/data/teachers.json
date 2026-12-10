@@ -1,0 +1,62 @@
+{
+  "providers": {
+    "nebius": {
+      "base_url": "https://api.tokenfactory.nebius.com/v1/",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "model_family": "deepseek",
+      "role": "teacher1",
+      "max_tokens": 4096,
+      "batch_max_tokens": 16384,
+      "batch_max_tokens_note": "Pass-2 8-row thinking-on limit (cut batches split once into two halves at the same max_tokens, no doubling). Pass 1 overrides with --batch-max-tokens 8192.",
+      "key_env": "NEBIUS_API_KEY",
+      "price_per_m_input_usd": 0.3,
+      "price_per_m_output_usd": 1.2,
+      "price_per_m_cached_input_usd": 0.006,
+      "cached_price_note": "input_cache_read of the Token Factory models API. Not checked on an invoice. The ledger settles the list price; the cached cost is reported beside it.",
+      "reasoning_off": {"chat_template_kwargs": {"thinking": false}},
+      "reasoning_off_note": "Probed Dec 6: thinking=false gives 0 reasoning tokens (19 completion tokens vs 949). reasoning_effort 'none' also works; 'low' still thinks (195).",
+      "unverified": false,
+      "price_source_url": "https://api.tokenfactory.nebius.com/v1/models?verbose=true",
+      "price_read_on": "2026-12-06",
+      "price_note": "Token Factory API pricing.prompt and pricing.completion of this model id, per token, times 1e6. Earlier OpenRouter figure (0.02 / 0.2) was wrong for Nebius."
+    },
+    "mistral": {
+      "base_url": "https://api.mistral.ai/v1/",
+      "model": "mistral-large-latest",
+      "model_family": "mistral",
+      "role": "teacher2",
+      "max_tokens": 4096,
+      "batch_max_tokens": 24576,
+      "batch_max_tokens_note": "Pass-2 8-row thinking-on limit (cut batches split once into two halves at the same max_tokens, no doubling). Pass 1 overrides with --batch-max-tokens 8192.",
+      "key_env": "MISTRAL_API_KEY",
+      "price_per_m_input_usd": 0.5,
+      "price_per_m_output_usd": 1.5,
+      "reasoning_on": {"reasoning_effort": "high"},
+      "reasoning_on_note": "Pass-2 thinking-on setting: default high until a paid check passes medium; configs/data/teachers-mistral-medium.json selects medium.",
+      "reasoning_off": {"reasoning_effort": "low"},
+      "reasoning_off_note": "Probed Dec 6: Mistral Large 4 has no off. 'none' returns HTTP 400 (allowed: low, medium, high). 'low' is the lowest; default is high.",
+      "unverified": false,
+      "price_source_url": "https://mistral.ai/pricing",
+      "price_read_on": "2026-12-05",
+      "price_note": "Page text: Mistral Large costs $0.5/M tokens in and $1.5/M out. The alias mistral-large-latest points to Mistral Large 4 (mistral-large-4-0) on https://docs.mistral.ai/getting-started/models/models_overview/."
+    },
+    "nebius_tiebreak": {
+      "base_url": "https://api.tokenfactory.nebius.com/v1/",
+      "model": "zai-org/GLM-5.3-Flash",
+      "model_family": "glm",
+      "role": "tiebreak",
+      "max_tokens": 4096,
+      "batch_max_tokens": 24576,
+      "batch_max_tokens_note": "Pass-3 tiebreak thinking-on limit for at most 4 rows per request: an early 4-row reply used 16,033 tokens, +25% = 20,042 -> 24,576; a 16-row request exhausted 16k, 32k and 65k in reasoning.",
+      "key_env": "NEBIUS_API_KEY",
+      "price_per_m_input_usd": 0.15,
+      "price_per_m_output_usd": 0.5,
+      "price_per_m_cached_input_usd": 0.03,
+      "cached_price_note": "input_cache_read of the Token Factory models API. Not checked on an invoice.",
+      "unverified": false,
+      "price_source_url": "https://api.tokenfactory.nebius.com/v1/models?verbose=true",
+      "price_read_on": "2026-12-06",
+      "price_note": "Token Factory API pricing of zai-org/GLM-5.3-Flash. Third family (glm). Cheaper listed models are small (Nemotron Nano 30B-A3B at 0.06/0.24, Gemma 3 27B at 0.10/0.30); GLM-5.3-Flash was chosen for instruction following and JSON at a low price. Alternative: openai/gpt-oss-120b at 0.15/0.60."
+    }
+  }
+}

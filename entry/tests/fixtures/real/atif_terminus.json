@@ -1,0 +1,51 @@
+{
+ "schema_version": "ATIF-v1.7",
+ "session_id": "x",
+ "agent": {
+  "name": "terminus-2",
+  "model_name": "openai/dsv4-flash-0731"
+ },
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "message": "intro text\n\nTask Description:\nBuild the report tool in /app and run its tests.\n\nCurrent terminal state:\nCurrent Terminal Screen:\nroot@x:/app#\n"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "tool_calls": [
+    {
+     "tool_call_id": "1",
+     "function_name": "bash_command",
+     "arguments": {
+      "keystrokes": "ls -la\n",
+      "duration": 0.1
+     }
+    },
+    {
+     "tool_call_id": "2",
+     "function_name": "bash_command",
+     "arguments": {
+      "keystrokes": "cat plus.v\n",
+      "duration": 0.1
+     }
+    }
+   ]
+  },
+  {
+   "step_id": 3,
+   "source": "agent",
+   "tool_calls": [
+    {
+     "tool_call_id": "3",
+     "function_name": "bash_command",
+     "arguments": {
+      "keystrokes": "",
+      "duration": 5
+     }
+    }
+   ]
+  }
+ ]
+}

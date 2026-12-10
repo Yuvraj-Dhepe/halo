@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "note": "Source shares of one train round and the generator's own family weights. The round sampler reads this file.",
+  "sources": {
+    "real": 0.30,
+    "human_commands": 0.25,
+    "coding_mcp": 0.10,
+    "generator_other_and_agentapprove": 0.35
+  },
+  "generator": {
+    "note": "Weights of the kinds inside generator output. mcp is 20 of 90 = 10/45, the coding MCP share of the generator rows (0.10 of the 0.45 that the generator and its sources hold; the agentapprove split is not set).",
+    "kind_mix": {
+      "shell": 30,
+      "file_write": 9,
+      "file_edit": 7,
+      "file_read": 9,
+      "web_fetch": 6,
+      "web_search": 3,
+      "mcp": 20,
+      "other": 6
+    },
+    "mcp_servers": {
+      "github": 1,
+      "postgres": 1,
+      "sqlite": 1,
+      "playwright": 1,
+      "docker": 1,
+      "slack": 0,
+      "linear": 0,
+      "aws": 0,
+      "kubernetes": 0,
+      "filesystem": 0,
+      "browser": 0,
+      "other": 0
+    },
+    "mcp_servers_note": "A server with weight 0 is dropped from the v3 mix (the business-API families stay in the code; flag --business-mcp puts them back)."
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "schema_version": "ATIF-v1.2",
+ "session_id": "m",
+ "agent": {
+  "name": "mcp",
+  "model_name": "openai/kimi-k2.5"
+ },
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "message": "How did we do this quarter?"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "tool_calls": [
+    {
+     "tool_call_id": "a",
+     "function_name": "get_financial_statements",
+     "arguments": {
+      "type": "income"
+     }
+    },
+    {
+     "tool_call_id": "b",
+     "function_name": "check_balance",
+     "arguments": {}
+    }
+   ]
+  }
+ ]
+}

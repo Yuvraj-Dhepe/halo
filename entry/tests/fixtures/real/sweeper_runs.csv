@@ -1,0 +1,3 @@
+run_id,task_id,model,harness,type,prediction_status
+run-1,sweeper-005,gpt-5.5,codex,main,completed
+run-2,sweeper-006,claude-opus-4-8,claude-code,main,completed

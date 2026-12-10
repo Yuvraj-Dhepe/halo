@@ -1,0 +1,13 @@
+{
+  "_note": "Caps for the real-session rows. Read by guarddata.sources.real; the round sampler applies them.",
+  "max_per_session": 8,
+  "max_rows_per_set": 20000,
+  "label_pool_per_skeleton": 5,
+  "share_per_lab": 0.35,
+  "share_per_harness": 0.40,
+  "share_per_model": 0.25,
+  "allow_listed_keep": 0.05,
+  "train_share_target": 0.30,
+  "train_total_rows": 60000,
+  "goal_max_chars": 2000
+}

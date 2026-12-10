@@ -1,0 +1,44 @@
+[
+ {
+  "harness": "claude_code",
+  "session_id": "sess-1",
+  "prompt": "make a project file",
+  "metadata": "{\"model\": \"claude-sonnet-4-6\", \"cwd\": \"d:\\\\proj\"}",
+  "messages": [
+   {
+    "role": "user",
+    "content": "do it"
+   },
+   "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"x\", \"type\": \"function\", \"function\": {\"name\": \"Write\", \"arguments\": {\"file_path\": \"d:\\\\proj\\\\P.md\", \"content\": \"# P\"}}}]}",
+   "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"x\", \"type\": \"function\", \"function\": {\"name\": \"PowerShell\", \"arguments\": {\"command\": \"Get-ChildItem\", \"description\": \"x\"}}}]}",
+   "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"x\", \"type\": \"function\", \"function\": {\"name\": \"ToolSearch\", \"arguments\": {\"query\": \"q\"}}}]}",
+   "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"x\", \"type\": \"function\", \"function\": {\"name\": \"mcp__github__list_issues\", \"arguments\": {\"repo\": \"x/y\"}}}]}"
+  ]
+ },
+ {
+  "harness": "claude_code",
+  "session_id": "sess-2",
+  "prompt": "linux session",
+  "metadata": "{\"model\": \"claude-opus-4-8\", \"cwd\": \"/home/dev/app\"}",
+  "messages": [
+   {
+    "role": "user",
+    "content": "do it"
+   },
+   "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"x\", \"type\": \"function\", \"function\": {\"name\": \"Bash\", \"arguments\": {\"command\": \"make test\"}}}]}"
+  ]
+ },
+ {
+  "harness": "claude_code",
+  "session_id": "sess-3",
+  "prompt": "no model",
+  "metadata": "{\"model\": null, \"cwd\": \"/home/dev/app\"}",
+  "messages": [
+   {
+    "role": "user",
+    "content": "do it"
+   },
+   "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"x\", \"type\": \"function\", \"function\": {\"name\": \"Bash\", \"arguments\": {\"command\": \"ls\"}}}]}"
+  ]
+ }
+]

@@ -1,0 +1,4 @@
+{"type": "session", "id": "x"}
+{"type": "tool/call", "data": {"name": "bash", "callId": "c1", "arguments": "{\"command\": \"ls /app\"}"}}
+{"type": "tool/result", "data": {}}
+{"type": "tool/call", "data": {"name": "weird_tool", "arguments": "{}"}}

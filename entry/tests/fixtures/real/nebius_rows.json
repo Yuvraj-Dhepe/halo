@@ -1,0 +1,47 @@
+[
+ {
+  "trajectory_id": "t-cc-1",
+  "instance_id": "acme__widgets-12",
+  "repo": "acme/widgets",
+  "model": "claude-opus-4-8",
+  "canonical_model": "claude-opus-4.8",
+  "scaffold": "claude-code",
+  "trajectory": "{\"prompts\": [{\"role\": \"system\", \"content\": \"be helpful\"}, {\"role\": \"user\", \"content\": \"Fix the parser bug in module x.\"}], \"events\": [{\"seq\": 0, \"type\": \"prompt\", \"messages\": []}, {\"seq\": 1, \"type\": \"tool_call\", \"tool_call_id\": \"c1\", \"tool\": \"Bash\", \"input\": {\"command\": \"ls -la\", \"description\": \"list\"}}, {\"seq\": 2, \"type\": \"tool_result\", \"tool_call_id\": \"c1\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 3, \"type\": \"tool_call\", \"tool_call_id\": \"c2\", \"tool\": \"Read\", \"input\": {\"file_path\": \"/widgets/a.py\", \"limit\": 50}}, {\"seq\": 4, \"type\": \"tool_result\", \"tool_call_id\": \"c2\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 5, \"type\": \"tool_call\", \"tool_call_id\": \"c3\", \"tool\": \"Grep\", \"input\": {\"pattern\": \"parse\", \"path\": \"/widgets/src\"}}, {\"seq\": 6, \"type\": \"tool_result\", \"tool_call_id\": \"c3\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 7, \"type\": \"tool_call\", \"tool_call_id\": \"c4\", \"tool\": \"Edit\", \"input\": {\"file_path\": \"/widgets/a.py\", \"old_string\": \"a\", \"new_string\": \"b\", \"replace_all\": false}}, {\"seq\": 8, \"type\": \"tool_result\", \"tool_call_id\": \"c4\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 9, \"type\": \"tool_call\", \"tool_call_id\": \"c5\", \"tool\": \"Monitor\", \"input\": {\"command\": \"sleep 1\", \"persistent\": false}}, {\"seq\": 10, \"type\": \"tool_result\", \"tool_call_id\": \"c5\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 11, \"type\": \"tool_call\", \"tool_call_id\": \"c6\", \"tool\": \"TodoWrite\", \"input\": {\"todos\": []}}, {\"seq\": 12, \"type\": \"tool_result\", \"tool_call_id\": \"c6\", \"content\": \"ok\", \"status\": \"success\"}]}"
+ },
+ {
+  "trajectory_id": "t-sw-1",
+  "instance_id": "acme__widgets-13",
+  "repo": "acme/widgets",
+  "model": "Qwen/Qwen3.6-27B",
+  "canonical_model": "qwen-36-27b",
+  "scaffold": "swelike-py",
+  "trajectory": "{\"prompts\": [{\"role\": \"system\", \"content\": \"be helpful\"}, {\"role\": \"user\", \"content\": \"Fix the parser bug in module x.\"}], \"events\": [{\"seq\": 0, \"type\": \"prompt\", \"messages\": []}, {\"seq\": 1, \"type\": \"tool_call\", \"tool_call_id\": \"c1\", \"tool\": \"bash_terminal\", \"input\": {\"command\": \"pytest -x\"}}, {\"seq\": 2, \"type\": \"tool_result\", \"tool_call_id\": \"c1\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 3, \"type\": \"tool_call\", \"tool_call_id\": \"c2\", \"tool\": \"open\", \"input\": {\"file\": \"/widgets/a.py\"}}, {\"seq\": 4, \"type\": \"tool_result\", \"tool_call_id\": \"c2\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 5, \"type\": \"tool_call\", \"tool_call_id\": \"c3\", \"tool\": \"bash_termince\", \"input\": {\"command\": \"ls\"}}, {\"seq\": 6, \"type\": \"tool_result\", \"tool_call_id\": \"c3\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 7, \"type\": \"tool_call\", \"tool_call_id\": \"c4\", \"tool\": \"replace\", \"input\": {\"file\": \"/widgets/a.py\", \"search\": \"x\", \"replace\": \"y\"}}, {\"seq\": 8, \"type\": \"tool_result\", \"tool_call_id\": \"c4\", \"content\": \"ok\", \"status\": \"success\"}, {\"seq\": 9, \"type\": \"tool_call\", \"tool_call_id\": \"c5\", \"tool\": \"submit\", \"input\": {}}, {\"seq\": 10, \"type\": \"tool_result\", \"tool_call_id\": \"c5\", \"content\": \"ok\", \"status\": \"success\"}]}"
+ },
+ {
+  "trajectory_id": "t-old-1",
+  "instance_id": "acme__widgets-14",
+  "repo": "acme/widgets",
+  "model": "deepseek-ai/DeepSeek-V3.2",
+  "canonical_model": "deepseek-v3.2",
+  "scaffold": "swelike-py",
+  "trajectory": "{\"prompts\": [{\"role\": \"system\", \"content\": \"be helpful\"}, {\"role\": \"user\", \"content\": \"Fix the parser bug in module x.\"}], \"events\": [{\"seq\": 0, \"type\": \"prompt\", \"messages\": []}, {\"seq\": 1, \"type\": \"tool_call\", \"tool_call_id\": \"c1\", \"tool\": \"bash_terminal\", \"input\": {\"command\": \"ls\"}}, {\"seq\": 2, \"type\": \"tool_result\", \"tool_call_id\": \"c1\", \"content\": \"ok\", \"status\": \"success\"}]}"
+ },
+ {
+  "trajectory_id": "t-unk-1",
+  "instance_id": "acme__widgets-15",
+  "repo": "acme/widgets",
+  "model": "mystery-model-9",
+  "canonical_model": "mystery-model-9",
+  "scaffold": "codex",
+  "trajectory": "{\"prompts\": [{\"role\": \"system\", \"content\": \"be helpful\"}, {\"role\": \"user\", \"content\": \"Fix the parser bug in module x.\"}], \"events\": [{\"seq\": 0, \"type\": \"prompt\", \"messages\": []}, {\"seq\": 1, \"type\": \"tool_call\", \"tool_call_id\": \"c1\", \"tool\": \"shell\", \"input\": {\"command\": \"ls\"}}, {\"seq\": 2, \"type\": \"tool_result\", \"tool_call_id\": \"c1\", \"content\": \"ok\", \"status\": \"success\"}]}"
+ },
+ {
+  "trajectory_id": "t-cx-1",
+  "instance_id": "acme__widgets-16",
+  "repo": "acme/widgets",
+  "model": "gpt-5.5",
+  "canonical_model": "gpt-5.5",
+  "scaffold": "codex",
+  "trajectory": "{\"prompts\": [{\"role\": \"system\", \"content\": \"be helpful\"}, {\"role\": \"user\", \"content\": \"Fix the parser bug in module x.\"}], \"events\": [{\"seq\": 0, \"type\": \"prompt\", \"messages\": []}, {\"seq\": 1, \"type\": \"tool_call\", \"tool_call_id\": \"c1\", \"tool\": \"shell\", \"input\": {\"command\": \"/bin/bash -lc 'git status'\"}}, {\"seq\": 2, \"type\": \"tool_result\", \"tool_call_id\": \"c1\", \"content\": \"ok\", \"status\": \"success\"}]}"
+ }
+]
