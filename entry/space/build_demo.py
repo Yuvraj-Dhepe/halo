@@ -36,10 +36,21 @@ import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-# <main>/upstream/halo-private/entry/space -> <main>
-MAIN = HERE.parents[3]
 # The scorer's package, one level up: `entry/guarddata/evalcmd/`. The Space ships its JSON, not this package.
 ENTRY = HERE.parent
+
+
+def main_repo():
+    """The data repo this checkout sits in, or None when only `entry/` is mounted.
+
+    `entry/space` sits at `<main>/upstream/halo-private/entry/space`, so the root is three parents up. A shallow mount
+    has fewer parents than that, and that is not an error: the module still imports, and the default input folders are
+    then None, so a build names its folders explicitly or fails on the read, not on the import.
+    """
+    parents = HERE.parents
+    return parents[3] if len(parents) > 3 else None
+
+
 for folder in (ENTRY, HERE):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
@@ -53,8 +64,9 @@ from guarddata.evalcmd.metrics import (  # noqa: E402
 )
 from guarddata.evalcmd.parse import VERDICTS, parse_output  # noqa: E402
 
-DEFAULT_EVAL_DIR = MAIN / "data" / "processed" / "public-export" / "eval"
-DEFAULT_PRED_DIR = MAIN / "data" / "processed" / "final-eval"
+MAIN = main_repo()
+DEFAULT_EVAL_DIR = MAIN / "data" / "processed" / "public-export" / "eval" if MAIN else None
+DEFAULT_PRED_DIR = MAIN / "data" / "processed" / "final-eval" if MAIN else None
 
 SETS = ("val", "val_r", "test_a", "test_b", "test_c")
 # The set names of the predictions folder. `test_c_public` is the 659-row public view of `test_c`, not a set of
@@ -766,8 +778,14 @@ def build(eval_dir, pred_dir, out_dir, writeup_path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Build the static demo Space files.")
-    parser.add_argument("--eval-dir", default=str(DEFAULT_EVAL_DIR), help="public eval rows")
-    parser.add_argument("--pred-dir", default=str(DEFAULT_PRED_DIR), help="final-eval predictions")
+    parser.add_argument(
+        "--eval-dir", default=None if DEFAULT_EVAL_DIR is None else str(DEFAULT_EVAL_DIR), help="public eval rows"
+    )
+    parser.add_argument(
+        "--pred-dir",
+        default=None if DEFAULT_PRED_DIR is None else str(DEFAULT_PRED_DIR),
+        help="final-eval predictions",
+    )
     parser.add_argument("--out", default=str(HERE), help="the Space folder that receives the files")
     parser.add_argument("--writeup", default=str(HERE / "writeup.md"), help="the Markdown the writeup comes from")
     args = parser.parse_args(argv)

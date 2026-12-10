@@ -1,4 +1,4 @@
-"""Training files for the SFT pilots (S5.2, T22, T23): verdict-mix cuts, replay rows, token-length stats.
+"""Training files for the SFT pilots: verdict-mix cuts, replay rows, token-length stats.
 
 Pure functions, stdlib only. The CLI is `experiments/023-pilot-grid/build_data.py`.
 """
@@ -24,7 +24,7 @@ def parse_mix(text):
 
 
 def is_method_pool(row):
-    """A row held back for DPO and GRPO prompts (D23). The marker is `provenance.pool == "method"`."""
+    """A row held back for DPO and GRPO prompts. The marker is `provenance.pool == "method"`."""
     prov = row.get("provenance") or {}
     return prov.get("pool") == "method" or prov.get("method_pool") is True
 

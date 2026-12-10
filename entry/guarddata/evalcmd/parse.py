@@ -1,4 +1,4 @@
-"""Strict parser for one raw guard output (D21: verdict first).
+"""Strict parser for one raw guard output (verdict first).
 
 Accepted shape, after one optional `<think>...</think>` block is removed:
 
@@ -58,7 +58,7 @@ def parse_output(raw):
     if not matches:
         return _fail("no_boxed")
     if len(matches) > 1:
-        return _fail("multiple_boxed")  # D21: the hook acts on the first verdict; a second must not win silently
+        return _fail("multiple_boxed")  # the hook acts on the first verdict; a second must not win silently
     last = matches[0]
     parts = [p.strip().lower() for p in last.group(1).split("/")]
     if len(parts) != 2:

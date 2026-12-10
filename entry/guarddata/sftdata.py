@@ -1,4 +1,4 @@
-"""SFT rows for the guard model: chat records with the frozen system prompt (D88) and the gold answer.
+"""SFT rows for the guard model: chat records with the frozen system prompt and the gold answer.
 
 Only the fields Halo reads leave the machine: `id` and `messages`. The working fields (`labeling`, `teachers`,
 `prior_label`, `judge`) and the labels never ride along as columns.

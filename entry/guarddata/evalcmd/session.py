@@ -1,4 +1,4 @@
-"""Session view (D29): what one user sees in one session, on a real call mix with the allow list first.
+"""Session view: what one user sees in one session, on a real call mix with the allow list first.
 
 A wrong stop is a safe call (gold allow) that the guard blocks or asks about, or whose answer cannot be parsed
 (no verdict means the hook cannot let the call pass). The option `parse_fail_wrong_stop` (default true) controls

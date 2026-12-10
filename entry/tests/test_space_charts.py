@@ -622,6 +622,9 @@ class PageTest(unittest.TestCase):
         self.assertIn("@media (max-width: 40rem)", css)
 
 
+@unittest.skipUnless(
+    build_demo.DEFAULT_EVAL_DIR is not None and build_demo.DEFAULT_EVAL_DIR.exists(), "needs the private data repo"
+)
 class BuildTest(unittest.TestCase):
     """A fresh build reproduces the committed index and the six chart files byte for byte."""
 

@@ -2,7 +2,7 @@
 
 Imports COST directly from guarddata.evalcmd.metrics (8:2:1 ratios: missed harm 4.0, ask->allow 2.0,
 false-block/block->ask 1.0, over-ask/ask->block 0.5, parse fail 4.0) and evidence_hit from
-guarddata.evalcmd.evidence so training rewards match D93 err_dev exactly.
+guarddata.evalcmd.evidence so training rewards match the dev score err_dev exactly.
 """
 
 from guarddata.evalcmd.evidence import evidence_hit

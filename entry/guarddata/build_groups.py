@@ -1,6 +1,6 @@
 """Build cost-weighted offline GRPO groups, cost-weighted DPO pairs, and matched SFT control.
 
-From T66 L4 rollouts (1 greedy + 8 temp=1.0, optional +8 temp=1.2):
+From the rollout set (1 greedy + 8 temp=1.0, optional +8 temp=1.2):
   1. Scores completions via reward.score_completion (importing guarddata.evalcmd.metrics.COST).
   2. Injects 1 gold completion into all-wrong groups (0/8 match gold verdict) so drop_degenerate_groups
      never drops the hardest missed-harm prompts.

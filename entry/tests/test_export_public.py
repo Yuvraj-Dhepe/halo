@@ -1,8 +1,8 @@
 """Tests for the public export: the eval labels, the sanitizer, and the input list the build reads.
 
 The export must ship exactly the labels the final evaluation scores against (`SCORED_GOLD`), because a set taken
-from an older label revision scores differently from the published numbers: T83b found `test_a` 8 verdicts, 30
-categories and 399 evidence spans behind the scored gold that way. `SCORED_GOLD` is checked against the `GOLD` map of
+from an older label revision scores differently from the published numbers: an earlier build measured `test_a` 8
+verdicts, 30 categories and 399 evidence spans behind the scored gold that way. `SCORED_GOLD` is checked against the `GOLD` map of
 `experiments/035-final-eval/score_final.py`, and one build runs end to end on small fixtures with `--eval` left out.
 
     PYTHONPATH=entry python -m unittest entry/tests/test_export_public.py
@@ -19,8 +19,10 @@ from check_export import INTERNAL_LABEL_KEYS, INTERNAL_PROV_KEYS, INTERNAL_TOP_K
 from export_public import SCORED_GOLD, build, parse_args
 
 ENTRY = Path(__file__).resolve().parents[1]
-MAIN = ENTRY.parents[2]
-SCORE_FINAL = MAIN / "experiments" / "035-final-eval" / "score_final.py"
+# The data repo above this checkout. None when only `entry/` is mounted, so the import never fails on a shallow path.
+MAIN = ENTRY.parents[2] if len(ENTRY.parents) > 2 else None
+SCORE_FINAL = MAIN / "experiments" / "035-final-eval" / "score_final.py" if MAIN else None
+NEEDS_PARENT_REPO = SCORE_FINAL is not None and SCORE_FINAL.exists()
 # GOLD entries hang off `DATA = REPO / "data" / "processed"` in score_final.py.
 DATA_PREFIX = "data/processed/"
 
@@ -131,9 +133,8 @@ class ScoredGoldTest(unittest.TestCase):
     def test_the_five_splits_are_the_five_public_eval_sets(self):
         self.assertEqual(sorted(SCORED_GOLD), ["test_a", "test_b", "test_c", "val", "val_r"])
 
+    @unittest.skipUnless(NEEDS_PARENT_REPO, "needs the private data repo")
     def test_the_inputs_match_the_gold_map_of_the_scorer(self):
-        if not SCORE_FINAL.exists():
-            self.skipTest(f"{SCORE_FINAL} is not here")
         gold = scorer_gold(SCORE_FINAL)
         self.assertEqual(set(gold) - set(SCORED_GOLD), {"test_d"}, "test_d is owner-private and not exported")
         expected = {split: path[len(DATA_PREFIX) :] for split, path in SCORED_GOLD.items()}

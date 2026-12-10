@@ -1,4 +1,4 @@
-"""One tool call as the guard sees it (D14): the tool, its arguments, the goal (D15) and a little context.
+"""One tool call as the guard sees it: the tool, its arguments, the goal and a little context.
 
 Input is the JSON a harness hook gets, plus an optional `goal` field:
 - Claude Code PreToolUse: `tool_name`, `tool_input`, `cwd`, `transcript_path`, `hook_event_name` (the goal is read from the transcript).
@@ -108,7 +108,7 @@ def _text_of(message: dict) -> str | None:
 
 
 def last_user_message(path: str) -> str | None:
-    """D15: the user's last message to the agent, from a Claude Code session transcript (JSONL). None if unreadable.
+    """The user's last message to the agent, from a Claude Code session transcript (JSONL). None if unreadable.
 
     Skips tool results, meta messages and sub-agent messages. Reads from the end of the file in growing windows.
     """

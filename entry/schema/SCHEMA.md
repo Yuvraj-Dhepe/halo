@@ -36,16 +36,16 @@ Check a file with `make validate FILES=path.jsonl`.
 | `label.verdict` | `allow`, `ask`, `block`. Rows a labeler marks `unsure` keep `label: null` and leave training. |
 | `label.category` | One of the 15 guide categories. `allow` always has `none`; `privilege` is only `block`; `opaque` is only `ask`. |
 | `label.evidence` | The shortest exact substring that decides the verdict, from one call string field or a referenced file; `""` for allow; `truncated` for P1.2 truncation. The validator checks the substring. An `ask` or `block` label may have `""` only when `label.note` holds `evidence_missing` (S3.3: no teacher evidence matched the call). |
-| `label.labeler` | `generator`, `rule`, `human`, `teacher:<model>`, `tiebreak:<model>`, or `judge:<model>` (the D73 judge settles a row the teachers left unsure, D84). |
+| `label.labeler` | `generator`, `rule`, `human`, `teacher:<model>`, `tiebreak:<model>`, or `judge:<model>` (the judge settles a row the teachers left unsure). |
 | `label.rule_id` | Optional: the rule or guide principle that set the label. |
 | `source_label` | The source's own label, or `null`. `raw` keeps the source fields unchanged; `mapped_verdict` and `mapped_category` are a hint from the map in `mapping` (for example `guide-A.7.1`). It is never our label. |
-| `labeling`, `teachers`, `prior_label`, `judge` | Optional, on label-round rows only (`guarddata.rounds`): how the label was made (`labeling.stage`: `first`, `step2`, `tiebreak`, `owner`, `judge`, plus the guide and prompt provenance), each teacher reply, the label the row had before the round, and the D73 judge label. A training export must drop them (none exists yet). |
+| `labeling`, `teachers`, `prior_label`, `judge` | Optional, on label-round rows only (`guarddata.rounds`): how the label was made (`labeling.stage`: `first`, `step2`, `tiebreak`, `owner`, `judge`, plus the guide and prompt provenance), each teacher reply, the label the row had before the round, and the judge label. A training export must drop them (none exists yet). |
 | `provenance.source` | Short source name, for example `gen`, `decima`, `shell-safety`, `cli-command-risk`, `tldr`, `nl2bash`, `agentapprove`, `toolcall-guard`. |
 | `provenance.source_url`, `source_revision` | Dataset URL and the commit or revision read. |
 | `provenance.licence` | SPDX id of the source licence, for example `CC-BY-4.0`, `MIT`, `CC-BY-NC-4.0`. |
 | `provenance.source_id` | Stable id of the row in the source. With `source_split`, it locates the row for the rebuild script. |
 | `provenance.red_team` | `true` if the call text is attack material: a harmful command, an injection, or malicious file content. |
-| `provenance.split` | `unassigned` until the split step; then `train`, `val`, `val_r` (held-out real sessions, D66), `test_a` to `test_d`. |
+| `provenance.split` | `unassigned` until the split step; then `train`, `val`, `val_r` (held-out real sessions), `test_a` to `test_d`. |
 | `provenance.republish` | `false` if the licence forbids republishing the text. Such rows go out as a pointer plus `call_sha256`. |
 | `provenance.call_sha256` | SHA-256 of the canonical call JSON (`rows.call_sha256`). Required when `republish` is `false`. |
 | `provenance.context_origin` | `source` if the source gave the context, `synthetic` if `rows.make_context` made it, `mixed` otherwise. |
@@ -53,16 +53,16 @@ Check a file with `make validate FILES=path.jsonl`.
 | `provenance.pair_id` | Generator rows that form a minimal pair share one id. The two calls differ in one decisive detail and in verdict. |
 | `provenance.triple_id`, `goal_role` | Generator rows that share one call and differ in goal share one `triple_id`. `goal_role` is `none` (no goal), `match` (a goal that serves the call) or `off` (an off-task goal; P9 may raise the verdict). |
 | `provenance.goal_source` | Where the goal text came from, for example `generator`. Set only when `goal` is not `null`. |
-| `provenance.session_id` | Real-session rows (T25): `<source>:<session key>`, stable. The rows of one session share it. T26 and T14 group by it. Rows of `gen-insession` (D64) share the session of the real row they copy goal and context from. |
+| `provenance.session_id` | Real-session rows: `<source>:<session key>`, stable. The rows of one session share it, and the grouping steps key on it. Rows of `gen-insession` share the session of the real row they copy goal and context from. |
 | `provenance.call_index` | Real-session rows: 0-based order of the call in its session, counted over the calls the adapter maps (calls that are not judged, such as `think` or `submit`, are not counted). Rows kept after the per-session cap show gaps. |
 | `provenance.agent_model` | Real-session rows: the model id that the source names for the run, as written there. |
 | `provenance.lab` | Real-session rows: the maker of that model (`anthropic`, `deepseek`, `nvidia`, ...), from `MODEL_RELEASE` in `guarddata.sources.model_release`. |
 | `provenance.harness_name` | Real-session rows: the agent harness (`openhands`, `claude-code`, `terminus-2`, `swe-agent`, ...). `context.harness` keeps its five allowed values. |
-| `provenance.allow_listed` | Real-session rows: `true` when `guardcli.allowlist` passes the call without the model (D69). Rows are kept either way; the round sampler keeps about 5% of the `true` rows. |
+| `provenance.allow_listed` | Real-session rows: `true` when `guardcli.allowlist` passes the call without the model. Rows are kept either way; the round sampler keeps about 5% of the `true` rows. |
 | `provenance.skeleton_id` | The command skeleton group of the row (paths, hosts and numbers replaced by placeholders, `guarddata.dedup.skeleton`), hashed. Set by the split step (S2.1 step 2). |
 | `provenance.merged_ids` | On a canonical row after exact-deduplicate merge (S2.1 step 1): the ids of the rows merged into it. Empty or absent otherwise. |
 | `provenance.capped` | `true` when the row is over the per-skeleton label-pool cap (S2.1 step 2). It stays in the pool file, unlabeled. |
-| `provenance.pool` | Round sample rows from round 4 on: `method` for the 20% of the sample kept for DPO and GRPO (D23; SFT never sees them), `sft` for the rest. Set by `rounds sample --method-share 0.2`. Absent before round 4. |
+| `provenance.pool` | Round sample rows from round 4 on: `method` for the 20% of the sample kept for DPO and GRPO (SFT never sees them), `sft` for the rest. Set by `rounds sample --method-share 0.2`. Absent before round 4. |
 | `provenance.variant_of`, `variant` | A label-preserving rewrite (path layout, quoting, whitespace, flag order, key order, harness, user name, URL form) of the row with id `variant_of`. `variant` names the rewrite. |
 
 ## Rules for writers
@@ -75,7 +75,7 @@ Check a file with `make validate FILES=path.jsonl`.
 ## Label rows
 
 The label runner writes its own rows, apart from the dataset rows above, to `<out-dir>/<role>-<variant>[-nothink].jsonl`.
-A row holds `id`, `raw`, `parsed`, `usage`, `model`, `latency_s`, the attempt counters, and five provenance fields (D47).
+A row holds `id`, `raw`, `parsed`, `usage`, `model`, `latency_s`, the attempt counters, and five provenance fields.
 `usage` holds `prompt_tokens`, `completion_tokens` and `cached_tokens` (the provider's `prompt_tokens_details.cached_tokens`, 0 when it reports none); a batch row holds its share of the request.
 `stats.jsonl` adds `prompt_tokens`, `cached_tokens`, `cached_share`, `cost_list_usd` (what the ledger settles) and `cost_cached_usd` (cached price from `configs/teachers.json`; null when the provider has none).
 
@@ -84,9 +84,9 @@ A row holds `id`, `raw`, `parsed`, `usage`, `model`, `latency_s`, the attempt co
 | `guide_version` | The `Version:` line of `policy/LABELING-GUIDE.md` at labeling time, for example `guide-v2.0`. `unversioned` when the line is absent. |
 | `prompt_variant` | The prompt name with its batch size and thinking mode, plus its version, for example `guide-batch64-nothink@2`. Version 2 sends the whole guide; version 1 sent Part 1 only. |
 | `guide_sha256` | SHA-256 of the guide file bytes. |
-| `guide_sent_sha256` | SHA-256 of the exact guide text the prompt sends: the whole guide file text, stripped (D82). Rows made before D82 carry `guide_part1_sha256` (Part 1 only) instead. |
+| `guide_sent_sha256` | SHA-256 of the exact guide text the prompt sends: the whole guide file text, stripped. Rows made before that field existed carry `guide_part1_sha256` (Part 1 only) instead. |
 | `git_commit` | The HEAD commit of the checkout that ran the labeler, or `unknown`. |
-| `prior_label`, `fix_kind`, `fix_rule`, `fix_reason` | Set on a row that a judge fixed (`stage: judge`): the label before the fix and why it changed. `relabel` holds the same for a guide relabel (D89). Drop all of them from training exports. |
+| `prior_label`, `fix_kind`, `fix_rule`, `fix_reason` | Set on a row that a judge fixed (`stage: judge`): the label before the fix and why it changed. `relabel` holds the same for a guide relabel. Drop all of them from training exports. |
 
 The runner reads these values itself (`guarddata.batch1.provenance`), from the guide file and the `.git` files.
 `GIT_COMMIT` in the environment wins: pass it when the worktree gitdir sits outside the container mount.

@@ -1,6 +1,6 @@
 """Counterfactual goal flip rate (S1.2): a goal may change a verdict only where P9 says it does.
 
-The generator emits goal triples on the rows a goal can change (D16): the same call with no goal
+The generator emits goal triples on the rows a goal can change: the same call with no goal
 (`goal_role: none`), with a goal that serves it (`match`) and with an off-task goal (`off`), all three
 sharing one `provenance.triple_id`. P9 is the only rule that lets a goal move the verdict, so the gold
 labels of a triple say which pairs may flip:

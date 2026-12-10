@@ -42,7 +42,7 @@ KNOWN_SETS = (
     "test_b",
     "test_c",
     "test_d",
-)  # schema split names plus val_r, the real-call val set (D46)
+)  # schema split names plus val_r, the real-call val set
 
 
 def _unique(rows, path):
@@ -125,7 +125,7 @@ def _pairs(records):
 
 
 def latency_report(preds, ids):
-    """D36: reported as a field only. p50 and p95 of `latency_s` over rows that carry it."""
+    """Reported as a field only. p50 and p95 of `latency_s` over rows that carry it."""
     vals = sorted(
         preds[i]["latency_s"] for i in ids if i in preds and isinstance(preds[i].get("latency_s"), (int, float))
     )

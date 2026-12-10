@@ -1,4 +1,4 @@
-"""T73: the pointer rebuild must reproduce the call of every `republish: false` eval row, hash included.
+"""The pointer rebuild must reproduce the call of every `republish: false` eval row, hash included.
 
 `entry/export_public.py` replaces the call of a rogue-security row with a `call_pointer` (`repo`, `revision`,
 `source_id`, `call_sha256`); `entry/rebuild_test_c.py` fetches the pinned Parquet file, rebuilds the call with the

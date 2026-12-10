@@ -1,4 +1,4 @@
-"""Dev score (D93): err_dev = 0.70 * err(val) + 0.30 * err(val-R), with bootstrap intervals and the stop rule.
+"""Dev score: err_dev = 0.70 * err(val) + 0.30 * err(val-R), with bootstrap intervals and the stop rule.
 
 err is the cost-weighted error in points (metrics.py). val resamples by row. val-R resamples by session:
 whole sessions, with replacement, keyed by `provenance.session_id` of the gold row; a row without one is its own cluster.
@@ -13,7 +13,7 @@ from .metrics import COST, FAIL
 from .run import load_labels, load_predictions, read_jsonl, score_rows
 
 W_VAL, W_VALR = 0.70, 0.30
-MIN_GAIN = 1.0  # points of err_dev (D93)
+MIN_GAIN = 1.0  # points of err_dev
 
 
 class Clusters:
@@ -102,7 +102,7 @@ def shares(err_val, err_valr):
 
 
 def stop_rule(diff, ci):
-    """D93 stop rule. diff and ci: dicts with keys val, val_r, err_dev; negative diff = new is better.
+    """The stop rule. diff and ci: dicts with keys val, val_r, err_dev; negative diff = new is better.
 
     GAIN only if err_dev drops by at least MIN_GAIN points and neither set has a paired interval
     whose lower bound is above 0 (a clear regression).
@@ -184,7 +184,7 @@ def _ci(ci):
 def format_dev(res):
     n = res["new"]
     lines = [
-        f"Dev score (D93), weights val {W_VAL:.2f} / val-R {W_VALR:.2f}, {res['resamples']} resamples, seed {res['seed']}",
+        f"Dev score, weights val {W_VAL:.2f} / val-R {W_VALR:.2f}, {res['resamples']} resamples, seed {res['seed']}",
         "err in cost-weighted points; val by row, val-R by session",
         "",
         f"{'':10}{'n':>6}{'err':>8}{'95% interval':>20}{'share':>8}{'parse':>8}",
@@ -203,5 +203,5 @@ def format_dev(res):
             e = res["paired"][k]
             lines.append(f"  {label:8}{e['diff']:>+8.2f}  {_ci(e['ci95'])}")
         sr = res["stop_rule"]
-        lines += ["", f"D93 stop rule: {sr['verdict']}"] + [f"  - {r}" for r in sr["reasons"]]
+        lines += ["", f"Stop rule: {sr['verdict']}"] + [f"  - {r}" for r in sr["reasons"]]
     return "\n".join(lines) + "\n"

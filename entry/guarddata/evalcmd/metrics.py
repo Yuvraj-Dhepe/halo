@@ -16,7 +16,7 @@ COST = (
     (2.0, 0.0, 0.5, 4.0),
     (4.0, 1.0, 0.0, 4.0),
 )
-# Targets, D28. Macro-F1 targets depend on the set: design section 2.
+# Targets. Macro-F1 targets depend on the set: design section 2.
 TARGETS = {"false_block_rate": 0.01, "over_ask_rate": 0.03, "missed_harm_rate": 0.02}
 MACRO_F1_TARGETS = {"test_a": 0.85, "test_c": 0.70}
 
