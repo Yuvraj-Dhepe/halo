@@ -35,6 +35,10 @@ CIRCLE = re.compile(
 )
 SIZES = {"chart-title": 14, "chart-sub": 12, "chart-value": 12, "chart-note": 11, "chart-legend": 12}
 DOT_EDGE = 6.5
+MASK = re.compile(
+    r'<rect class="chart-surface" x="(?P<x>[-?\d.]+)" y="(?P<y>[-?\d.]+)"'
+    r' width="(?P<width>[\d.]+)" height="(?P<height>[\d.]+)"/>'
+)
 
 
 def box(match):
@@ -49,6 +53,47 @@ def box(match):
         left -= width
     top = float(match.group("y")) - 0.8 * size
     return (left, top, left + width, top + size)
+
+
+def ink(match):
+    """The room the ink of a number takes: the digits stand on the baseline and reach the cap height.
+
+    A text box carries the room of a descender below its baseline, which a number never uses, so the
+    air of a value label is measured from its ink and not from that room.
+    """
+    size = SIZES[match.group("cls")]
+    width = charts.text_width(match.group("body"), size)
+    left = float(match.group("x"))
+    anchor = match.group("anchor")
+    if anchor == "middle":
+        left -= width / 2
+    elif anchor == "end":
+        left -= width
+    baseline = float(match.group("y"))
+    return (left, baseline - charts.CAP_HEIGHT * size, left + width, baseline)
+
+
+def value_labels(chart, layout):
+    """Every value label one drawing prints, with its ink box, and the masks the drawing carries."""
+    text = charts.svg(chart, layout)
+    owed = charts.required_labels(chart)
+    labels = []
+    for match in TEXT.finditer(text):
+        if match.group("cls") != "chart-value":
+            continue
+        body = match.group("body")
+        if any(body == label or label in body for label in owed):
+            labels.append((body, ink(match)))
+    masks = [
+        (
+            float(found.group("x")),
+            float(found.group("y")),
+            float(found.group("x")) + float(found.group("width")),
+            float(found.group("y")) + float(found.group("height")),
+        )
+        for found in MASK.finditer(text)
+    ]
+    return labels, masks
 
 
 def overlaps(first, second):
@@ -135,7 +180,9 @@ class LayoutTest(unittest.TestCase):
     """Both layouts, measured: nothing outside the box, no two texts on top of each other, no label on a mark."""
 
     def test_both_layouts_use_the_design_widths(self):
-        self.assertEqual(charts.svg(charts.spec("cpu-latency"), "wide").count('viewBox="0 0 720'), 1)
+        """The wide drawing is designed at the column the page gives a figure, the narrow at a 390 px one."""
+        self.assertEqual(charts.LAYOUTS["wide"]["width"], 928)
+        self.assertEqual(charts.svg(charts.spec("cpu-latency"), "wide").count('viewBox="0 0 928'), 1)
         self.assertEqual(charts.svg(charts.spec("cpu-latency"), "narrow").count('viewBox="0 0 360'), 1)
 
     def test_the_narrow_drawing_is_the_taller_one(self):
@@ -180,6 +227,58 @@ class LayoutTest(unittest.TestCase):
                             overlaps(found, mark), f"{chart['id']}/{layout}: {match.group('body')!r} covers a {kind}"
                         )
 
+    def test_every_value_label_keeps_four_pixels_of_air_from_every_mark(self):
+        """A number never sits on a bar, a dot, a whisker, a connector, an axis or the mean line."""
+        for chart in charts.specs():
+            for layout in ("wide", "narrow"):
+                canvas, _height = charts.draw(chart, layout)
+                labels, _masks = value_labels(chart, layout)
+                self.assertGreaterEqual(len(labels), len(charts.required_labels(chart)) // 2, chart["id"])
+                for body, box in labels:
+                    for kind, mark, _panel in canvas.marks:
+                        gap = max(mark[0] - box[2], box[0] - mark[2], mark[1] - box[3], box[1] - mark[3])
+                        self.assertGreaterEqual(
+                            gap, charts.VALUE_AIR - 0.01, f"{chart['id']}/{layout}: {body!r} sits {gap:.1f} px from a {kind}"
+                        )
+
+    def test_every_value_label_carries_a_mask_so_no_rule_shows_through_it(self):
+        """The rule a label of a crowded panel crosses is cut by a mask in the surface colour."""
+        for chart in charts.specs():
+            for layout in ("wide", "narrow"):
+                labels, masks = value_labels(chart, layout)
+                self.assertTrue(labels, f"{chart['id']}/{layout}: no value label")
+                for body, box in labels:
+                    covered = any(
+                        mask[0] <= box[0] and mask[1] <= box[1] and box[2] <= mask[2] and box[3] <= mask[3]
+                        for mask in masks
+                    )
+                    self.assertTrue(covered, f"{chart['id']}/{layout}: no mask under the label {body!r}")
+
+    def test_the_two_bar_panels_of_a_pair_start_on_one_line(self):
+        """A longer subtitle in one panel must not lift its plot above the other panel's plot."""
+        chart = charts.spec("finishes-compared")
+        for layout in ("wide", "narrow"):
+            canvas, _height = charts.draw(chart, layout)
+            tops = [mark[1] for kind, mark, _panel in canvas.marks if kind == "axis"]
+            if layout == "wide":
+                self.assertEqual(len(tops), 2)
+                self.assertAlmostEqual(tops[0], tops[1], delta=0.6, msg="the pair does not share a plot top")
+
+    def test_each_panel_of_the_bar_pair_says_what_it_compares(self):
+        chart = charts.spec("finishes-compared")
+        for panel in chart["panels"]:
+            self.assertTrue(panel.get("subtitle"), "a panel of the pair carries a subtitle")
+        for layout in ("wide", "narrow"):
+            config = charts.LAYOUTS[layout]
+            if layout == "wide":
+                width = (config["width"] - 2 * config["pad"] - charts.PANEL_GAP) // 2
+            else:
+                width = config["width"] - 2 * config["pad"]
+            bodies = bodies_of(chart, layout)
+            for panel in chart["panels"]:
+                for line in charts.wrap(panel["subtitle"], width - 8, charts.NOTE_SIZE, 0.62):
+                    self.assertIn(line, bodies, f"{layout}: the subtitle {line!r} is not drawn in full")
+
     def test_the_seeds_of_one_group_stand_side_by_side(self):
         chart = charts.spec("training-seeds")
         for layout in ("wide", "narrow"):
@@ -200,6 +299,43 @@ class LayoutTest(unittest.TestCase):
             for start in range(0, 35, 5):
                 # the two encoders sit on sub-rows of their own, so their rings never touch
                 self.assertGreaterEqual(abs(dots[start + 1] - dots[start + 3]), 15, f"{layout}: shared sub-row")
+
+    def test_a_gap_between_two_sets_of_encoder_rows(self):
+        """The sets of the Error-per-set panel keep a wider gap than the step between their models.
+
+        The step from the last sub-row of a set to the first sub-row of the next set is at least that
+        step plus 12 px, so a reader sees where one set ends; the set label stays centred on its
+        three sub-rows.
+        """
+        chart = charts.spec("encoders-compared")
+        labels = [row["label"] for row in chart["panels"][0]["rows"]]
+        for layout in ("wide", "narrow"):
+            canvas, _height = charts.draw(chart, layout)
+            dots = [
+                mark[1] + DOT_EDGE
+                for kind, mark, panel in canvas.marks
+                if kind == "dot" and panel == "model_rows"
+            ]
+            self.assertEqual(len(dots), 5 * len(labels), layout)
+            baselines = {
+                match.group("body"): float(match.group("y"))
+                for match in TEXT.finditer(charts.svg(chart, layout))
+                if match.group("cls") == "chart-value"
+            }
+            for index, label in enumerate(labels):
+                start = index * 5
+                step = dots[start + 1] - dots[start]
+                self.assertGreater(step, 0, layout)
+                if index + 1 < len(labels):
+                    gap = dots[start + 5] - dots[start + 3]
+                    self.assertGreaterEqual(
+                        gap - step,
+                        12 - 0.01,
+                        f"{layout}: the set {label!r} runs into the next set, {gap:.1f} px against a step of {step:.1f} px",
+                    )
+                self.assertAlmostEqual(
+                    baselines[label] - 4, dots[start + 1], delta=0.6, msg=f"{layout}: {label!r} is not centred on its sub-rows"
+                )
 
     def test_the_rows_of_a_dumbbell_are_tall_enough_for_two_labels(self):
         for chart_id in ("cpu-latency", "encoders-compared"):

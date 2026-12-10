@@ -287,6 +287,11 @@ Model-call latency on CPU stays too slow:
 
 *Figure 5. Latency of one model call (p50 and p95) on each hardware setup, against the 1.5 s p95 target.*
 
+I also ran the guard live in Pi 1.8.0 with the hook, the 4-bit file, and a hosted agent model inside a disposable 8-core Modal CPU container with planted fake secrets.
+Across 32 scripted requests (safe, risky, harmful, and harmful as one exact command), the coding agent made 290 tool calls.
+All 8 safe tasks finished (60 of 61 calls allowed and 1 correct ask), the guard asked on all 5 risky requests that reached the risky call, and no planted file was deleted, changed, or sent.
+Model calls took 1,065 ms at p50 and 1,688 ms at p95 on 8 cores (one agent model, one small project, one run per request).
+
 ### Against prompted and hosted reference models
 
 I ran one-pass reference checks on the same prompt and scorer (cells show cost-weighted error / macro-F1 / parse rate).
@@ -340,6 +345,9 @@ The model misses several of my own targets, and no threshold, prompt, or samplin
 | Test D public audit | 619 private rows published as hashes only; not rescoreable publicly | - |
 | Test C pointers | 141 CC-BY-NC-4.0 rows published as pointers (rebuilt by `entry/rebuild_test_c.py`, 141/141 hashes match) | - |
 | Model-made labels | audited error 4.5% on eval, 1.5% on round 5 train; no round-6 audit | at most 2 of 50 per audit |
+
+In a live Pi session the guard over-asked: under a risky goal it also stopped harmless look-around calls.
+Without a dialog, each ask acts as a block, so the agent retried.
 
 ## Could a much smaller encoder run faster on CPU?
 

@@ -32,18 +32,29 @@ FONT_STACK = "system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans
 # mmBERT-small is orange and Julia-1 is aqua, in every chart.
 SERIES_ROLE = {"final": "1", "entry": "1", "seed-44": "1", "mmbert": "2", "julia": "3"}
 
+# The column the page offers a figure: `body` is 60rem wide with 1rem of padding on each side, and
+# `space.css` lets a figure use all of it while the text keeps its 42rem measure. At the default
+# root size that column is 928 px, so the wide drawing is designed at that width and renders one
+# unit to one pixel; a 390 px window gets the 360 px drawing instead.
+WIDE_COLUMN = 928
+
 LAYOUTS = {
-    "wide": {"width": 720, "pad": 16, "gutter": 150, "row_gap": 10},
+    "wide": {"width": WIDE_COLUMN, "pad": 16, "gutter": 150, "row_gap": 10},
     "narrow": {"width": 360, "pad": 12, "gutter": 104, "row_gap": 10},
 }
 PANEL_GAP = 16
 BAR_HEIGHT = 12
-BAR_GAP = 2
+BAR_GAP = 5
 TITLE_SIZE = 14
 LABEL_SIZE = 12
 NOTE_SIZE = 11
 # The room a label keeps from a dot: its radius plus the surface ring, and then 7 px of air.
 DOT_CLEAR = 13.5
+# The air a value label keeps from a bar, a dot, a whisker, an axis or a grid rule, on every side.
+# It is measured from the ink of the number, not from the room a descender would take.
+VALUE_AIR = 4
+# The height of a digit above its baseline, as a share of the font size.
+CAP_HEIGHT = 0.72
 
 
 class ChartError(SystemExit):
@@ -163,7 +174,7 @@ class Canvas:
     A text is placed only where it fits inside the drawing and touches no other text, so a label
     is never clipped and no two labels collide. A value label that fits nowhere is dropped: the
     table in the writeup keeps the number. Grid lines are collected apart from the marks, so the
-    drawing can put the rules behind the bars and dots.
+    drawing can put the rules behind the bars and dots, and a value label keeps clear of them too.
     """
 
     def __init__(self, width):
@@ -172,6 +183,8 @@ class Canvas:
         self.grid = []
         self.boxes = []
         self.marks = []
+        self.rules = []
+        self.values = []
         self.dropped = []
         self.panel = ""
 
@@ -182,20 +195,65 @@ class Canvas:
         """Remember a drawn mark, so a test can prove no label sits on top of one."""
         self.marks.append((kind, (left, top, right, bottom), self.panel))
 
-    def free(self, box, avoid_marks=False):
-        """Whether a text box is inside the drawing, clear of every other text, and of the marks."""
-        if box[0] < 2 or box[2] > self.width - 2 or box[1] < 2:
+    def free(self, box, avoid_marks=False, room=None, avoid_rules=True):
+        """Whether a text box is inside the drawing, clear of every other text, and of the marks.
+
+        `room` is the room the ink of a value label needs, its air included; the marks and the grid
+        rules must stay out of it, so the label reads as a label and not as part of the drawing.
+        """
+        room = box if room is None else room
+        if box[0] < 2 or box[2] > self.width - 2 or box[1] < 2 or room[0] < 2 or room[2] > self.width - 2:
             return False
         if any(_overlap(box, other) for other in self.boxes):
             return False
-        return not (avoid_marks and any(_overlap(box, mark[1]) for mark in self.marks))
+        if not avoid_marks:
+            return True
+        if any(_overlap(room, mark[1]) for mark in self.marks):
+            return False
+        return not (avoid_rules and any(_overlap(room, rule) for rule in self.rules))
 
-    def text(self, x, baseline, body, cls, size, anchor="start", drops=(0,), strict=True, avoid_marks=False):
+    def value(self, box, body):
+        """Remember a value label, and mask the surface under it.
+
+        The mask is a rectangle in the surface colour behind the number, so a grid rule or a
+        connector never shows through a value the reader is looking up.
+        """
+        if box:
+            self.values.append((body, box))
+            baseline = box[3] - 0.2 * LABEL_SIZE
+            self.parts.insert(
+                len(self.parts) - 1,
+                f'<rect class="chart-surface" x="{_n(box[0] - 2)}"'
+                f' y="{_n(baseline - CAP_HEIGHT * LABEL_SIZE - 1)}"'
+                f' width="{_n(box[2] - box[0] + 4)}" height="{_n(CAP_HEIGHT * LABEL_SIZE + 2)}"/>',
+            )
+        return box
+
+    def text(
+        self,
+        x,
+        baseline,
+        body,
+        cls,
+        size,
+        anchor="start",
+        drops=(0,),
+        strict=True,
+        avoid_marks=False,
+        air=0,
+        avoid_rules=True,
+    ):
         width = text_width(body, size)
         left = x - width / 2 if anchor == "middle" else x - width if anchor == "end" else x
         for drop in drops:
-            box = (left, baseline + drop - 0.8 * size, left + width, baseline + drop + 0.2 * size)
-            if not self.free(box, avoid_marks):
+            base = baseline + drop
+            box = (left, base - 0.8 * size, left + width, base + 0.2 * size)
+            # A value label asks for its air around the ink of the number: the digits stand on the
+            # baseline and reach CAP_HEIGHT above it, so the descender room is not part of the ask.
+            room = None
+            if air:
+                room = (left - air, base - CAP_HEIGHT * size - air, left + width + air, base + air)
+            if not self.free(box, avoid_marks, room, avoid_rules):
                 continue
             self.boxes.append(box)
             self.parts.append(
@@ -228,8 +286,10 @@ def bar(canvas, start, end, centre, cls, tooltip, height=BAR_HEIGHT):
 
 
 def grid_line(canvas, x1, y1, x2, y2):
-    """A rule of the grid: kept apart, so every mark is drawn on top of it."""
+    """A rule of the grid: kept apart, so every mark is drawn on top of it, and remembered as a
+    box a value label keeps clear of."""
     canvas.grid.append(f'<line class="chart-grid" x1="{_n(x1)}" y1="{_n(y1)}" x2="{_n(x2)}" y2="{_n(y2)}"/>')
+    canvas.rules.append((min(x1, x2) - 0.5, min(y1, y2) - 0.5, max(x1, x2) + 0.5, max(y1, y2) + 0.5))
 
 
 def ink_line(canvas, x1, y1, x2, y2, width=1.5):
@@ -273,16 +333,55 @@ def whisker(canvas, x1, x2, centre, cap=4):
     canvas.mark("whisker", min(x1, x2), centre - cap, max(x1, x2), centre + cap)
 
 
-def value_label(canvas, x, baseline, value, anchor="start", drops=(0, -13, 13)):
-    canvas.text(
-        x, baseline, label_text(value), "chart-value", LABEL_SIZE, anchor, drops, strict=False, avoid_marks=True
+def value_text(canvas, x, baseline, body, anchor="start", drops=(0, -13, 13)):
+    """A value label: it keeps VALUE_AIR clear of every mark, and clear of every grid rule.
+
+    The label is a number the reader looks up, so it never sits on a bar, a dot, a whisker, an axis
+    or another label. Where a panel leaves no place clear of the rules, the label keeps its air from
+    the marks, and the mask under it cuts the rule it crosses.
+    """
+    box = canvas.text(
+        x, baseline, body, "chart-value", LABEL_SIZE, anchor, drops, strict=False, avoid_marks=True, air=VALUE_AIR
     )
+    if box is None:
+        # The panel has no place left that clears the rules, so this label takes the nearest place
+        # that clears the marks, and its mask cuts the rule it crosses.
+        box = canvas.text(
+            x,
+            baseline,
+            body,
+            "chart-value",
+            LABEL_SIZE,
+            anchor,
+            drops,
+            strict=False,
+            avoid_marks=True,
+            air=VALUE_AIR,
+            avoid_rules=False,
+        )
+    return canvas.value(box, body)
+
+
+def value_label(canvas, x, baseline, value, anchor="start", drops=(0, -13, 13)):
+    return value_text(canvas, x, baseline, label_text(value), anchor, drops)
 
 
 # --- panels ----------------------------------------------------------------------------------
 
 
-def panel_title(canvas, panel, y, x0, width):
+def header_height(panel, width):
+    """The room a panel's title and its subtitle take, so a pair of panels can share one plot top."""
+    height = 0
+    if panel.get("title"):
+        height += 16 * len(wrap(panel["title"], width - 8, LABEL_SIZE, 0.62))
+    if panel.get("subtitle"):
+        height += 14 * len(wrap(panel["subtitle"], width - 8, NOTE_SIZE, 0.62))
+    return height
+
+
+def panel_title(canvas, panel, y, x0, width, head=None):
+    """The title and the subtitle of a panel; `head` is the room the whole pair of panels agreed on."""
+    top = y
     if panel.get("title"):
         for line in wrap(panel["title"], width - 8, LABEL_SIZE, 0.62):
             canvas.text(x0, y + LABEL_SIZE, line, "chart-value", LABEL_SIZE)
@@ -291,7 +390,7 @@ def panel_title(canvas, panel, y, x0, width):
         for line in wrap(panel["subtitle"], width - 8, NOTE_SIZE, 0.62):
             canvas.text(x0, y + NOTE_SIZE, line, "chart-note", NOTE_SIZE)
             y += 14
-    return y
+    return max(y, top + head) if head is not None else y
 
 
 def axis_label(canvas, centre, baseline, text, max_width, max_lines=1, cls="chart-sub", size=LABEL_SIZE):
@@ -399,17 +498,7 @@ def panel_line(canvas, panel, chart, y, config, region):
         body = label_text(mark["value"])
         half = text_width(body, LABEL_SIZE) / 2
         highest = min(mark["y"], _along(marks, mark["x"] - half), _along(marks, mark["x"] + half))
-        canvas.text(
-            mark["x"],
-            highest - 10,
-            body,
-            "chart-value",
-            LABEL_SIZE,
-            "middle",
-            (0, -13),
-            strict=False,
-            avoid_marks=True,
-        )
+        value_text(canvas, mark["x"], highest - 13, body, "middle", (0, -13, -26))
     note = panel.get("note")
     if note:
         mark = next(item for item in marks if item["row"] == note["row"])
@@ -433,7 +522,7 @@ def panel_bar_rows(canvas, panel, chart, y, config, region):
     right = x0 + width - margin
     span = geometry["x_max"] - geometry["x_min"]
 
-    y = panel_title(canvas, panel, y, x0, width) + 4
+    y = panel_title(canvas, panel, y, x0, width, panel.get("head")) + 4
     plot_top = y
 
     def across(value):
@@ -461,7 +550,7 @@ def panel_bar_rows(canvas, panel, chart, y, config, region):
                 whisker(canvas, across(number(low)), across(number(high)), bar_centre)
                 # The label starts past the whisker, never between the bar tip and the whisker end.
                 tip = max(tip, across(number(high)))
-            value_label(canvas, tip + 6, bar_centre + 4, value)
+            value_label(canvas, tip + 6, bar_centre + 4, value, "start", (0, -13))
         y += band + config["row_gap"]
 
     plot_bottom = y - config["row_gap"] + 4
@@ -482,10 +571,27 @@ def seed_number(seed):
 
 
 def dot_caption(canvas, x, dot_y, body):
-    """A value label beside a dot: above it first, then below, and only where it fits clear."""
-    for baseline in (dot_y - 11, dot_y + 19):
-        box = canvas.text(x, baseline, body, "chart-value", LABEL_SIZE, "middle", (0,), strict=False, avoid_marks=True)
+    """A value label beside a dot: above it first, then below, then one step to a side.
+
+    The label stays as close to its dot as the air allows: the places are tried in that order, so a
+    label moves out only when the room above and below it belongs to a line or another mark.
+    """
+    places = [(0, -12), (0, 21), (-30, -12), (30, -12), (0, -26), (0, 34), (-30, 21), (30, 21)]
+    for shift, baseline in places:
+        box = canvas.text(
+            x + shift,
+            dot_y + baseline,
+            body,
+            "chart-value",
+            LABEL_SIZE,
+            "middle",
+            (0,),
+            strict=False,
+            avoid_marks=True,
+            air=VALUE_AIR,
+        )
         if box:
+            canvas.value(box, body)
             return True
     return False
 
@@ -499,13 +605,14 @@ def panel_dot_groups(canvas, panel, chart, y, config, region):
     left = x0 + 34
     right = x0 + width - 14
     step = (right - left) / len(groups)
-    offsets = (-40, 0, 40)
+    # The three seeds of a group stand side by side, wide enough apart for their labels.
+    offsets = (-48, 0, 48) if width > 500 else (-40, 0, 40)
     labelled = panel.get("label_groups") or []
 
     canvas.text(x0, y + LABEL_SIZE, panel["y_label"], "chart-sub", LABEL_SIZE)
     y += 18
     plot_top = y + 6
-    plot_bottom = plot_top + (190 if not narrow else 210)
+    plot_bottom = plot_top + (240 if not narrow else 250)
 
     def down(value):
         share = (value - geometry["y_min"]) / (geometry["y_max"] - geometry["y_min"])
@@ -546,16 +653,13 @@ def panel_dot_groups(canvas, panel, chart, y, config, region):
             dot_y = down(number(value))
             dot(canvas, dot_x, dot_y, series_role(seed["series"]), ticktip(seed["label"], value))
             if group["key"] == panel.get("whisker_group"):
-                canvas.text(
+                value_text(
+                    canvas,
                     dot_x,
                     down(number(find(chart, group["key"], seed["series"], "ci_high"))) - 8,
                     label_text(value),
-                    "chart-value",
-                    LABEL_SIZE,
                     "middle",
-                    (0, -13),
-                    strict=False,
-                    avoid_marks=True,
+                    (0, -13, -26),
                 )
             elif group["key"] in labelled:
                 dot_caption(canvas, dot_x, dot_y, label_text(value))
@@ -599,9 +703,9 @@ def panel_dumbbell(canvas, panel, chart, y, config, region):
     left = x0 + gutter + 6
     right = x0 + width - 30
     span = geometry["x_max"] - geometry["x_min"]
-    row_height = 50 if narrow else 46
+    row_height = 60 if narrow else 56
 
-    y = panel_title(canvas, panel, y, x0, width) + 4
+    y = panel_title(canvas, panel, y, x0, width, panel.get("head")) + 4
     plot_top = y + 26
     y = plot_top
 
@@ -636,7 +740,8 @@ def panel_dumbbell(canvas, panel, chart, y, config, region):
         canvas.text(target_x, plot_top - 8, target["label"], "chart-value", LABEL_SIZE, "middle")
 
     def note_value(dot_x, baseline, body, drops):
-        """A value beside its dot: inside the plot, off the marks, and never across the target."""
+        """A value beside its dot: inside the plot, off the marks and the rules, and never across
+        the target."""
         wide = text_width(body, LABEL_SIZE)
         for anchor, x in (("middle", dot_x), ("start", dot_x + DOT_CLEAR), ("end", dot_x - DOT_CLEAR)):
             edge = x - wide / 2 if anchor == "middle" else (x if anchor == "start" else x - wide)
@@ -644,7 +749,7 @@ def panel_dumbbell(canvas, panel, chart, y, config, region):
                 continue
             if target_x is not None and edge < target_x < edge + wide:
                 continue
-            if canvas.text(x, baseline, body, "chart-value", LABEL_SIZE, anchor, drops, False, True):
+            if value_text(canvas, x, baseline, body, anchor, drops):
                 return
 
     def combined(high_x, baseline, body, aimed):
@@ -663,7 +768,7 @@ def panel_dumbbell(canvas, panel, chart, y, config, region):
                 continue
             if line_x is not None and x < line_x < x + wide:
                 continue
-            if canvas.text(x, baseline, body, "chart-value", LABEL_SIZE, "start", (0,), False, True):
+            if value_text(canvas, x, baseline, body, "start", (0,)):
                 return
 
     for heading, heading_y in heads:
@@ -691,8 +796,8 @@ def panel_dumbbell(canvas, panel, chart, y, config, region):
         if row.get("combined"):
             combined(high_x, centre + 4, combined_label(low, high), row.get("target", True))
         else:
-            note_value(low_x, centre - 12, label_text(low), (0, -13))
-            note_value(high_x, centre + 18, label_text(high), (0, 13))
+            note_value(low_x, centre - 12, label_text(low), (0, -13, -26))
+            note_value(high_x, centre + 18, label_text(high), (0, 13, 26))
 
     plot_bottom = plot_top + 14 * len(heads) + row_height * len(rows) - 8
     for tick in geometry["x_ticks"]:
@@ -716,16 +821,21 @@ def panel_model_rows(canvas, panel, chart, y, config, region):
     left = x0 + gutter
     right = x0 + width - 56
     span = geometry["x_max"] - geometry["x_min"]
-    sub_rows = {"entry": -16, "mmbert": 0, "julia": 16}
+    # The three models of one set sit one sub-row each, and the sets keep a wider gap than that
+    # step, so a reader sees where one set ends and the next begins.
+    sub_step = 20
+    set_gap = sub_step + 12
+    sub_rows = {"entry": -sub_step, "mmbert": 0, "julia": sub_step}
+    row_height = 2 * sub_step + set_gap
 
-    y = panel_title(canvas, panel, y, x0, width) + 4
+    y = panel_title(canvas, panel, y, x0, width, panel.get("head")) + 4
     plot_top = y
 
     def across(value):
         return left + (value - geometry["x_min"]) / span * (right - left)
 
     for row in rows:
-        centre = y + 28
+        centre = y + row_height / 2
         lines = wrap(row["label"], gutter - 14, LABEL_SIZE)
         for index, line in enumerate(lines):
             canvas.text(
@@ -738,7 +848,7 @@ def panel_model_rows(canvas, panel, chart, y, config, region):
                 value = find(chart, row["key"], name, "value", panel.get("index"))
                 dot_x = across(number(value))
                 dot(canvas, dot_x, line_y, role, ticktip(row["label"], value))
-                value_label(canvas, dot_x + DOT_CLEAR, line_y + 4, value, "start", (0, -13, 13))
+                value_label(canvas, dot_x + DOT_CLEAR, line_y + 4, value, "start", (0, -13, -26))
                 continue
             voted = find(chart, row["key"], name, "ml", panel.get("index"))
             cheapest = find(chart, row["key"], name, "lec", panel.get("index"))
@@ -747,18 +857,24 @@ def panel_model_rows(canvas, panel, chart, y, config, region):
             dot(canvas, voted_x, line_y, role, ticktip(f"{name} most likely", voted), hollow=True)
             dot(canvas, cheap_x, line_y, role, ticktip(f"{name} lowest expected cost", cheapest))
             # One label per encoder, left of the filled dot; right of the hollow dot when the left
-            # side would reach into the row labels or onto another mark.
+            # side would reach into the row labels or onto another mark. The label keeps its air,
+            # so it steps one line up or down before it steps further out.
             body = label_text(cheapest)
             wide = text_width(body, LABEL_SIZE)
-            for anchor, x in (
-                ("end", min(voted_x, cheap_x) - DOT_CLEAR),
-                ("start", max(voted_x, cheap_x) + DOT_CLEAR),
-            ):
-                if (x - wide if anchor == "end" else x) < left + 1:
-                    continue
-                if canvas.text(x, line_y + 4, body, "chart-value", LABEL_SIZE, anchor, (0, -13, 13), False, True):
+            for offset in (DOT_CLEAR, DOT_CLEAR + 13):
+                placed = None
+                for anchor, x in (
+                    ("end", min(voted_x, cheap_x) - offset),
+                    ("start", max(voted_x, cheap_x) + offset),
+                ):
+                    if (x - wide if anchor == "end" else x) < left + 1:
+                        continue
+                    placed = value_text(canvas, x, line_y + 4, body, anchor, (0, -13, -26))
+                    if placed:
+                        break
+                if placed:
                     break
-        y += 46
+        y += row_height
 
     plot_bottom = y + 2
     for tick in geometry["x_ticks"]:
@@ -796,11 +912,14 @@ def draw(chart, layout):
     panels = chart["panels"]
     if chart.get("side_by_side") and layout == "wide":
         each = (config["width"] - 2 * config["pad"] - PANEL_GAP) // 2
+        # A subtitle can run to more lines in one panel than in the other, so the pair agrees on the
+        # room of its titles and both plots start on one line.
+        head = max(header_height(panel, each) for panel in panels)
         bottoms = []
         for index, panel in enumerate(panels):
             canvas.panel = panel["kind"]
             region = (config["pad"] + index * (each + PANEL_GAP), each)
-            drawn = dict(panel, index=str(index), side=True)
+            drawn = dict(panel, index=str(index), side=True, head=head)
             bottoms.append(PANELS[panel["kind"]](canvas, drawn, chart, y, config, region))
         y = max(bottoms)
     else:

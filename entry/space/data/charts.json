@@ -48,6 +48,7 @@
         {
           "kind": "bar_rows",
           "title": "Start: 30,000-row SFT checkpoint",
+          "subtitle": "four finishes from one checkpoint, single validation pass",
           "x_label": "Validation error (err_dev), lower is better",
           "rows": [
             {"key": "sft", "label": "SFT only", "series": ["neutral"], "whisker": true},
@@ -65,6 +66,7 @@
         {
           "kind": "bar_rows",
           "title": "Start: 9,000-row SFT checkpoint",
+          "subtitle": "the plain DPO step that failed; offline GRPO was compared on the 30,000-row start",
           "x_label": "Validation error (err_dev), lower is better",
           "rows": [
             {"key": "sft18", "label": "SFT start", "series": ["neutral"]},

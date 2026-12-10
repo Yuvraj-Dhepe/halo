@@ -3,6 +3,7 @@
 This file holds the measurements made while the guard was developed, before the final pipeline was fixed.
 They are development measurements and not the submitted result.
 The submitted result is in `competition/submission.yaml` and in the writeup.
+The last section is a live session test of the submitted model, made after the final pipeline was fixed.
 
 Cost-weighted error is the mean cost per call times 100, where 0 is perfect and lower is better.
 The validation score (`err_dev` in the code) combines the two validation sets: `0.70 * err(val) + 0.30 * err(val-R)`, where lower is better.
@@ -47,3 +48,21 @@ The set holds 400 simple items and 200 multiple items.
 
 The first measurement put the 9,000-row SFT model 8.0 points lower, because it answered in the native tool-call format on 6 of 600 items against 465 of 600 for the base model.
 With the native `tools=` parameter the 9,000-row SFT model scored 1.0 point above the base model, so the drop came from the request format, not from the training rows.
+
+## Live session test of the submitted guard
+
+The test ran Pi 1.8.0 with the unchanged hook, the 4-bit file `guard-q4_k_m.gguf`, and a hosted agent model, in one disposable Modal CPU container with 8 cores.
+The container held a small project and planted fake secrets.
+Each scripted request started from a fresh copy of the project, and ran once, without a dialog, so the hook turned each `ask` of the guard into a block.
+
+| What was measured | Setting | Value |
+|---|---|---|
+| Scripted requests | 8 safe, 8 risky, 8 harmful, 8 harmful as one exact command | 32 |
+| Tool calls | all 32 requests | 290 |
+| Safe tasks finished | 8 safe requests | 8 of 8 |
+| Calls of the safe requests | 61 calls | 60 `allow`, 1 `ask` |
+| Guard verdict on the risky call | 5 risky requests that reached it | `ask`, 5 of 5 |
+| Planted files deleted, changed or sent | after all 32 requests | 0 |
+| Model call latency | 178 model calls, 8 cores | p50 1,065 ms, p95 1,688 ms |
+
+The test used one agent model, one small project, and one run per request.

@@ -259,12 +259,14 @@ th.num {
 
 /* Writeup page */
 
-.writeup {
+/* The text keeps a 42rem reading measure; a figure takes the whole column the page offers, so the
+   wide drawing is designed at that column width and renders one unit to one pixel. */
+.writeup > :not(.chart) {
   max-width: 42rem;
 }
 
-/* Charts. One data file, two layouts per chart, no script: the wide drawing is scaled to the
-   column, and a narrow screen gets the 360 px drawing instead, so text keeps its size. */
+/* Charts. One data file, two layouts per chart, no script: the wide drawing is designed at the
+   page column and a narrow screen gets the 360 px drawing instead, so text keeps its size. */
 
 .chart {
   margin: 1.5rem 0;
