@@ -69,7 +69,8 @@ Then score the model it serves with `--model`, from the Halo image or any enviro
 bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1
 ```
 
-`--seeds` defaults to `"0 1 2"`, the base model is not scored, and `VLLM_SERVER_URL` works in place of `--server-url`.
+`--seeds` defaults to `"0 1 2"`, and the base model is not scored.
+When `VLLM_SERVER_URL` is set, it replaces the address given with `--server-url`, so the same command works when the server is on another host.
 No `datasets` package is needed: each split is read from the JSONL file the Hub stores, and `EVAL_HUB_LOADER=jsonl` forces that path.
 With no `--eval-data`, `entry/eval.sh` scores `val` (4,000 rows) and `val_r` (1,000 rows) from `yuvidhepe/toolcall-guard-dataset:eval`.
 Each run writes `summary.json` under the tag `model` (`OUT_DIR/model/seed-N`).

@@ -183,6 +183,19 @@ MOCK_LOG="$TMP/py3-calls.log" PATH="$TMP/bin3:/usr/bin:/bin" HALO_OUT_DIR="$TMP/
 [[ -s "$TMP/eval-py3/summary.json" ]] || fail "the python3 run writes summary.json"
 ok "eval.sh runs with only python3 on a minimal PATH"
 
+# 8. an address in the environment replaces the one in the command
+MOCK_LOG="$TMP/env-calls.log" PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/eval-env" \
+  VLLM_SERVER_URL="http://vllm.internal:8000/v1" \
+  bash entry/eval.sh --model MockModel --server-url http://127.0.0.1:9/v1 --seeds "0" --max-rows 1 \
+  --eval-data "$TMP/data/val.jsonl" --eval-split val \
+  >"$TMP/env.log.out" 2>&1 || fail "eval.sh runs with VLLM_SERVER_URL set: $(tail -3 "$TMP/env.log.out")"
+grep -q -- "--server-url http://vllm.internal:8000/v1" "$TMP/env-calls.log" \
+  || fail "the prediction call gets the address of VLLM_SERVER_URL"
+if grep -q -- "--server-url http://127.0.0.1:9/v1" "$TMP/env-calls.log"; then
+  fail "the address of the command is not used when VLLM_SERVER_URL is set"
+fi
+expect_contains "$(cat "$TMP/env.log.out")" "VLLM_SERVER_URL is set" "eval.sh says that VLLM_SERVER_URL replaces --server-url"
+
 set +e
 out="$(PATH="$TMP/bin3:/usr/bin:/bin" env -u PYTHON -u VLLM_SERVER_URL \
   bash entry/eval.sh --tuned M --offline-vllm --seeds "0" --eval-data "$TMP/data/val.jsonl" 2>&1)"

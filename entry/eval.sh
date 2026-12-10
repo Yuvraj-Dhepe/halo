@@ -52,7 +52,7 @@ Usage: bash entry/eval.sh --model MODEL --server-url URL
        [--tuned TUNED_MODEL] [--base BASE_MODEL] [--skip-base] [--offline-vllm]
 
 Main way: start the pinned vLLM image, then score the model it serves with
---model MODEL --server-url URL (VLLM_SERVER_URL also works). The seeds default to
+--model MODEL --server-url URL (VLLM_SERVER_URL, when set, replaces URL). The seeds default to
 "0 1 2" and the base model is not scored. The command needs Python 3.10 or newer.
 
 --tuned/--base keep the two-model behaviour: scores base and tuned over SEEDS,
@@ -89,6 +89,11 @@ while [[ $# -gt 0 ]]; do
 done
 if [[ ${#positional[@]} -gt 0 ]]; then
   TUNED_MODEL="${positional[0]}"
+fi
+# An address in the environment wins over the one in the command, so one documented command works on any host.
+if [[ $OFFLINE_VLLM -eq 0 && -n "${VLLM_SERVER_URL:-}" && "$SERVER_URL" != "$VLLM_SERVER_URL" ]]; then
+  echo "note: VLLM_SERVER_URL is set, so the server address is $VLLM_SERVER_URL and not $SERVER_URL" >&2
+  SERVER_URL="$VLLM_SERVER_URL"
 fi
 
 # --model scores exactly one model, so the two-model flags make no sense with it.

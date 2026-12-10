@@ -43,6 +43,7 @@ docker run --gpus all --ipc=host --shm-size=32g -p 8000:8000 vllm/vllm-openai@sh
 bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1
 ```
 
+Training needs 1 GPU, was measured on one H100, and takes 43 minutes.
 To score the base model, start the server with `LiquidAI/LFM3-1.7B` in both `--model` and `--served-model-name`, then run `entry/eval.sh` with `--model LiquidAI/LFM3-1.7B`.
 To score the held-out splits, add `--eval-data yuvidhepe/toolcall-guard-dataset:eval` with `--eval-split test_a`, `test_b`, or `test_c`.
 

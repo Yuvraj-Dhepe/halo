@@ -132,7 +132,7 @@ finetune:
     - "mistral: mistral-large-latest"
     - "nebius: zai-org/GLM-5.3-Flash"    # models that generated the data, each as "<service>: <model>"
     - "anthropic: claude-fable-5-2"      # model judge for 38 disputed eval rows and the label audits
-  eval_command: "bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1"      # scores the model that the vLLM server of the launch line in `notes` serves; VLLM_SERVER_URL also sets the address, --seeds the seeds (default 0 1 2)
+  eval_command: "bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http://127.0.0.1:8000/v1"      # scores the model that the vLLM server of the launch line in `notes` serves; VLLM_SERVER_URL, when set, replaces the address in the command; --seeds sets the seeds (default 0 1 2)
   eval_data: "yuvidhepe/toolcall-guard-dataset"         # `eval` config: val 4,000, val_r 1,000, test_a 896, test_b 1,200, test_c 659 plus 141 pointer rows (test_d is owner-private)
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup

@@ -422,7 +422,7 @@ bash entry/eval.sh --model yuvidhepe/lfm3-1.7b-toolcall-guard --server-url http:
 
 It scores `val` and `val_r` of the Hub dataset over the seeds `"0 1 2"` and writes `summary.json`.
 The reported `err_dev` of 13.61 comes from the offline mode of the same script; when I rehearsed this exact server command from a clean checkout on one L4, it gave 13.51 (passes 13.45, 13.52, 13.56), inside the interval of the reported score.
-`VLLM_SERVER_URL` can replace `--server-url`, and `--seeds` sets other seeds.
+When `VLLM_SERVER_URL` is set, it replaces the address given with `--server-url` (so the same command works when the server is on another host), and `--seeds` sets other seeds.
 
 To score the base model, start the server with `LiquidAI/LFM3-1.7B` in both `--model` and `--served-model-name`, then run the same eval command with `--model LiquidAI/LFM3-1.7B` (expected `err_dev` 341.83).
 One server serves one model.
