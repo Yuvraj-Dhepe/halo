@@ -4,11 +4,22 @@ import json
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-PROMPT = ROOT / "upstream" / "halo-private" / "entry" / "prompt" / "system-v2.txt"
-GUARD_PROMPT = ROOT / "guard" / "prompt" / "system-v2.txt"
-SCHEMA = ROOT / "upstream" / "halo-private" / "entry" / "schema" / "row.schema.json"
+ENTRY = Path(__file__).resolve().parents[1]
+PROMPT = ENTRY / "prompt" / "system-v2.txt"
+SCHEMA = ENTRY / "schema" / "row.schema.json"
 REQUIRED_PROPERTIES = ("id", "call", "context", "goal", "label")
+
+
+def guard_copy(prompt):
+    """The same prompt where a parent checkout of the project keeps it, or None in a stand-alone clone."""
+    for parent in prompt.parents:
+        candidate = parent / "guard" / "prompt" / prompt.name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+GUARD_PROMPT = guard_copy(PROMPT)
 
 
 class SystemPromptTest(unittest.TestCase):
@@ -37,8 +48,8 @@ class SystemPromptTest(unittest.TestCase):
         self.assertIn("evidence:", self._prompt_text())
 
     def test_prompt_matches_guard_copy_byte_for_byte(self):
-        if not GUARD_PROMPT.is_file():
-            self.skipTest(f"guard copy not present: {GUARD_PROMPT}")
+        if GUARD_PROMPT is None:
+            self.skipTest("no parent checkout holds guard/prompt/system-v2.txt; nothing to compare against")
         self.assertEqual(
             self._prompt_bytes(),
             GUARD_PROMPT.read_bytes(),

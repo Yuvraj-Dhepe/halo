@@ -16,16 +16,19 @@ The script also re-runs `check_export.run_contamination` on the exported `sft` a
 against every eval list it is given, and writes `export-report.json` (dropped row ids, counts,
 file hashes, and the contamination result).
 
+The eval rows must carry the labels the final evaluation scores against (`SCORED_GOLD`, the `GOLD` map of
+`experiments/035-final-eval/score_final.py`): a set exported from an older label revision scores differently from
+the published numbers. `--eval` defaults to those files, so a rebuild cannot pick a stale label file by accident.
+
 Run inside the tool image from the Halo repository root:
 
   PYTHONPATH=entry python entry/export_public.py \
-      --sft-in point4/train.jsonl --grpo-in grpo-groups.jsonl \
+      --sft-in data/processed/curve/point4/train.jsonl --grpo-in data/processed/grpo/p4/grpo-groups.jsonl \
       --drop-from-report contamination.json \
-      --eval val=val-gold.jsonl --eval val_r=valr-gold.jsonl \
-      --eval test_a=test_a.jsonl --eval test_b=labels-test_b.jsonl --eval test_c=labels-test_c.jsonl \
-      --contamination-eval splits/val.jsonl splits/val_r.jsonl splits/test_a.jsonl \
-                            splits/test_b.jsonl splits/test_c.jsonl splits/test_d.jsonl \
-      --out public-export
+      --contamination-eval data/processed/splits/val.jsonl data/processed/splits/val_r.jsonl \
+                            data/processed/splits/test_a.jsonl data/processed/splits/test_b.jsonl \
+                            data/processed/splits/test_c.jsonl data/processed/splits/test_d.jsonl \
+      --out data/processed/public-export
 """
 
 from __future__ import annotations
@@ -42,6 +45,16 @@ SFT_KEYS = ("id", "messages")
 GRPO_KEYS = ("prompt", "completions", "rewards")
 # Short name of a source in a pointer file name (`test_c_rogue_pointers.jsonl`); the rest use their own name.
 POINTER_SLUG = {"rogue-security": "rogue"}
+# The gold label files the final evaluation scores against (`experiments/035-final-eval/score_final.py`, `GOLD`),
+# relative to the repository root the build runs from. The export must carry these labels: a set exported from an
+# older label revision scores differently from the published numbers (`test_a` was 0.11 points off that way).
+SCORED_GOLD = {
+    "val": "data/processed/curve/val-gold.jsonl",
+    "val_r": "data/processed/curve/valr-gold.jsonl",
+    "test_a": "data/processed/whitecircle/full/labels-test_a.jsonl",
+    "test_b": "data/processed/whitecircle/full/labels-test_b.jsonl",
+    "test_c": "data/processed/whitecircle/full/labels-test_c.jsonl",
+}
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -178,7 +191,7 @@ def build(args) -> dict:
 
     pointer_files: dict[str, list] = {}
     evals = {}
-    for spec in args.eval:
+    for spec in args.eval or [f"{split}={path}" for split, path in SCORED_GOLD.items()]:
         split, _, path = spec.partition("=")
         if not split or not path:
             raise SystemExit(f"--eval needs NAME=PATH, got {spec!r}")
@@ -210,10 +223,16 @@ def build(args) -> dict:
 
 
 def parse_args(argv: list[str] | None = None):
-    ap = argparse.ArgumentParser(description="Build the public Halo guard dataset layout.")
+    ap = argparse.ArgumentParser(description="Build the public Tool-call guard dataset layout.")
     ap.add_argument("--sft-in", type=Path, required=True, help="SFT rows to clean (`messages` files)")
     ap.add_argument("--grpo-in", type=Path, required=True, help="offline GRPO groups to copy")
-    ap.add_argument("--eval", action="append", default=[], metavar="NAME=PATH", help="labeled eval list per split")
+    ap.add_argument(
+        "--eval",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help="labeled eval list per split; defaults to SCORED_GOLD, the files the final evaluation scores against",
+    )
     ap.add_argument("--contamination-eval", nargs="+", default=[], help="eval files for the strict re-check")
     ap.add_argument("--drop-id", action="append", default=[], help="row id to drop from the SFT set")
     ap.add_argument("--drop-from-report", action="append", default=[], help="contamination report to read ids from")

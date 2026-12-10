@@ -1,0 +1,600 @@
+/* One stylesheet for the three pages of the Space. No web fonts, no imports, no network. */
+
+:root {
+  --bg: #ffffff;
+  --fg: #191919;
+  --muted: #565656;
+  --rule: #d8d8d4;
+  --panel: #f5f5f2;
+  --panel-2: #ebebe6;
+  --link: #17457e;
+  --allow: #1c6b3f;
+  --ask: #7a5000;
+  --block: #93201c;
+  --mark: #ffe9a8;
+  --mark-fg: #2a2100;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131313;
+    --fg: #e9e9e5;
+    --muted: #a5a5a0;
+    --rule: #3a3a38;
+    --panel: #1d1d1c;
+    --panel-2: #262625;
+    --link: #8ab4e8;
+    --allow: #7fd0a0;
+    --ask: #e2b866;
+    --block: #f0908b;
+    --mark: #4a3c05;
+    --mark-fg: #ffe9a8;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* One centered column per page: the width sits on <body>, so the header, main and footer share
+   the same left and right edge at every width and no child can drift on its own. */
+body {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.55 var(--sans);
+  overflow-wrap: break-word;
+}
+
+/* The two data pages carry more per line than the writeup, so all three of their blocks widen together. */
+body.wide {
+  max-width: 68.75rem;
+}
+
+a {
+  color: var(--link);
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Header, shared by the three pages */
+
+.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: baseline;
+  padding: 1rem 0 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.25rem;
+}
+
+.site-title {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 0.35rem 0.15rem;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.site-nav a[aria-current="page"] {
+  border-bottom-color: currentColor;
+  font-weight: 600;
+}
+
+.site-footer {
+  margin-top: 2.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.note {
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--panel);
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  margin: 2rem 0 0.6rem;
+  scroll-margin-top: 1rem;
+}
+
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0.5rem;
+}
+
+h2 {
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 1.12rem;
+}
+
+h4 {
+  font-size: 1rem;
+}
+
+p,
+ul,
+ol,
+blockquote {
+  margin: 0 0 1rem;
+}
+
+ul,
+ol {
+  padding-left: 1.4rem;
+}
+
+li {
+  margin: 0.2rem 0;
+}
+
+blockquote {
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  background: var(--panel-2);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+
+pre {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  white-space: pre;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 1.75rem 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.94rem;
+}
+
+th,
+td {
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+th {
+  background: var(--panel);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td.num,
+th.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Writeup page */
+
+.writeup {
+  max-width: 42rem;
+}
+
+/* Controls, shared by the two data pages */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  margin: 0 0 1rem;
+  padding: 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 8.5rem;
+}
+
+.field label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+select,
+input[type="number"],
+input[type="search"],
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.4rem 0.5rem;
+  min-height: 2.4rem;
+}
+
+button {
+  cursor: pointer;
+  background: var(--panel-2);
+}
+
+button:hover {
+  border-color: var(--muted);
+}
+
+.count {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* What a filter shows when it matches no row. */
+.empty {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--panel);
+  border: 1px dashed var(--rule);
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.v-allow {
+  color: var(--allow);
+}
+
+.v-ask {
+  color: var(--ask);
+}
+
+.v-block {
+  color: var(--block);
+}
+
+.v-fail {
+  color: var(--muted);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border-radius: 3px;
+  background: var(--panel-2);
+  font-size: 0.82rem;
+}
+
+.tag.wrong {
+  background: var(--block);
+  color: var(--bg);
+}
+
+.tag.right {
+  background: var(--allow);
+  color: var(--bg);
+}
+
+mark {
+  background: var(--mark);
+  color: var(--mark-fg);
+  padding: 0 0.1em;
+  border-radius: 2px;
+}
+
+/* Risk inspector rows */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.row {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.row > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.row > summary::before {
+  content: "+";
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.row[open] > summary::before {
+  content: "-";
+}
+
+.row-id {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.row-body {
+  padding: 0 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.panel-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.text {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.text.clip {
+  max-height: 4.6rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.args {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.arg-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.more {
+  margin-top: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  min-height: 1.9rem;
+  font-size: 0.84rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.15rem 0.6rem;
+  font-size: 0.92rem;
+}
+
+.pair dt {
+  color: var(--muted);
+}
+
+.pair dd {
+  margin: 0;
+}
+
+/* Confusion and cost explorer */
+
+.set-block {
+  margin: 0 0 2rem;
+}
+
+.set-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  align-items: baseline;
+  margin-bottom: 0.6rem;
+}
+
+.set-head h2 {
+  margin: 0;
+}
+
+.matrices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1rem;
+}
+
+.model-card {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.7rem 0.8rem;
+  background: var(--panel);
+}
+
+.model-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.model-card .table-wrap {
+  margin-bottom: 0.6rem;
+}
+
+.model-card table {
+  font-size: 0.85rem;
+  min-width: 17rem;
+}
+
+.err-line {
+  font-size: 0.92rem;
+  margin: 0.2rem 0;
+}
+
+.err-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rates {
+  margin: 0.4rem 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.12rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.rates dt {
+  color: var(--muted);
+}
+
+.rates dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cost-grid {
+  display: grid;
+  grid-template-columns: 5.5rem repeat(4, minmax(3.6rem, 1fr));
+  gap: 0.35rem 0.4rem;
+  align-items: center;
+  margin: 0 0 0.75rem;
+  max-width: 34rem;
+}
+
+.cost-grid .head {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.cost-grid .row-label {
+  font-size: 0.85rem;
+}
+
+.cost-grid input {
+  width: 100%;
+  padding: 0.3rem 0.35rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.formula {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin: 0 0 0.6rem;
+}
+
+@media (max-width: 30rem) {
+  body {
+    padding: 0 0.6rem 2rem;
+    font-size: 15px;
+  }
+
+  .pair {
+    grid-template-columns: 1fr;
+  }
+
+  .cost-grid {
+    grid-template-columns: 4.2rem repeat(4, minmax(3rem, 1fr));
+  }
+}

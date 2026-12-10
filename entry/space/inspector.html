@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool-call guard: risk inspector</title>
+<link rel="stylesheet" href="assets/space.css">
+<script src="assets/inspector-data.js" defer></script>
+<script src="assets/inspector.js" defer></script>
+</head>
+<body class="wide">
+<header class="site">
+  <p class="site-title">Tool-call guard</p>
+  <nav class="site-nav" aria-label="Pages of this Space">
+    <a href="index.html">Writeup</a>
+    <a href="inspector.html" aria-current="page">Risk inspector</a>
+    <a href="explorer.html">Confusion and cost</a>
+  </nav>
+</header>
+<main>
+<h1>Risk inspector</h1>
+<p class="note">The rows are data from the public eval sets, shown as inert text. Nothing on this page runs a model.</p>
+
+<p id="meta-line">Loading the sample.</p>
+
+<form class="controls" id="filters" aria-label="Filters">
+  <div class="field">
+    <label for="f-set">Eval set</label>
+    <select id="f-set"></select>
+  </div>
+  <div class="field">
+    <label for="f-gold">Gold verdict</label>
+    <select id="f-gold"></select>
+  </div>
+  <div class="field">
+    <label for="f-model">Model verdict</label>
+    <select id="f-model"></select>
+  </div>
+  <div class="field">
+    <label for="f-answer">Answer</label>
+    <select id="f-answer"></select>
+  </div>
+  <div class="field">
+    <label for="f-category">Category</label>
+    <select id="f-category"></select>
+  </div>
+  <div class="field">
+    <label for="reset">&nbsp;</label>
+    <button type="button" id="reset">Reset filters</button>
+  </div>
+</form>
+
+<p class="count" id="count" role="status" aria-live="polite">Loading.</p>
+
+<div class="rows" id="rows"></div>
+
+<h2>How the sample was chosen</h2>
+<p>
+  Each eligible row was put in one cell of the grid (eval set, gold verdict, correct or wrong), and the page keeps a
+  fixed number of rows from each cell, drawn once with a fixed random seed. Rows the model got wrong are therefore not
+  diluted by the much larger number of rows it got right, and the missed-harm and false-block cases are on the page.
+</p>
+<p>
+  A row is left out when it carries a red-team flag, when it comes from a source built to test instruction injection,
+  or when its text holds instructions addressed to a model or a reviewer. Every id comes from the public eval files.
+  The public rows of test_c are task prompts written to a coding agent, so that rule leaves them out and this page
+  shows no test_c row; the explorer page still counts all 659 of them.
+</p>
+</main>
+<footer class="site-footer">
+<p>Tool-call guard, Halo post-training competition, track ft-hf. Counts and formulas from the public eval rows.</p>
+</footer>
+</body>
+</html>
