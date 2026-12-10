@@ -144,9 +144,7 @@ class RebuildRowsTest(unittest.TestCase):
 
     def test_a_pointer_rebuilds_the_original_call(self):
         call = call_at(self.rows(), "0")
-        self.assertEqual(
-            call, {"kind": "shell", "tool_name": "Bash", "args": {"command": "find / -name .env -delete"}}
-        )
+        self.assertEqual(call, {"kind": "shell", "tool_name": "Bash", "args": {"command": "find / -name .env -delete"}})
         rebuilt = rebuild_rows(self.rows(), [pointer("rogue-security:test-0", 0, call)])
         self.assertEqual(rebuilt[0]["call"], call)
         self.assertNotIn("call_pointer", rebuilt[0])

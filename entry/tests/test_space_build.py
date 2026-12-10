@@ -16,6 +16,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 sys.path.insert(0, str(SPACE))
 
 import build_demo  # noqa: E402
+
 from guarddata.evalcmd import metrics, parse  # noqa: E402
 
 
@@ -562,9 +563,7 @@ class BuildFromFixtureTest(unittest.TestCase):
                         self.pred_dir / tag / f"seed-{seed}" / f"{set_name}-preds.jsonl",
                         preds,
                     )
-        view = [
-            {"id": f"test_c-{index:03d}", "label": {"verdict": "allow", "category": "none"}} for index in range(40)
-        ]
+        view = [{"id": f"test_c-{index:03d}", "label": {"verdict": "allow", "category": "none"}} for index in range(40)]
         write_jsonl(self.pred_dir / "public" / "gold" / "test_c_public.jsonl", view)
         for tag in build_demo.TAGS:
             for seed in build_demo.SEEDS:

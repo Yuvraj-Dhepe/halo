@@ -64,10 +64,7 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         clean = Path(tmp) / "clean.yaml"
         clean.write_text(
-            "model_name_or_path: example/model\n"
-            "trust_remote_code: true\n"
-            "report_to: none\n"
-            "output_dir: /tmp/out\n",
+            "model_name_or_path: example/model\ntrust_remote_code: true\nreport_to: none\noutput_dir: /tmp/out\n",
             encoding="utf-8",
         )
         bad = Path(tmp) / "bad.yaml"
@@ -83,11 +80,7 @@ def self_test() -> int:
         clean_violations = check_file(clean)
         bad_violations = check_file(bad)
 
-        ok = (
-            clean_violations == []
-            and bad_violations != []
-            and any(HALO_PATH in v for v in bad_violations)
-        )
+        ok = clean_violations == [] and bad_violations != [] and any(HALO_PATH in v for v in bad_violations)
         if ok:
             print("SELF-TEST PASS")
             return 0

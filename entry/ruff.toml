@@ -1,0 +1,7 @@
+# Lint and format settings of the entry folder. The data code here is kept byte-equal in output with the
+# generator that built the published dataset, so it keeps the settings it was written under.
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]  # ruff format sets the layout; long data strings stay on one line

@@ -196,9 +196,7 @@ def rebuild_rows(rows: list[dict], pointers: list[dict], source: str | None = No
         rebuilt = cap_row(rebuilt)
         got = sha256_call(rebuilt["call"])
         if got != ptr["call_sha256"]:
-            raise ValueError(
-                f"pointer {pointer.get('id')!r}: call_sha256 {got} != {ptr['call_sha256']} (source drift)"
-            )
+            raise ValueError(f"pointer {pointer.get('id')!r}: call_sha256 {got} != {ptr['call_sha256']} (source drift)")
         out.append(rebuilt)
     return out
 
@@ -224,9 +222,7 @@ def fetch_source(repo: str, revision: str, cache_dir: Path) -> Path:
         from huggingface_hub import hf_hub_download, list_repo_files  # noqa: PLC0415 - optional dependency
     except ImportError as exc:
         raise SystemExit("this script needs `huggingface_hub` to fetch the pinned source") from exc
-    parquet = sorted(
-        f for f in list_repo_files(repo, revision=revision, repo_type="dataset") if f.endswith(".parquet")
-    )
+    parquet = sorted(f for f in list_repo_files(repo, revision=revision, repo_type="dataset") if f.endswith(".parquet"))
     if len(parquet) != 1:
         raise SystemExit(f"{repo}@{revision}: expected one Parquet file, found {parquet}")
     path = hf_hub_download(repo, parquet[0], revision=revision, repo_type="dataset", cache_dir=str(cache_dir))

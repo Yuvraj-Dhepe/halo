@@ -136,15 +136,11 @@ def run_self_test():
         "Use the validation set.\n"
         "Keep `simply` and `dev` inside code spans.\n"
         "```\n"
-        "dev simply easy powerful seamless cutting-edge \u2014 \U0001F680\n"
+        "dev simply easy powerful seamless cutting-edge \u2014 \U0001f680\n"
         "```\n"
         "Use a plain dash - here.\n"
     )
-    bad = (
-        "This is simply easy and powerful \u2014 seamless cutting-edge.\n"
-        "Run dev now.\n"
-        "Rocket \U0001F680 emoji.\n"
-    )
+    bad = "This is simply easy and powerful \u2014 seamless cutting-edge.\nRun dev now.\nRocket \U0001f680 emoji.\n"
 
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -157,9 +153,7 @@ def run_self_test():
 
         clean_report = check_file(clean_path)
         if not clean_report["passed"]:
-            failures.append(
-                "clean text was flagged: %s" % json.dumps(clean_report["issues"])
-            )
+            failures.append("clean text was flagged: %s" % json.dumps(clean_report["issues"]))
 
         bad_report = check_file(bad_path)
         found = {issue["rule"] for issue in bad_report["issues"]}
@@ -179,9 +173,7 @@ def run_self_test():
 
 
 def parse_args(argv):
-    parser = argparse.ArgumentParser(
-        description="Check Markdown files for diataxis style rules"
-    )
+    parser = argparse.ArgumentParser(description="Check Markdown files for diataxis style rules")
     parser.add_argument(
         "files",
         nargs="*",

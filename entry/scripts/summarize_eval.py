@@ -16,9 +16,7 @@ import tempfile
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(
-        description="Summarize evaluation metric JSON files into a Markdown table"
-    )
+    parser = argparse.ArgumentParser(description="Summarize evaluation metric JSON files into a Markdown table")
     parser.add_argument(
         "--files",
         nargs="+",
@@ -99,12 +97,8 @@ def run_self_test():
             assert abs(mean_val - expected_mean) < 1e-10, (
                 f"Mean mismatch for {metric_name}: {mean_val} vs {expected_mean}"
             )
-            assert abs(min_val - expected_min) < 1e-10, (
-                f"Min mismatch for {metric_name}: {min_val} vs {expected_min}"
-            )
-            assert abs(max_val - expected_max) < 1e-10, (
-                f"Max mismatch for {metric_name}: {max_val} vs {expected_max}"
-            )
+            assert abs(min_val - expected_min) < 1e-10, f"Min mismatch for {metric_name}: {min_val} vs {expected_min}"
+            assert abs(max_val - expected_max) < 1e-10, f"Max mismatch for {metric_name}: {max_val} vs {expected_max}"
 
         # Verify Markdown table contains expected values
         for metric_name, _, _, _ in rows:
