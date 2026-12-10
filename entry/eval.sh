@@ -344,6 +344,6 @@ cat >&2 <<EOF
 vLLM server (vLLM 0.34.0 for LiquidAI/LFM3-1.7B), run in a separate container:
   docker run --gpus all --ipc=host --shm-size=32g -p 8000:8000 \\
     $VLLM_IMAGE \\
-    --model <MODEL> --served-model-name <MODEL> --max-model-len 4096
+    --model <MODEL> --served-model-name <MODEL> --max-model-len 4096 --trust-remote-code
 then rerun with --model <MODEL> --server-url http://127.0.0.1:8000/v1
 EOF
