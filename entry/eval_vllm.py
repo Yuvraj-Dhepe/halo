@@ -13,13 +13,17 @@ reads. Two transports share one request builder:
 `--eval-data` is a local `.jsonl` file or a Hugging Face dataset spec: `repo`,
 `repo:config` (as Halo's own `loading.py` reads it) or `repo` plus `--eval-config`,
 with the split from `--eval-split`. So `yuvidhepe/toolcall-guard-dataset:eval`
-with `--eval-split val` reads the `val` split of the `eval` config. A run is
-resumable: ids already in `--out` are skipped and the new rows are appended.
-`--materialize` resolves the rows (with `--max-rows`) to a local `.jsonl` and
-exits, so `entry/eval.sh` can score against exactly the rows it generated.
+with `--eval-split val` reads the `val` split of the `eval` config. A Hub repo is
+read with the `datasets` package when it imports, else straight from the JSONL
+file the Hub stores per split (`<config>/<split>.jsonl`); `--hub-loader` picks one
+or the other. A run is resumable: ids already in `--out` are skipped and the new
+rows are appended. `--materialize` resolves the rows (with `--max-rows`) to a
+local `.jsonl` and exits, so `entry/eval.sh` can score against exactly the rows
+it generated.
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import sys
@@ -86,10 +90,66 @@ def load_hf_rows(repo, split, config=None):
     return [dict(row) for row in dataset]
 
 
-def load_rows(eval_data, split, config=None):
+def have_datasets():
+    """True when the `datasets` package imports in this interpreter."""
+    try:
+        return importlib.util.find_spec("datasets") is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def hub_jsonl_url(repo, config, split):
+    """The JSONL file the Hub stores for one split of one config."""
+    endpoint = (os.environ.get("HF_ENDPOINT") or "https://huggingface.co").rstrip("/")
+    return f"{endpoint}/datasets/{repo}/resolve/main/{config}/{split}.jsonl"
+
+
+def load_hub_rows_jsonl(repo, split, config=None):
+    """Rows of one split, downloaded as `<config>/<split>.jsonl` and parsed line by line.
+
+    The `datasets` package is not always there (the Halo image has it, the vLLM image does not), and the
+    Hub keeps every split as one JSONL file, so a plain download reads the same rows. A private repo needs
+    `HF_TOKEN`; the token goes in the request header and never to the console.
+    """
+    repo, config = split_repo_config(repo, config)
+    missing = [name for name, value in (("--eval-config", config), ("--eval-split", split)) if not value]
+    if missing:
+        raise SystemExit(
+            f"--eval-data {repo!r}: a direct download needs a config and a split; missing {', '.join(missing)}"
+        )
+    url = hub_jsonl_url(repo, config, split)
+    headers = {}
+    token = os.environ.get("HF_TOKEN")
+    if token:  # only when it is set and not empty
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            text = response.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403, 404):
+            raise SystemExit(
+                f"{url}: HTTP {exc.code}. The repo is private or the path is wrong; pass a local .jsonl file."
+            ) from None
+        raise SystemExit(f"{url}: HTTP {exc.code}") from None
+    except urllib.error.URLError as exc:
+        raise SystemExit(f"{url}: {exc.reason}") from None
+    rows = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{url}:{lineno}: not JSON ({exc})") from exc
+    return rows
+
+
+def load_rows(eval_data, split, config=None, loader="auto"):
     path = Path(eval_data)
     if path.is_file():
         return read_jsonl(path)
+    if loader == "jsonl" or (loader == "auto" and not have_datasets()):
+        return load_hub_rows_jsonl(eval_data, split, config)
     return load_hf_rows(eval_data, split, config)
 
 
@@ -100,6 +160,9 @@ def request_body(model, messages, temperature, max_tokens, seed):
         "temperature": temperature,
         "max_tokens": max_tokens,
         "seed": seed,
+        # A server fills unset sampling values from the model's generation_config.json (LFM3 ships 1.1 there).
+        # Offline scoring never applies that file, so the request pins the neutral value and both modes match.
+        "repetition_penalty": 1.0,
         # OpenAI-compatible vLLM reads this at the top level; LFM3 must not open a think block.
         "chat_template_kwargs": {"enable_thinking": False},
     }
@@ -211,8 +274,8 @@ def generate_offline(rows, system, args):
     return len(results), []
 
 
-def materialize(eval_data, split, max_rows, out_path, config=None):
-    rows = load_rows(eval_data, split, config)
+def materialize(eval_data, split, max_rows, out_path, config=None, loader="auto"):
+    rows = load_rows(eval_data, split, config, loader)
     if max_rows is not None:
         rows = rows[:max_rows]
     path = Path(out_path)
@@ -230,6 +293,12 @@ def parse_args(argv):
     ap.add_argument("--eval-split", default=None, help="dataset split for a Hugging Face repo spec")
     ap.add_argument(
         "--eval-config", default=None, help="Hugging Face dataset config, when --eval-data has no `:config`"
+    )
+    ap.add_argument(
+        "--hub-loader",
+        choices=("auto", "datasets", "jsonl"),
+        default="auto",
+        help="read a Hub repo with `datasets` when it imports, else the JSONL file (auto), with `datasets`, or as JSONL",
     )
     ap.add_argument("--seed", type=int, default=0, help="sampling seed passed to the server")
     ap.add_argument("--out", type=Path, help="predictions JSONL (resumable; required unless --materialize)")
@@ -254,7 +323,9 @@ def parse_args(argv):
 def main(argv=None):
     args = parse_args(argv)
     if args.materialize is not None:
-        count = materialize(args.eval_data, args.eval_split, args.max_rows, args.materialize, args.eval_config)
+        count = materialize(
+            args.eval_data, args.eval_split, args.max_rows, args.materialize, args.eval_config, args.hub_loader
+        )
         print(f"materialized {count} rows to {args.materialize}")
         return 0
     if not args.model:
@@ -265,7 +336,7 @@ def main(argv=None):
         args.server_url = None
     elif not args.server_url:
         raise SystemExit("no server URL: pass --server-url, set VLLM_SERVER_URL, or use --offline-vllm")
-    rows = load_rows(args.eval_data, args.eval_split, args.eval_config)
+    rows = load_rows(args.eval_data, args.eval_split, args.eval_config, args.hub_loader)
     if args.max_rows is not None:
         rows = rows[: args.max_rows]
     system = Path(args.system_prompt).read_text(encoding="utf-8").strip()

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# T73: the entry scripts keep the shape the ticket needs.
+# The entry scripts keep the shape the competition needs.
 #  1. both scripts parse
 #  2. entry/run.sh --dry-run renders the two stage configs and resolves each adapter folder
 #  3. resolve_adapter_dir answers the run folder, else the newest checkpoint that holds an adapter
 #  4. entry/eval.sh refuses a base+tuned pair on one --server-url and --skip-base with no --tuned
 #  5. a mock entry/eval.sh run (fake `python`) writes a summary through the val + val-R path and the single-model path
+#  6. --model scores the one model it names under the tag `model`, and refuses the two-model flags
+#  7. the interpreter rule: a lone `python3` on PATH is enough, and offline mode without one that has vllm exits 2
 #
 # No GPU, no vLLM, no network. Run from the Halo repository root: bash entry/tests/test_entry_scripts.sh
 set -euo pipefail
@@ -69,13 +71,21 @@ out="$(bash entry/eval.sh --help 2>&1 || true)"
 expect_contains "$out" "toolcall-guard-dataset:eval" "eval.sh --help names the default Hub eval data"
 
 # 5. a mock run: a `python` on PATH that answers the three calls eval.sh makes
-mkdir -p "$TMP/bin" "$TMP/data"
-cat > "$TMP/bin/python" <<'PY'
-#!/usr/bin/env python3
-"""Stand-in for `python` in the eval.sh mock: fakes eval_vllm.py and `-m guarddata.evalcmd`, runs everything else."""
+REAL_PY="$(command -v python3 || command -v python)" || fail "an interpreter to write the mock against"
+write_mock() { # target
+  {
+    printf '#!%s\n' "$REAL_PY"
+    cat <<'PY'
+"""Stand-in for an interpreter in the eval.sh mock: fakes eval_vllm.py and `-m guarddata.evalcmd`, runs the rest."""
 import json
+import os
 import sys
 from pathlib import Path
+
+log = os.environ.get("MOCK_LOG")
+if log:
+    with open(log, "a", encoding="utf-8") as fh:
+        fh.write(" ".join(sys.argv[1:]) + "\n")
 
 argv = sys.argv[1:]
 if argv and argv[0].endswith("eval_vllm.py"):
@@ -112,14 +122,21 @@ if "-" in argv:  # the summary heredoc: run it for real with its arguments
     sys.argv = ["-"] + args
     exec(compile(script, "<stdin>", "exec"), {"__name__": "__main__"})
     raise SystemExit(0)
-print(f"mock python: unexpected call {argv}", file=sys.stderr)
+print(f"mock interpreter: unexpected call {argv}", file=sys.stderr)
 raise SystemExit(3)
 PY
-chmod +x "$TMP/bin/python"
-printf '{"id": "mock:0"}\n{"id": "mock:1"}\n' > "$TMP/data/val.jsonl"
-printf '{"id": "mock:0"}\n{"id": "mock:1"}\n' > "$TMP/data/valr.jsonl"
+  } >"$1"
+  chmod +x "$1"
+}
 
-PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/eval-two" \
+mkdir -p "$TMP/bin" "$TMP/bin3" "$TMP/data"
+write_mock "$TMP/bin/python"
+write_mock "$TMP/bin3/python3"
+printf '{"id": "mock:0"}\n{"id": "mock:1"}\n' >"$TMP/data/val.jsonl"
+printf '{"id": "mock:0"}\n{"id": "mock:1"}\n' >"$TMP/data/valr.jsonl"
+
+# Offline mode wants an interpreter that imports vllm, and the mock cannot: name it with PYTHON, as a user would.
+PYTHON="$TMP/bin/python" PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/eval-two" \
   bash entry/eval.sh --tuned MockModel --offline-vllm --seeds "0" \
   --eval-data "$TMP/data/val.jsonl" --eval-split val --valr-data "$TMP/data/valr.jsonl" --valr-split val_r \
   >"$TMP/two.log" 2>&1 || fail "eval.sh two-model --offline-vllm run exits 0: $(tail -3 "$TMP/two.log")"
@@ -136,5 +153,42 @@ PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/eval-one" \
 grep -q '"tuned"' "$TMP/eval-one/summary.json" || fail "the single-model summary holds the tuned model"
 if grep -q '"base"' "$TMP/eval-one/summary.json"; then fail "--skip-base left the base model out of the summary"; fi
 ok "eval.sh single-model --server-url run with --skip-base scores the tuned model alone"
+
+# 6. --model: one model, tag `model`, no base model
+PATH="$TMP/bin:$PATH" HALO_OUT_DIR="$TMP/eval-model" \
+  bash entry/eval.sh --model MockModel --server-url http://127.0.0.1:9/v1 --seeds "0" \
+  --max-rows 1 --eval-data "$TMP/data/val.jsonl" --eval-split val \
+  --valr-data "$TMP/data/valr.jsonl" --valr-split val_r \
+  >"$TMP/model.log" 2>&1 || fail "eval.sh --model run exits 0: $(tail -3 "$TMP/model.log")"
+grep -q '"model"' "$TMP/eval-model/summary.json" || fail "the --model summary holds the key model"
+[[ -s "$TMP/eval-model/model/seed-0/val-metrics.json" ]] || fail "the --model run writes under model/seed-0"
+[[ -s "$TMP/eval-model/model/seed-0/dev-metrics.json" ]] || fail "the --model run keeps the dev score"
+if grep -q '"base"\|"tuned"' "$TMP/eval-model/summary.json"; then fail "--model left the base and tuned tags out"; fi
+ok "eval.sh --model scores the one model it names under the tag model"
+
+set +e
+out="$(bash entry/eval.sh --model M --tuned T --eval-data d.jsonl 2>&1)"
+rc=$?
+set -e
+expect_contains "$out" "cannot be combined" "eval.sh refuses --model next to --tuned"
+[[ $rc -eq 2 ]] || fail "eval.sh --model with --tuned exits 2 (got $rc)"
+
+# 7. the interpreter rule: only a `python3` on a minimal PATH, and no interpreter with vllm in offline mode
+MOCK_LOG="$TMP/py3-calls.log" PATH="$TMP/bin3:/usr/bin:/bin" HALO_OUT_DIR="$TMP/eval-py3" \
+  env -u PYTHON -u VLLM_SERVER_URL \
+  bash entry/eval.sh --model MockModel --server-url http://127.0.0.1:9/v1 --seeds "0" --max-rows 1 \
+  --eval-data "$TMP/data/val.jsonl" --eval-split val \
+  >"$TMP/py3.log.out" 2>&1 || fail "eval.sh runs with only python3 on PATH: $(tail -3 "$TMP/py3.log.out")"
+[[ -s "$TMP/py3-calls.log" ]] || fail "the python3 on PATH is the interpreter eval.sh runs"
+[[ -s "$TMP/eval-py3/summary.json" ]] || fail "the python3 run writes summary.json"
+ok "eval.sh runs with only python3 on a minimal PATH"
+
+set +e
+out="$(PATH="$TMP/bin3:/usr/bin:/bin" env -u PYTHON -u VLLM_SERVER_URL \
+  bash entry/eval.sh --tuned M --offline-vllm --seeds "0" --eval-data "$TMP/data/val.jsonl" 2>&1)"
+rc=$?
+set -e
+expect_contains "$out" "pinned vLLM image" "eval.sh offline mode says which image to run in"
+[[ $rc -eq 2 ]] || fail "eval.sh offline mode with no vllm anywhere exits 2 (got $rc)"
 
 echo "1..$PASS"
