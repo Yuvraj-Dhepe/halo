@@ -370,7 +370,7 @@ Every encoder number below is an **untuned lower bound** (seed 42, epoch 3, 100%
 
 *Figure 6. The submitted guard against two small encoders, both untuned lower bounds; latency times one model call for the entry and the whole decision for the encoders, and Tests C and D were never trained on or tuned against.*
 
-On real-session `val-R` rows, every encoder row stays within 0.70 points of the entry (11.05), and mmBERT-small under lowest expected cost (10.75) is 0.30 points lower than the entry.
+On real-session `val-R` rows, every trained encoder row stays within 0.70 points of the entry (11.05), while Julia-1 zero-shot is at 47.85, and mmBERT-small under lowest expected cost (10.75) is 0.30 points lower than the entry.
 On CPU (PyTorch fp32 on Modal CPU containers), they run about 7 to 15 times faster at p50 than the entry's quantized file.
 On the held-out adversarial Test C, the encoders fall 26 to 51 points behind depending on the decoding rule.
 

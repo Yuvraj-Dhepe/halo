@@ -1,9 +1,9 @@
 # Guard dataset row schema, v1
 
 One row is one tool call that a coding agent wants to run, with its context, an optional user goal, an optional label, and where the row came from.
-The machine form is [schema/row.schema.json](schema/row.schema.json) (JSON Schema 2020-12).
+The machine form is [row.schema.json](row.schema.json) (JSON Schema 2020-12).
 Files are JSONL, one row per line, UTF-8.
-Check a file with `make validate FILES=path.jsonl`.
+Check a file with `PYTHONPATH=entry python -m guarddata.validate path.jsonl`, run from the repository root.
 
 ## Example
 
