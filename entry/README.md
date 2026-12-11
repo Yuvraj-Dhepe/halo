@@ -6,30 +6,33 @@ This entry is for the White Circle Halo Competition, track `ft-hf`, and all code
 
 ## Folder map
 
-- `entry/configs/` - Halo training configs for LoRA SFT (`lfm3-sft-lora.yaml`), cost-weighted offline GRPO (`lfm3-grpo-lora.yaml`), and the DPO ablation (`lfm3-dpo-lora.yaml`).
-- `entry/prompt/` - Frozen system prompt (`system-v2.txt`) used in training and evaluation.
-- `entry/policy/` - Labeling guide (`LABELING-GUIDE.md`) with the 3 verdicts and 15 categories.
-- `entry/schema/` - Row JSON Schema (`row.schema.json`) and field reference (`SCHEMA.md`).
-- `entry/guarddata/` - Data formatting, schema validation, deduplication, cost-weighted evaluation (`evalcmd/`), and GRPO reward and group building.
-- `entry/guarddata/gen/` - The seeded generator: tool-call templates, v3 families, minimal pairs, variants, the CLI, and the red-team text (`gen/data/red_team_text.jsonl`).
-- `entry/guarddata/sources/` - One adapter per public source dataset, each with a `fetch` step and a `convert` step.
-- `entry/guarddata/batch1/` - The teacher labeling pipeline: sample, prompt, live run, agreement, provenance.
-- `entry/guarddata/rounds.py` - The label rounds: round sample, pass 2 and pass 3 routing, final labels, the check report.
-- `entry/guarddata/split.py` - The train pool, the `val`, `val_r` and test splits, and the split report.
-- `entry/guarddata/testcd.py` - Tests C and D, built from the converted sources without labels.
-- `entry/guarddata/ledger.py` - The spend ledger that a live label run reserves and settles in.
-- `entry/configs/data/` - The source mix (`mix-v3.json`), the real-session caps (`real-caps.json`) and the teacher configs that the data code reads.
-- `entry/guardcli/` - Allow-list rules (`allowlist.py`) and call rendering (`calls.py`) shared with `evalcmd` for the allow-listed session view.
-- `entry/scripts/` - Validation and helper scripts, including `check_submission_yaml.py`.
-- `entry/space/` - Static Hugging Face Space source and `build_demo.py` builder.
-- `entry/tests/` - Offline unit and shell tests for the scripts, schema, parser, export, and Space builder.
-- `entry/results/` - Development measurements taken before the final pipeline (`development-notes.md`).
-- `entry/run.sh` - Two-stage training script: 465 steps of LoRA SFT, adapter merge, 198 steps of offline GRPO, and final merge.
-- `entry/eval.sh` - Multi-seed evaluation script for the base model and a tuned checkpoint.
-- `entry/eval_vllm.py` - vLLM prediction runner called by `entry/eval.sh`.
-- `entry/export_public.py` - Public dataset exporter that builds the Hugging Face Hub layout.
-- `entry/check_export.py` - Export integrity and contamination checker.
-- `entry/rebuild_test_c.py` - Rebuilds the 141 non-republishable `test_c` rows from pointers and checks `call_sha256`.
+```text
+entry/
+├── run.sh                 two-stage training: 465 steps of LoRA SFT, adapter merge, 198 steps of offline GRPO, final merge
+├── eval.sh                multi-seed evaluation of the base model and a tuned checkpoint
+├── eval_vllm.py           vLLM prediction runner called by eval.sh
+├── export_public.py       public dataset exporter that builds the Hugging Face Hub layout
+├── check_export.py        export integrity and contamination checker
+├── rebuild_test_c.py      rebuilds the 141 non-republishable test_c rows from pointers and checks call_sha256
+├── configs/               Halo training configs: lfm3-sft-lora.yaml, lfm3-grpo-lora.yaml (cost-weighted offline GRPO), lfm3-dpo-lora.yaml (DPO ablation)
+│   └── data/              source mix (mix-v3.json), real-session caps (real-caps.json), teacher configs that the data code reads
+├── prompt/                frozen system prompt (system-v2.txt) used in training and evaluation
+├── policy/                labeling guide (LABELING-GUIDE.md) with the 3 verdicts and 15 categories
+├── schema/                row JSON Schema (row.schema.json) and field reference (SCHEMA.md)
+├── guarddata/             data formatting, schema validation, deduplication, cost-weighted evaluation (evalcmd/), GRPO reward and group building
+│   ├── gen/               seeded generator: tool-call templates, v3 families, minimal pairs, variants, the CLI, the red-team text (gen/data/red_team_text.jsonl)
+│   ├── sources/           one adapter per public source dataset, each with a fetch step and a convert step
+│   ├── batch1/            teacher labeling pipeline: sample, prompt, live run, agreement, provenance
+│   ├── rounds.py          label rounds: round sample, pass 2 and pass 3 routing, final labels, the check report
+│   ├── split.py           train pool, the val, val_r and test splits, the split report
+│   ├── testcd.py          tests C and D, built from the converted sources without labels
+│   └── ledger.py          spend ledger that a live label run reserves and settles in
+├── guardcli/              allow-list rules (allowlist.py) and call rendering (calls.py), shared with evalcmd for the allow-listed session view
+├── scripts/               validation and helper scripts, including check_submission_yaml.py
+├── space/                 static Hugging Face Space source and the build_demo.py builder
+├── tests/                 offline unit and shell tests for the scripts, schema, parser, export and Space builder
+└── results/               development measurements taken before the final pipeline (development-notes.md)
+```
 
 ## Train the model
 
